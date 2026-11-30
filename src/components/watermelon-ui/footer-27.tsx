@@ -11,6 +11,7 @@ import {
   Linkedin01Icon,
 } from "@hugeicons/core-free-icons";
 import LogoIcon from "@/assets/logo-icon";
+import { ShaderAnimation } from "@/components/ui/shader-lines";
 
 export interface Footer27Props {
   brand?: string;
@@ -24,7 +25,7 @@ const footerColumns = [
     title: "STUDIO",
     links: [
       { label: "About Us", href: "/about" },
-      { label: "Selected Work", href: "#work" },
+      { label: "Selected Work", href: "/work" },
       { label: "Services", href: "#services" },
       { label: "How We Work", href: "#process" },
       { label: "Pricing", href: "#pricing" },
@@ -140,10 +141,10 @@ export default function Footer27({
 
   return (
     <footer
-      className="relative w-full overflow-hidden bg-[#0a0a0a] font-sans antialiased selection:bg-white selection:text-black"
+      className="relative w-full overflow-hidden bg-black font-sans antialiased selection:bg-white selection:text-black"
       aria-label="Site footer"
     >
-      <div className="relative w-full">
+      <div className="relative z-10 w-full">
         <motion.img
           src="https://assets.watermelon.sh/footer-25.avif"
           alt="Dramatic golden-hour sunset over a mountain lake surrounded by pine trees"
@@ -157,7 +158,7 @@ export default function Footer27({
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "linear-gradient(to bottom, transparent 40%, rgba(10,10,10,0.6) 70%, #0a0a0a 100%)",
+              "linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.6) 72%, #000000 100%)",
           }}
         />
         <motion.div
@@ -198,8 +199,20 @@ export default function Footer27({
         </motion.div>
       </div>
 
-      {/* Main Footer Content */}
-      <div className="mx-auto w-full max-w-[1400px] px-6 pt-10 pb-0 sm:px-8 md:px-12 lg:px-16">
+      {/* Main Footer Content & Wordmark over ShaderAnimation */}
+      <div className="relative w-full overflow-hidden bg-black">
+        <div className="pointer-events-none absolute inset-0 z-0 h-full w-full">
+          <ShaderAnimation className="h-full w-full" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.35) 28%, rgba(0,0,0,0.35) 75%, rgba(0,0,0,0.72) 100%)",
+            }}
+          />
+        </div>
+
+        <div className="relative z-10 mx-auto w-full max-w-[1400px] px-6 pt-10 pb-0 sm:px-8 md:px-12 lg:px-16">
         <motion.div
           variants={staggerContainer}
           initial="hidden"
@@ -217,7 +230,7 @@ export default function Footer27({
                 {brand}
               </span>
             </div>
-            <p className="max-w-[230px] text-[13px] leading-relaxed text-pretty text-neutral-400">
+            <p className="max-w-[230px] text-[13px] leading-relaxed text-pretty text-neutral-300">
               Senior design &amp; engineering studio crafting SaaS experiences
               that leave a lasting impact.
             </p>
@@ -260,7 +273,7 @@ export default function Footer27({
                       <a
                         href={link.href}
                         onClick={handleLinkClick(link.href)}
-                        className="inline-block text-[13px] leading-snug text-pretty text-neutral-400 transition-colors duration-150 hover:text-white focus-visible:text-white focus-visible:outline-none"
+                        className="inline-block text-[13px] leading-snug text-pretty text-neutral-300 transition-colors duration-150 hover:text-white focus-visible:text-white focus-visible:outline-none"
                       >
                         {link.label}
                       </a>
@@ -278,7 +291,7 @@ export default function Footer27({
             <h3 className="text-xl font-semibold text-balance text-white">
               Stay Connected
             </h3>
-            <p className="max-w-[230px] text-[13px] leading-relaxed text-pretty text-neutral-400">
+            <p className="max-w-[230px] text-[13px] leading-relaxed text-pretty text-neutral-300">
               Follow us for product launches, insights, and a dose of
               inspiration.
             </p>
@@ -305,7 +318,7 @@ export default function Footer27({
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
-          className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-white/[0.08] pt-5 pb-6 text-[13px] text-neutral-500 sm:flex-row sm:items-center"
+          className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-white/[0.12] pt-5 pb-6 text-[13px] text-neutral-400 sm:flex-row sm:items-center"
         >
           <p className="leading-none tabular-nums">
             © {new Date().getFullYear()} {brand}, Inc. All rights reserved.
@@ -315,7 +328,7 @@ export default function Footer27({
             {[
               { label: "Privacy Policy", href: "/privacy" },
               { label: "Terms of Service", href: "/terms" },
-              { label: "Cookie Policy", href: "/cookies" },
+              { label: "Cookie Policy", href: "/cookie-policy" },
             ].map((item) => (
               <a
                 key={item.label}
@@ -331,7 +344,7 @@ export default function Footer27({
       </div>
 
       {/* Massive Wordmark */}
-      <div className="relative w-full overflow-hidden pt-2" aria-hidden="true">
+      <div className="relative z-10 w-full overflow-hidden pt-2" aria-hidden="true">
         <motion.div
           variants={wordmarkSlam}
           initial="hidden"
@@ -340,7 +353,7 @@ export default function Footer27({
           className="mx-auto flex w-full max-w-[1400px] items-end gap-3 px-6 select-none sm:gap-5 sm:px-8 md:px-12 lg:px-16"
         >
           <div className="flex-shrink-0 self-end pb-1 sm:pb-2">
-            <LogoIcon className="h-[64px] w-auto text-[#474747] sm:h-[96px] md:h-[120px] lg:h-[155px] xl:h-[175px]" />
+            <LogoIcon className="h-[64px] w-auto text-white/45 sm:h-[96px] md:h-[120px] lg:h-[155px] xl:h-[175px]" />
           </div>
 
           <div className="flex-1 overflow-hidden">
@@ -359,8 +372,8 @@ export default function Footer27({
                   y2="1"
                   gradientUnits="objectBoundingBox"
                 >
-                  <stop offset="0%" stopColor="#6b6b6b" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="#191919" stopOpacity="0.75" />
+                  <stop offset="0%" stopColor="#d4d4d4" stopOpacity="0.65" />
+                  <stop offset="100%" stopColor="#3a3a3a" stopOpacity="0.45" />
                 </linearGradient>
               </defs>
               <text
@@ -379,6 +392,7 @@ export default function Footer27({
             </svg>
           </div>
         </motion.div>
+      </div>
       </div>
     </footer>
   );

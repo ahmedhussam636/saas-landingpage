@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Route, Routes, useLocation, useNavigate } from "react-router-dom"
 import { MotionConfig } from "framer-motion"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
@@ -53,7 +54,9 @@ import { FaqSection } from "./overstory/sections/FaqSection"
 import { BentoSection } from "./overstory/sections/BentoSection"
 import { FinaleSection } from "./overstory/sections/FinaleSection"
 import { AboutPage } from "./overstory/sections/AboutPage"
+import { OurWorkPage } from "./overstory/sections/OurWorkPage"
 import { LegalPage } from "./overstory/sections/LegalPage"
+import { CookiePolicyPage } from "./overstory/sections/CookiePolicyPage"
 import AlertCookieNotice from "@/components/ui/cookie-notice"
 import Skiper39 from "@/components/ui/skiper39"
 import Footer27 from "@/components/watermelon-ui/footer-27"
@@ -158,33 +161,27 @@ export default function OverstoryStudioLanding({
   const [mail, setMail] = React.useState("")
   const [mailState, setMailState] = React.useState("idle" as "idle" | "sending" | "done" | "error" | "invalid")
   const [caseIdx, setCaseIdx] = React.useState(0)
-  type PageKey = "home" | "about" | "terms" | "privacy" | "cookies"
-  const readRoute = (): PageKey => {
-    if (typeof window === "undefined") return "home"
-    const p = window.location.pathname
-    const h = window.location.hash
-    if (p === "/about" || h === "#about-page") return "about"
-    if (p === "/terms" || h === "#terms") return "terms"
-    if (p === "/privacy" || h === "#privacy") return "privacy"
-    if (p === "/cookies" || h === "#cookies" || h === "#cookie-policy") return "cookies"
+  type PageKey = "home" | "about" | "work" | "terms" | "privacy" | "cookies"
+  const location = useLocation()
+  const navigate = useNavigate()
+  const page: PageKey = React.useMemo(() => {
+    const p = location.pathname
+    if (p === "/about") return "about"
+    if (p === "/work" || p === "/our-work") return "work"
+    if (p === "/terms") return "terms"
+    if (p === "/privacy") return "privacy"
+    if (p === "/cookie-policy" || p === "/cookies") return "cookies"
     return "home"
-  }
-  const [page, setPage] = React.useState<PageKey>(readRoute)
+  }, [location.pathname])
   const pendingSec = React.useRef<string | null>(null)
   const heroIn = React.useRef(null as null | (() => void))
   const heroReady = React.useRef(false)
   const gust = React.useRef(null as null | ((x: number) => void))
 
   React.useEffect(() => {
-    const onPop = () => {
-      const next = readRoute()
-      heroReady.current = false
-      setPage(next)
-      setActive(next === "home" ? "" : next)
-    }
-    window.addEventListener("popstate", onPop)
-    return () => window.removeEventListener("popstate", onPop)
-  }, [])
+    heroReady.current = false
+    setActive(page === "home" ? "" : page === "cookies" ? "cookie-policy" : page)
+  }, [page])
 
   React.useEffect(() => {
     const routeMeta: Record<PageKey, { title: string; description: string }> = {
@@ -197,6 +194,11 @@ export default function OverstoryStudioLanding({
         title: `About ${brand} — Senior SaaS Design & Engineering Studio`,
         description:
           "Meet the compact senior crew in Egypt & remote uniting brand identity, product design, and production TypeScript for ambitious SaaS founders.",
+      },
+      work: {
+        title: `Our Work — ${brand} Studio`,
+        description:
+          "Explore selected SaaS, AI, and fintech launches crafted end-to-end by Codly Studio.",
       },
       terms: {
         title: `Terms & Conditions — ${brand}`,
@@ -212,7 +214,10 @@ export default function OverstoryStudioLanding({
       },
     }
     const meta = routeMeta[page]
-    const fullUrl = window.location.origin + window.location.pathname
+    const fullUrl =
+      window.location.origin +
+      window.location.pathname +
+      (location.pathname !== "/" ? `#${location.pathname}` : "")
     const ogImageUrl = window.location.origin + "/og-image.jpg"
 
     document.title = meta.title
@@ -229,7 +234,7 @@ export default function OverstoryStudioLanding({
     setMeta('meta[name="twitter:description"]', meta.description)
     setMeta('meta[name="twitter:image"]', ogImageUrl)
     setMeta('link[rel="canonical"]', fullUrl, "href")
-  }, [page, brand])
+  }, [page, brand, location.pathname])
 
   // scheme: an explicit theme, else the nav switch, else the host's .dark class
   React.useEffect(() => {
@@ -254,13 +259,16 @@ export default function OverstoryStudioLanding({
     const routeTarget: Record<string, { page: Exclude<PageKey, "home">; path: string }> = {
       "/about": { page: "about", path: "/about" },
       "#about-page": { page: "about", path: "/about" },
+      "/work": { page: "work", path: "/work" },
+      "/our-work": { page: "work", path: "/work" },
       "/terms": { page: "terms", path: "/terms" },
       "#terms": { page: "terms", path: "/terms" },
       "/privacy": { page: "privacy", path: "/privacy" },
       "#privacy": { page: "privacy", path: "/privacy" },
-      "/cookies": { page: "cookies", path: "/cookies" },
-      "#cookies": { page: "cookies", path: "/cookies" },
-      "#cookie-policy": { page: "cookies", path: "/cookies" },
+      "/cookie-policy": { page: "cookies", path: "/cookie-policy" },
+      "/cookies": { page: "cookies", path: "/cookie-policy" },
+      "#cookies": { page: "cookies", path: "/cookie-policy" },
+      "#cookie-policy": { page: "cookies", path: "/cookie-policy" },
     }
     const target = routeTarget[href]
     if (target) {
@@ -268,9 +276,7 @@ export default function OverstoryStudioLanding({
       setMenu(false)
       if (page !== target.page) {
         heroReady.current = false
-        window.history.pushState(null, "", target.path)
-        setPage(target.page)
-        setActive(target.page)
+        navigate(target.path)
         window.scrollTo({ top: 0, behavior: "auto" })
       } else {
         window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" })
@@ -282,9 +288,7 @@ export default function OverstoryStudioLanding({
       setMenu(false)
       if (page !== "home") {
         heroReady.current = false
-        window.history.pushState(null, "", "/")
-        setPage("home")
-        setActive("")
+        navigate("/")
         window.scrollTo({ top: 0, behavior: "auto" })
       } else {
         window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" })
@@ -300,9 +304,7 @@ export default function OverstoryStudioLanding({
         setMenu(false)
         pendingSec.current = secName
         heroReady.current = false
-        window.history.pushState(null, "", "/" + href)
-        setPage("home")
-        setActive(secName)
+        navigate("/")
       }
       return
     }
@@ -310,7 +312,7 @@ export default function OverstoryStudioLanding({
     setMenu(false)
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" })
-  }, [page, still])
+  }, [page, still, navigate])
 
   React.useEffect(() => {
     if (page !== "home" || !pendingSec.current) return
@@ -475,141 +477,259 @@ export default function OverstoryStudioLanding({
       />
 
       <main id={uid + "main"}>
-        {page === "about" ? (
-          <>
-            <AboutPage
-              uid={uid}
-              brand={brand}
-              still={still}
-              stats={stats}
-              go={go}
-              book={book}
-            />
-            <FinaleSection
-              uid={uid + "ab"}
-              cta={cta}
-              usePhoto={usePhoto}
-              photo={photo}
-              season={season}
-              scheme={scheme}
-              seed={seed}
-              pal={pal}
-              email={email}
-              copied={copied}
-              copyEmail={copyEmail}
-              book={book}
-              onBook={onBook}
-            />
-          </>
-        ) : page === "terms" || page === "privacy" || page === "cookies" ? (
-          <LegalPage
-            mode={page}
-            uid={uid}
-            brand={brand}
-            email={email}
-            copied={copied}
-            copyEmail={copyEmail}
-            go={go}
-            book={book}
+        <Routes>
+          <Route
+            path="/about"
+            element={
+              <>
+                <AboutPage
+                  uid={uid}
+                  brand={brand}
+                  still={still}
+                  stats={stats}
+                  go={go}
+                  book={book}
+                />
+                <FinaleSection
+                  uid={uid + "ab"}
+                  cta={cta}
+                  usePhoto={usePhoto}
+                  photo={photo}
+                  season={season}
+                  scheme={scheme}
+                  seed={seed}
+                  pal={pal}
+                  email={email}
+                  copied={copied}
+                  copyEmail={copyEmail}
+                  book={book}
+                  onBook={onBook}
+                />
+              </>
+            }
           />
-        ) : (
-          <>
-            <HeroSection
-              uid={uid}
-              status={status}
-              H={H}
-              words={words}
-              logos={logos}
-              still={still}
-              usePhoto={usePhoto}
-              photo={photo}
-              season={season}
-              scheme={scheme}
-              seed={seed}
-              pal={pal}
-              heroReady={heroReady}
-              heroIn={heroIn}
-              gust={gust}
-              setPhotoFail={setPhotoFail}
-              go={go}
-            />
-            <ManifestoSection uid={uid} logos={logos} manifesto={manifesto} stats={stats} />
-            <ServicesSection
-              uid={uid}
-              svc={svc}
-              svcItems={svcItems}
-              svcOpen={svcOpen}
-              setSvcOpen={setSvcOpen}
-              svcHover={svcHover}
-              setSvcHover={setSvcHover}
-            />
-            <WorkSection uid={uid} wk={wk} caseIdx={caseIdx} go={go} book={book} />
-            <ProcessSection uid={uid} pr={pr} seed={seed} />
-            <QuotesSection
-              uid={uid}
-              qs={qs}
-              curQuote={curQuote}
-              quote={quote}
-              setQuote={setQuote}
-              quotePaused={quotePaused}
-              setQuotePaused={setQuotePaused}
-              still={still}
-              usePhoto={usePhoto}
-              photo={photo}
-              season={season}
-              seed={seed}
-              pal={pal}
-              setPhotoFail={setPhotoFail}
-            />
-            {pc ? (
-              <div data-sec="pricing">
-                <React.Suspense fallback={<div className="h-screen w-full" />}>
-                  <PrismaHero />
+          <Route
+            path="/work"
+            element={
+              <>
+                <OurWorkPage
+                  uid={uid}
+                  brand={brand}
+                  still={still}
+                  cases={wk?.items || (DEFAULT_CASES as OvsCase[])}
+                  stats={stats}
+                  go={go}
+                  book={book}
+                />
+                <FinaleSection
+                  uid={uid + "wk"}
+                  cta={cta}
+                  usePhoto={usePhoto}
+                  photo={photo}
+                  season={season}
+                  scheme={scheme}
+                  seed={seed}
+                  pal={pal}
+                  email={email}
+                  copied={copied}
+                  copyEmail={copyEmail}
+                  book={book}
+                  onBook={onBook}
+                />
+              </>
+            }
+          />
+          <Route
+            path="/our-work"
+            element={
+              <>
+                <OurWorkPage
+                  uid={uid}
+                  brand={brand}
+                  still={still}
+                  cases={wk?.items || (DEFAULT_CASES as OvsCase[])}
+                  stats={stats}
+                  go={go}
+                  book={book}
+                />
+                <FinaleSection
+                  uid={uid + "wk2"}
+                  cta={cta}
+                  usePhoto={usePhoto}
+                  photo={photo}
+                  season={season}
+                  scheme={scheme}
+                  seed={seed}
+                  pal={pal}
+                  email={email}
+                  copied={copied}
+                  copyEmail={copyEmail}
+                  book={book}
+                  onBook={onBook}
+                />
+              </>
+            }
+          />
+          <Route
+            path="/terms"
+            element={
+              <LegalPage
+                mode="terms"
+                uid={uid}
+                brand={brand}
+                email={email}
+                copied={copied}
+                copyEmail={copyEmail}
+                go={go}
+                book={book}
+              />
+            }
+          />
+          <Route
+            path="/privacy"
+            element={
+              <LegalPage
+                mode="privacy"
+                uid={uid}
+                brand={brand}
+                email={email}
+                copied={copied}
+                copyEmail={copyEmail}
+                go={go}
+                book={book}
+              />
+            }
+          />
+          <Route
+            path="/cookie-policy"
+            element={
+              <CookiePolicyPage
+                uid={uid}
+                brand={brand}
+                email={email}
+                copied={copied}
+                copyEmail={copyEmail}
+                go={go}
+                book={book}
+              />
+            }
+          />
+          <Route
+            path="/cookies"
+            element={
+              <CookiePolicyPage
+                uid={uid}
+                brand={brand}
+                email={email}
+                copied={copied}
+                copyEmail={copyEmail}
+                go={go}
+                book={book}
+              />
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <>
+                <HeroSection
+                  uid={uid}
+                  status={status}
+                  H={H}
+                  words={words}
+                  logos={logos}
+                  still={still}
+                  usePhoto={usePhoto}
+                  photo={photo}
+                  season={season}
+                  scheme={scheme}
+                  seed={seed}
+                  pal={pal}
+                  heroReady={heroReady}
+                  heroIn={heroIn}
+                  gust={gust}
+                  setPhotoFail={setPhotoFail}
+                  go={go}
+                />
+                <ManifestoSection uid={uid} logos={logos} manifesto={manifesto} stats={stats} />
+                <ServicesSection
+                  uid={uid}
+                  svc={svc}
+                  svcItems={svcItems}
+                  svcOpen={svcOpen}
+                  setSvcOpen={setSvcOpen}
+                  svcHover={svcHover}
+                  setSvcHover={setSvcHover}
+                />
+                <WorkSection uid={uid} wk={wk} caseIdx={caseIdx} go={go} book={book} />
+                <ProcessSection uid={uid} pr={pr} seed={seed} />
+                <QuotesSection
+                  uid={uid}
+                  qs={qs}
+                  curQuote={curQuote}
+                  quote={quote}
+                  setQuote={setQuote}
+                  quotePaused={quotePaused}
+                  setQuotePaused={setQuotePaused}
+                  still={still}
+                  usePhoto={usePhoto}
+                  photo={photo}
+                  season={season}
+                  seed={seed}
+                  pal={pal}
+                  setPhotoFail={setPhotoFail}
+                />
+                {pc ? (
+                  <div data-sec="pricing">
+                    <React.Suspense fallback={<div className="h-screen w-full" />}>
+                      <PrismaHero />
+                    </React.Suspense>
+                  </div>
+                ) : null}
+                <FaqSection
+                  uid={uid}
+                  fq={fq}
+                  faqOpen={faqOpen}
+                  setFaqOpen={setFaqOpen}
+                  copied={copied}
+                  email={email}
+                  copyEmail={copyEmail}
+                />
+                <BentoSection
+                  uid={uid}
+                  brand={brand}
+                  scheme={scheme}
+                  onSchemeChange={(next) => setOverride(next)}
+                  cases={wk?.items}
+                  stats={stats ?? undefined}
+                  steps={pr?.steps}
+                  book={book}
+                />
+                <React.Suspense fallback={<div className="min-h-[420px] w-full" />}>
+                  <TeamSection uid={uid} brand={brand} still={still} book={book} />
                 </React.Suspense>
-              </div>
-            ) : null}
-            <FaqSection
-              uid={uid}
-              fq={fq}
-              faqOpen={faqOpen}
-              setFaqOpen={setFaqOpen}
-              copied={copied}
-              email={email}
-              copyEmail={copyEmail}
-            />
-            <BentoSection
-              uid={uid}
-              brand={brand}
-              scheme={scheme}
-              onSchemeChange={(next) => setOverride(next)}
-              cases={wk?.items}
-              stats={stats ?? undefined}
-              steps={pr?.steps}
-              book={book}
-            />
-            <React.Suspense fallback={<div className="min-h-[420px] w-full" />}>
-              <TeamSection uid={uid} brand={brand} still={still} book={book} />
-            </React.Suspense>
-            <FinaleSection
-              uid={uid}
-              cta={cta}
-              usePhoto={usePhoto}
-              photo={photo}
-              season={season}
-              scheme={scheme}
-              seed={seed}
-              pal={pal}
-              email={email}
-              copied={copied}
-              copyEmail={copyEmail}
-              book={book}
-              onBook={onBook}
-            />
-            <Skiper39 uid={uid} />
-          </>
-        )}
+                <FinaleSection
+                  uid={uid}
+                  cta={cta}
+                  usePhoto={usePhoto}
+                  photo={photo}
+                  season={season}
+                  scheme={scheme}
+                  seed={seed}
+                  pal={pal}
+                  email={email}
+                  copied={copied}
+                  copyEmail={copyEmail}
+                  book={book}
+                  onBook={onBook}
+                />
+                <Skiper39 uid={uid} />
+              </>
+            }
+          />
+        </Routes>
       </main>
-      <AlertCookieNotice still={still} onOpenPolicy={go("/cookies")} />
+      <AlertCookieNotice still={still} onLearnMore={() => setMenu(false)} />
       </div>
       {ft ? (
         <Footer27

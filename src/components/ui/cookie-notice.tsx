@@ -3,6 +3,7 @@
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Cookie, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import {
   Alert,
   AlertContent,
@@ -17,12 +18,12 @@ export const COOKIE_RESET_EVENT = "codly:cookie-preferences-open";
 export type CookieConsentValue = "accepted" | "declined";
 
 interface AlertCookieNoticeProps {
-  onOpenPolicy?: (e: React.MouseEvent) => void;
+  onLearnMore?: (e: React.MouseEvent) => void;
   still?: boolean;
 }
 
 export function AlertCookieNotice({
-  onOpenPolicy,
+  onLearnMore,
   still = false,
 }: AlertCookieNoticeProps) {
   const [visible, setVisible] = React.useState(false);
@@ -47,17 +48,13 @@ export function AlertCookieNotice({
     };
   }, []);
 
-  const choose = (value: CookieConsentValue) => {
+  const handleConsent = (value: CookieConsentValue) => {
     try {
       window.localStorage.setItem(COOKIE_CONSENT_KEY, value);
     } catch {
       // ignore storage issues
     }
     setVisible(false);
-  };
-
-  const dismiss = () => {
-    choose("declined");
   };
 
   return (
@@ -99,7 +96,7 @@ export function AlertCookieNotice({
               <Button
                 type="button"
                 variant="ghost"
-                onClick={dismiss}
+                onClick={() => handleConsent("declined")}
                 aria-label="Close notification"
                 style={{
                   width: "32px",
@@ -128,12 +125,13 @@ export function AlertCookieNotice({
                 className="text-[13.5px] leading-relaxed"
                 style={{ color: "var(--ovs-ink2)" }}
               >
-                We use minimal browser storage and essential cookies to
-                remember your theme and improve your experience.{" "}
-                <a
-                  href="/cookies"
+                We use cookies to improve your experience, and show personalized
+                content.{" "}
+                <Link
+                  to="/cookie-policy"
                   onClick={(e) => {
-                    onOpenPolicy?.(e);
+                    onLearnMore?.(e);
+                    window.scrollTo({ top: 0, behavior: "auto" });
                   }}
                   style={{
                     color: "var(--ovs-ink)",
@@ -142,14 +140,14 @@ export function AlertCookieNotice({
                     fontWeight: 500,
                   }}
                 >
-                  Cookie Policy
-                </a>
+                  Learn more
+                </Link>
               </AlertDescription>
               <div className="flex flex-wrap items-center gap-2 pt-3">
                 <Button
                   type="button"
                   size="sm"
-                  onClick={() => choose("accepted")}
+                  onClick={() => handleConsent("accepted")}
                   style={{
                     height: "34px",
                     padding: "0 16px",
@@ -167,7 +165,7 @@ export function AlertCookieNotice({
                   type="button"
                   size="sm"
                   variant="outline"
-                  onClick={() => choose("declined")}
+                  onClick={() => handleConsent("declined")}
                   style={{
                     height: "34px",
                     padding: "0 16px",

@@ -3,10 +3,7 @@ import { ArrowLeft } from "lucide-react"
 import type { OvsStat } from "../types"
 import { formatNumber, manifestoParts } from "../canopy"
 import { Arrow, BrandMark, Kicker, Magnet, Split, WordMorph } from "../marks"
-
-const TeamSection = React.lazy(() =>
-  import("./TeamSection").then((m) => ({ default: m.TeamSection })),
-)
+import DuotoneTeamRoster from "@/components/ui/duotone-team-roster"
 
 interface AboutPageProps {
   uid: string
@@ -366,8 +363,8 @@ export function AboutPage({
                     under one roof.
                   </p>
                   <a
-                    href="/#work"
-                    onClick={go("#work")}
+                    href="/work"
+                    onClick={go("/work")}
                     className="ovs-btn ovs-btn-dark"
                   >
                     See selected work <Arrow />
@@ -393,15 +390,9 @@ export function AboutPage({
       </section>
 
       {/* ---------------------------------------------------------- 04 crew */}
-      <React.Suspense fallback={<div className="min-h-[420px] w-full" />}>
-        <TeamSection
-          uid={uid + "ab"}
-          brand={brand}
-          still={still}
-          book={book}
-          kickerNumber="04"
-        />
-      </React.Suspense>
+      <div className="w-full">
+        <DuotoneTeamRoster />
+      </div>
     </>
   )
 }

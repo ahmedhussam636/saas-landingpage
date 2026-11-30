@@ -1,7 +1,7 @@
 import type { OvsFaq, OvsLogo, OvsPlan, OvsQuote, OvsService, OvsStep } from "./types"
 
 export const DEFAULT_LINKS = [
-  { label: "Work", href: "#work" },
+  { label: "Work", href: "/work" },
   { label: "About", href: "/about" },
   { label: "Services", href: "#services" },
   { label: "Process", href: "#process" },

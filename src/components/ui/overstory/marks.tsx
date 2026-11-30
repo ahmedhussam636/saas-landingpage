@@ -186,7 +186,7 @@ export function Arrow() {
 }
 
 /** A button that leans toward the pointer. */
-export function Magnet({ children, className, onClick, href, label }: { children: React.ReactNode; className: string; onClick?: (e: React.MouseEvent) => void; href?: string; label?: string }) {
+export function Magnet({ children, className, onClick, href, label, style }: { children: React.ReactNode; className: string; onClick?: (e: React.MouseEvent) => void; href?: string; label?: string; style?: React.CSSProperties }) {
   const ref = React.useRef(null as HTMLAnchorElement | null)
   const move = (e: React.PointerEvent) => {
     const el = ref.current
@@ -198,7 +198,7 @@ export function Magnet({ children, className, onClick, href, label }: { children
     if (ref.current) gsap.to(ref.current, { x: 0, y: 0, duration: 0.8, ease: "elastic.out(1,0.45)" })
   }
   return (
-    <a ref={ref} href={href || "#contact"} className={className} onClick={onClick} onPointerMove={move} onPointerLeave={leave} aria-label={label}>
+    <a ref={ref} href={href || "#contact"} className={className} style={style} onClick={onClick} onPointerMove={move} onPointerLeave={leave} aria-label={label}>
       {children}
     </a>
   )
