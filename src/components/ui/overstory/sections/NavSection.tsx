@@ -1,6 +1,6 @@
 import * as React from "react"
 import type { OvsLink } from "../types"
-import { Arrow, BrandMark, Magnet } from "../marks"
+import { Arrow, Magnet } from "../marks"
 
 interface NavSectionProps {
   uid: string
@@ -43,8 +43,8 @@ export function NavSection({
       <header className="ovs-nav">
         <div className="ovs-nav-in">
           <a className="ovs-brand" href="/" onClick={go("/")}>
-            <BrandMark />
-            <span>{brand}</span>
+            <img className="ovs-brandmark" src="/codly-logo-symbol.png" alt="" />
+            <img className="ovs-brand-word" src="/codly-wordmark.png" alt={brand} />
           </a>
           <nav className="ovs-links" aria-label="Main">
             {links.map((l) => (
