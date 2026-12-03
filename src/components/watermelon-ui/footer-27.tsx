@@ -11,7 +11,6 @@ import {
   Linkedin01Icon,
 } from "@hugeicons/core-free-icons";
 import LogoIcon from "@/assets/logo-icon";
-import { ShaderAnimation } from "@/components/ui/shader-lines";
 
 export interface Footer27Props {
   brand?: string;
@@ -28,7 +27,7 @@ const footerColumns = [
       { label: "Selected Work", href: "/work" },
       { label: "Services", href: "#services" },
       { label: "How We Work", href: "#process" },
-      { label: "Pricing", href: "#pricing" },
+      { label: "Contact", href: "#contact" },
     ],
   },
   {
@@ -199,19 +198,8 @@ export default function Footer27({
         </motion.div>
       </div>
 
-      {/* Main Footer Content & Wordmark over ShaderAnimation */}
+      {/* Main Footer Content & Wordmark */}
       <div className="relative w-full overflow-hidden bg-black">
-        <div className="pointer-events-none absolute inset-0 z-0 h-full w-full">
-          <ShaderAnimation className="h-full w-full" />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.35) 28%, rgba(0,0,0,0.35) 75%, rgba(0,0,0,0.72) 100%)",
-            }}
-          />
-        </div>
-
         <div className="relative z-10 mx-auto w-full max-w-[1400px] px-6 pt-10 pb-0 sm:px-8 md:px-12 lg:px-16">
         <motion.div
           variants={staggerContainer}

@@ -5,7 +5,7 @@ export const DEFAULT_LINKS = [
   { label: "About", href: "/about" },
   { label: "Services", href: "#services" },
   { label: "Process", href: "#process" },
-  { label: "Pricing", href: "#pricing" },
+  { label: "Team", href: "#team" },
   { label: "FAQ", href: "#faq" },
 ]
 
@@ -88,7 +88,7 @@ export const DEFAULT_CTA = {
 
 export const DEFAULT_FOOTER = {
   columns: [
-    { title: "Studio", links: [{ label: "Work", href: "#work" }, { label: "Services", href: "#services" }, { label: "Process", href: "#process" }, { label: "Pricing", href: "#pricing" }] },
+    { title: "Studio", links: [{ label: "Work", href: "#work" }, { label: "Services", href: "#services" }, { label: "Process", href: "#process" }, { label: "Contact", href: "#contact" }] },
     { title: "Company", links: [{ label: "About", href: "#about" }, { label: "Careers" }, { label: "Field notes" }, { label: "Press kit" }] },
     { title: "Elsewhere", links: [{ label: "LinkedIn" }, { label: "X" }, { label: "Dribbble" }, { label: "GitHub" }] },
   ],
