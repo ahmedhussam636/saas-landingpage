@@ -1,6 +1,31 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *, [data-scheme="dark"], [data-scheme="dark"] *));
+
 @theme {
+  --color-primary: #10150d;
+  --color-primary-foreground: #f4f6f0;
+  --color-secondary: rgba(16, 21, 13, 0.06);
+  --color-secondary-foreground: #10150d;
+  --color-accent: #edf4ce;
+  --color-accent-foreground: #10150d;
+  --color-background: #f4f6f0;
+  --color-foreground: #10150d;
+  --color-card: #ffffff;
+  --color-card-foreground: #10150d;
+  --color-muted: rgba(16, 21, 13, 0.06);
+  --color-muted-foreground: #4b5546;
+  --color-border: rgba(16, 21, 13, 0.12);
+  --color-input: rgba(16, 21, 13, 0.12);
+  --color-ring: #3d6a12;
+  --color-chart-1: #3d6a12;
+  --color-chart-2: #6f9a2a;
+  --color-chart-3: #3b3424;
+  --color-chart-4: #c4dc52;
+  --color-chart-5: #0e1a10;
+}
+
+.ovs-root {
   --color-primary: var(--ovs-ink, #10150d);
   --color-primary-foreground: var(--ovs-paper, #f4f6f0);
   --color-secondary: color-mix(in oklab, var(--ovs-ink, #10150d) 6%, transparent);
@@ -22,3 +47,14 @@
   --color-chart-4: var(--ovs-soft, #c4dc52);
   --color-chart-5: var(--ovs-forest, #0e1a10);
 }
+
+.ovs-root[data-scheme="dark"] {
+  --color-muted: color-mix(in oklab, var(--ovs-ink, #edf1e6) 9%, transparent);
+  --color-ring: var(--ovs-soft, #c4dc52);
+  --color-chart-1: #5c9824;
+  --color-chart-2: #6f9a2a;
+  --color-chart-3: #a6926b;
+  --color-chart-4: #a8c744;
+  --color-chart-5: #2d6240;
+}
+

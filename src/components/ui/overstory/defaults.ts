@@ -31,7 +31,7 @@ export const DEFAULT_MANIFESTO = {
 }
 
 export const DEFAULT_STATS = [
-  { value: 48, label: "startups launched since 2019" },
+  { value: 48, label: "startups launched in 2026" },
   { value: 410, prefix: "$", suffix: "M", label: "raised by clients after launch" },
   { value: 6, suffix: " wks", label: "median time to a shipped v1" },
   { value: 4.9, decimals: 1, suffix: "/5", label: "average rating from founders" },
@@ -46,10 +46,10 @@ export const DEFAULT_SERVICES = [
 ]
 
 export const DEFAULT_CASES = [
-  { client: "ScribeAI", mark: "scribe", kind: "AI clinical notes", title: "Notes that write themselves, for clinics that hate paperwork.", metric: "$12M", metricLabel: "Series A, four months after launch", year: "2025", mock: "doc", tint: ["#cfe3d8", "#86b49a"] },
-  { client: "Salesive", mark: "slash", kind: "AI sales coaching", title: "A coach in every call, without the awkward silence.", metric: "+212%", metricLabel: "activation after the new onboarding", year: "2025", mock: "chat", tint: ["#e9e2cf", "#c9a865"] },
-  { client: "watchup", mark: "watch", kind: "Field-team monitoring", title: "One calm dashboard for two thousand remote crews.", metric: "3.1x", metricLabel: "trial to paid conversion", year: "2024", mock: "dashboard", tint: ["#d4e0ee", "#7d9cc4"] },
-  { client: "Venn", mark: "venn", kind: "Shared finance", title: "Money for two, designed so nobody keeps score.", metric: "48k", metricLabel: "waitlist sign-ups in launch week", year: "2024", mock: "mobile", tint: ["#e6d9e4", "#b48aa8"] },
+  { client: "ScribeAI", mark: "scribe", kind: "AI clinical notes", title: "Notes that write themselves, for clinics that hate paperwork.", metric: "$12M", metricLabel: "Series A, four months after launch", year: "2026", mock: "doc", tint: ["#cfe3d8", "#86b49a"] },
+  { client: "Salesive", mark: "slash", kind: "AI sales coaching", title: "A coach in every call, without the awkward silence.", metric: "+212%", metricLabel: "activation after the new onboarding", year: "2026", mock: "chat", tint: ["#e9e2cf", "#c9a865"] },
+  { client: "watchup", mark: "watch", kind: "Field-team monitoring", title: "One calm dashboard for two thousand remote crews.", metric: "3.1x", metricLabel: "trial to paid conversion", year: "2026", mock: "dashboard", tint: ["#d4e0ee", "#7d9cc4"] },
+  { client: "Venn", mark: "venn", kind: "Shared finance", title: "Money for two, designed so nobody keeps score.", metric: "48k", metricLabel: "waitlist sign-ups in launch week", year: "2026", mock: "mobile", tint: ["#e6d9e4", "#b48aa8"] },
 ]
 
 export const DEFAULT_STEPS = [

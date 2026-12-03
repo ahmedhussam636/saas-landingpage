@@ -113,6 +113,9 @@ const ThemeToggleIllustration = ({
   const span2Ref = useRef<HTMLSpanElement>(null);
   const span3Ref = useRef<HTMLSpanElement>(null);
   const reduceMotion = usePrefersReducedMotion();
+  const isDark = scheme === "dark";
+  const beamStart = isDark ? "var(--ovs-leaf2, #6f9a2a)" : "var(--ovs-accent, #3d6a12)";
+  const beamOpacity = isDark ? 0.24 : 0.16;
 
   return (
     <BeamConnection
@@ -142,11 +145,12 @@ const ThemeToggleIllustration = ({
                   scheme === "light"
                     ? "2px solid var(--ovs-accent, #3d6a12)"
                     : "1px solid var(--ovs-line)",
-                backgroundColor: "#ffffff",
-                color: "#10150d",
+                backgroundColor: isDark ? "#1a251f" : "#ffffff",
+                color: isDark ? "#a5b09d" : "#10150d",
                 cursor: onSchemeChange ? "pointer" : "default",
                 position: "relative",
                 zIndex: 2,
+                transition: "border-color 220ms ease, background-color 220ms ease, color 220ms ease",
               }}
             >
               <SunMedium className="size-5 shrink-0" />
@@ -167,12 +171,16 @@ const ThemeToggleIllustration = ({
                 border:
                   scheme === "dark"
                     ? "2px solid var(--ovs-soft, #c4dc52)"
-                    : "1px solid rgba(255,255,255,0.16)",
+                    : "1px solid rgba(16,21,13,0.16)",
                 backgroundColor: "#0e1a10",
-                color: "#f4f6f0",
+                color: isDark ? "var(--ovs-soft, #c4dc52)" : "#f4f6f0",
+                boxShadow: isDark
+                  ? "0 0 18px -4px color-mix(in oklab, var(--ovs-soft, #c4dc52) 55%, transparent)"
+                  : undefined,
                 cursor: onSchemeChange ? "pointer" : "default",
                 position: "relative",
                 zIndex: 2,
+                transition: "border-color 220ms ease, box-shadow 220ms ease, color 220ms ease",
               }}
             >
               <Moon className="size-5 shrink-0" />
@@ -208,8 +216,11 @@ const ThemeToggleIllustration = ({
                     className={cn(wide && "basis-1/2 pt-7")}
                   >
                     <div
-                      className="bg-card flex items-center gap-3 rounded-xl border px-3 py-2.5"
-                      style={{ borderColor: "var(--ovs-line)" }}
+                      className="flex items-center gap-3 rounded-xl border px-3 py-2.5"
+                      style={{
+                        borderColor: "var(--ovs-line)",
+                        backgroundColor: "var(--ovs-card2, var(--ovs-card))",
+                      }}
                     >
                       <div
                         className="size-7 shrink-0 rounded-lg border"
@@ -250,8 +261,8 @@ const ThemeToggleIllustration = ({
               toRef={span2Ref}
               startYOffset={-80}
               pathColor="var(--ovs-ink, #10150d)"
-              pathOpacity={0.16}
-              gradientStartColor="var(--ovs-accent, #3d6a12)"
+              pathOpacity={beamOpacity}
+              gradientStartColor={beamStart}
               gradientStopColor="var(--ovs-soft, #c4dc52)"
               className="z-0"
               duration={4}
@@ -264,8 +275,8 @@ const ThemeToggleIllustration = ({
               fromRef={div1Ref}
               toRef={span2Ref}
               pathColor="var(--ovs-ink, #10150d)"
-              pathOpacity={0.16}
-              gradientStartColor="var(--ovs-accent, #3d6a12)"
+              pathOpacity={beamOpacity}
+              gradientStartColor={beamStart}
               gradientStopColor="var(--ovs-soft, #c4dc52)"
               className="z-0"
               duration={4}
@@ -277,8 +288,8 @@ const ThemeToggleIllustration = ({
             fromRef={span2Ref}
             toRef={span1Ref}
             pathColor="var(--ovs-ink, #10150d)"
-            pathOpacity={0.16}
-            gradientStartColor="var(--ovs-accent, #3d6a12)"
+            pathOpacity={beamOpacity}
+            gradientStartColor={beamStart}
             gradientStopColor="var(--ovs-soft, #c4dc52)"
             className="z-0"
             duration={4}
@@ -290,8 +301,8 @@ const ThemeToggleIllustration = ({
             toRef={span3Ref}
             reverse={!wide}
             pathColor="var(--ovs-ink, #10150d)"
-            pathOpacity={0.16}
-            gradientStartColor="var(--ovs-accent, #3d6a12)"
+            pathOpacity={beamOpacity}
+            gradientStartColor={beamStart}
             gradientStopColor="var(--ovs-soft, #c4dc52)"
             className="z-0"
             duration={4}
@@ -303,8 +314,8 @@ const ThemeToggleIllustration = ({
             toRef={div2Ref}
             reverse={!wide}
             pathColor="var(--ovs-ink, #10150d)"
-            pathOpacity={0.16}
-            gradientStartColor="var(--ovs-accent, #3d6a12)"
+            pathOpacity={beamOpacity}
+            gradientStartColor={beamStart}
             gradientStopColor="var(--ovs-soft, #c4dc52)"
             className="z-0"
             duration={4}
@@ -316,8 +327,8 @@ const ThemeToggleIllustration = ({
             toRef={div3Ref}
             reverse={!wide}
             pathColor="var(--ovs-ink, #10150d)"
-            pathOpacity={0.16}
-            gradientStartColor="var(--ovs-accent, #3d6a12)"
+            pathOpacity={beamOpacity}
+            gradientStartColor={beamStart}
             gradientStopColor="var(--ovs-soft, #c4dc52)"
             className="z-0"
             duration={4}

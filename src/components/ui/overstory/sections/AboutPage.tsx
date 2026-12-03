@@ -64,25 +64,25 @@ const ABOUT_PRINCIPLES = [
 
 const ABOUT_MILESTONES = [
   {
-    year: "2019",
+    year: "Jan 2026",
     stage: "Seed",
     title: "Founded in Egypt",
     text: "Two designers and two engineers left agency retainers to build a fast, transparent product pod for early-stage software founders.",
   },
   {
-    year: "2021",
+    year: "Apr 2026",
     stage: "Sapling",
     title: "The no-handoff subscription",
     text: "We introduced the Product Partner sprint, one weekly crew in place of a separate branding agency and freelance dev shop.",
   },
   {
-    year: "2023",
+    year: "Jul 2026",
     stage: "Branch",
-    title: "30+ SaaS and AI launches shipped",
+    title: "SaaS and AI launches shipped",
     text: "Clinical AI, fintech and devtool teams cut median time to v1 to six weeks, with design systems their own hires can maintain.",
   },
   {
-    year: "2025",
+    year: "Oct 2026",
     stage: "Canopy",
     title: "$410M+ raised by partner startups",
     text: "48+ startups that launched with Codly have gone on to raise seed through Series B rounds.",
@@ -330,7 +330,7 @@ export function AboutPage({
               <Kicker n="03" text="How the studio grew" />
               <span id={uid + "abt"}>
                 <Split
-                  text="Seven years of building calm, fast software teams"
+                  text="Built in 2026 for calm, fast software teams"
                   className="ovs-h2"
                 />
               </span>

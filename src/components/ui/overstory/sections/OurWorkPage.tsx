@@ -65,7 +65,7 @@ export function OurWorkPage({
               className="flex justify-center [&_.ovs-kicker]:justify-center [&_.ovs-kicker]:mb-4"
               style={{ color: "#091524" }}
             >
-              <Kicker n={brand} text="Selected work · 2019 — 2025" />
+              <Kicker n={brand} text="Selected work · 2026" />
             </div>
 
             <h1

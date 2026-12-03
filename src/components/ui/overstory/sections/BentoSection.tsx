@@ -84,7 +84,17 @@ const cardStyle: React.CSSProperties = {
   backgroundColor: "var(--ovs-card)",
 };
 
-const OutcomesIllustration = ({ stats }: { stats: OvsStat[] }) => {
+const OutcomesIllustration = ({
+  stats,
+  scheme,
+}: {
+  stats: OvsStat[];
+  scheme: "light" | "dark";
+}) => {
+  const isDark = scheme === "dark";
+  const focusColor = isDark ? "var(--ovs-soft, #c4dc52)" : "var(--ovs-accent, #3d6a12)";
+  const beamStart = isDark ? "var(--ovs-leaf2, #6f9a2a)" : "var(--ovs-accent, #3d6a12)";
+  const beamOpacity = isDark ? 0.24 : 0.16;
   const reduceMotion = usePrefersReducedMotion();
   const [api, setApi] = React.useState<CarouselApi>();
   const [activeIndex, setActiveIndex] = React.useState(0);
@@ -137,19 +147,19 @@ const OutcomesIllustration = ({ stats }: { stats: OvsStat[] }) => {
                     justifyContent: "center",
                     borderRadius: "10px",
                     border: isSelected
-                      ? "1.5px solid var(--ovs-accent, #3d6a12)"
+                      ? `1.5px solid ${focusColor}`
                       : "1px solid var(--ovs-line)",
                     backgroundColor: isSelected
-                      ? "color-mix(in oklab, var(--ovs-soft, #c4dc52) 18%, var(--ovs-card))"
-                      : "var(--ovs-card)",
-                    color: "var(--ovs-ink)",
+                      ? "color-mix(in oklab, var(--ovs-soft, #c4dc52) 18%, var(--ovs-card2, var(--ovs-card)))"
+                      : "var(--ovs-card2, var(--ovs-card))",
+                    color: isSelected && isDark ? "var(--ovs-soft, #c4dc52)" : "var(--ovs-ink)",
                     fontSize: "12px",
                     fontWeight: 500,
                     fontVariantNumeric: "tabular-nums",
                     cursor: "pointer",
                     position: "relative",
                     zIndex: 2,
-                    transition: "border-color 220ms ease, background-color 220ms ease",
+                    transition: "border-color 220ms ease, background-color 220ms ease, color 220ms ease",
                   }}
                 >
                   {valueText}
@@ -183,8 +193,11 @@ const OutcomesIllustration = ({ stats }: { stats: OvsStat[] }) => {
                 {stats.map((s) => (
                   <CarouselItem key={s.label} className="basis-1/2 pt-5">
                     <div
-                      className="bg-card flex flex-col gap-1.5 rounded-xl border px-3.5 py-3"
-                      style={{ borderColor: "var(--ovs-line)" }}
+                      className="flex flex-col gap-1.5 rounded-xl border px-3.5 py-3"
+                      style={{
+                        borderColor: "var(--ovs-line)",
+                        backgroundColor: "var(--ovs-card2, var(--ovs-card))",
+                      }}
                     >
                       <span
                         className="text-2xl leading-none font-medium tabular-nums"
@@ -219,8 +232,8 @@ const OutcomesIllustration = ({ stats }: { stats: OvsStat[] }) => {
               fromRef={pillRef}
               toRef={hubRef}
               pathColor="var(--ovs-ink, #10150d)"
-              pathOpacity={0.16}
-              gradientStartColor="var(--ovs-accent, #3d6a12)"
+              pathOpacity={beamOpacity}
+              gradientStartColor={beamStart}
               gradientStopColor="var(--ovs-soft, #c4dc52)"
               className="z-0"
               duration={4}
@@ -233,8 +246,8 @@ const OutcomesIllustration = ({ stats }: { stats: OvsStat[] }) => {
             fromRef={hubRef}
             toRef={carouselRef}
             pathColor="var(--ovs-ink, #10150d)"
-            pathOpacity={0.16}
-            gradientStartColor="var(--ovs-accent, #3d6a12)"
+            pathOpacity={beamOpacity}
+            gradientStartColor={beamStart}
             gradientStopColor="var(--ovs-soft, #c4dc52)"
             className="z-0"
             duration={4}
@@ -246,7 +259,11 @@ const OutcomesIllustration = ({ stats }: { stats: OvsStat[] }) => {
   );
 };
 
-const StackIllustration = () => {
+const StackIllustration = ({ scheme }: { scheme: "light" | "dark" }) => {
+  const isDark = scheme === "dark";
+  const focusColor = isDark ? "var(--ovs-soft, #c4dc52)" : "var(--ovs-accent, #3d6a12)";
+  const beamStart = isDark ? "var(--ovs-leaf2, #6f9a2a)" : "var(--ovs-accent, #3d6a12)";
+  const beamOpacity = isDark ? 0.24 : 0.16;
   const reduceMotion = usePrefersReducedMotion();
   const [api, setApi] = React.useState<CarouselApi>();
   const [activeIndex, setActiveIndex] = React.useState(0);
@@ -305,12 +322,13 @@ const StackIllustration = () => {
                   return (
                     <CarouselItem key={tech.name} className="basis-1/3 pt-4">
                       <div
-                        className="bg-card flex items-center justify-between gap-2 rounded-xl border px-3 py-2"
+                        className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2"
                         style={{
-                          borderColor: isCentered
-                            ? "var(--ovs-accent, #3d6a12)"
-                            : "var(--ovs-line)",
-                          transition: "border-color 220ms ease",
+                          backgroundColor: isCentered
+                            ? "color-mix(in oklab, var(--ovs-soft, #c4dc52) 12%, var(--ovs-card2, var(--ovs-card)))"
+                            : "var(--ovs-card2, var(--ovs-card))",
+                          borderColor: isCentered ? focusColor : "var(--ovs-line)",
+                          transition: "border-color 220ms ease, background-color 220ms ease",
                         }}
                       >
                         <span
@@ -322,9 +340,7 @@ const StackIllustration = () => {
                         <span
                           className="size-1.5 shrink-0 rounded-full"
                           style={{
-                            backgroundColor: isCentered
-                              ? "var(--ovs-accent, #3d6a12)"
-                              : "var(--ovs-line)",
+                            backgroundColor: isCentered ? focusColor : "var(--ovs-line)",
                           }}
                         />
                       </div>
@@ -362,18 +378,18 @@ const StackIllustration = () => {
                     gap: "8px",
                     borderRadius: "12px",
                     border: isHighlighted
-                      ? "1.5px solid var(--ovs-accent, #3d6a12)"
+                      ? `1.5px solid ${focusColor}`
                       : "1px solid var(--ovs-line)",
                     backgroundColor: isHighlighted
-                      ? "color-mix(in oklab, var(--ovs-soft, #c4dc52) 18%, var(--ovs-card))"
-                      : "var(--ovs-card)",
-                    color: "var(--ovs-ink)",
+                      ? "color-mix(in oklab, var(--ovs-soft, #c4dc52) 18%, var(--ovs-card2, var(--ovs-card)))"
+                      : "var(--ovs-card2, var(--ovs-card))",
+                    color: isHighlighted && isDark ? "var(--ovs-soft, #c4dc52)" : "var(--ovs-ink)",
                     fontSize: "12.5px",
                     fontWeight: 500,
                     cursor: "pointer",
                     position: "relative",
                     zIndex: 2,
-                    transition: "border-color 220ms ease, background-color 220ms ease",
+                    transition: "border-color 220ms ease, background-color 220ms ease, color 220ms ease",
                   }}
                 >
                   <Icon className="size-3.5 shrink-0" />
@@ -388,8 +404,8 @@ const StackIllustration = () => {
             fromRef={stackRef}
             toRef={span2Ref}
             pathColor="var(--ovs-ink, #10150d)"
-            pathOpacity={0.16}
-            gradientStartColor="var(--ovs-accent, #3d6a12)"
+            pathOpacity={beamOpacity}
+            gradientStartColor={beamStart}
             gradientStopColor="var(--ovs-soft, #c4dc52)"
             className="z-0"
             duration={4}
@@ -400,8 +416,8 @@ const StackIllustration = () => {
             fromRef={span2Ref}
             toRef={span1Ref}
             pathColor="var(--ovs-ink, #10150d)"
-            pathOpacity={0.16}
-            gradientStartColor="var(--ovs-accent, #3d6a12)"
+            pathOpacity={beamOpacity}
+            gradientStartColor={beamStart}
             gradientStopColor="var(--ovs-soft, #c4dc52)"
             className="z-0"
             duration={4}
@@ -412,8 +428,8 @@ const StackIllustration = () => {
             fromRef={span2Ref}
             toRef={span3Ref}
             pathColor="var(--ovs-ink, #10150d)"
-            pathOpacity={0.16}
-            gradientStartColor="var(--ovs-accent, #3d6a12)"
+            pathOpacity={beamOpacity}
+            gradientStartColor={beamStart}
             gradientStopColor="var(--ovs-soft, #c4dc52)"
             className="z-0"
             duration={4}
@@ -424,8 +440,8 @@ const StackIllustration = () => {
             fromRef={span1Ref}
             toRef={targetRefs[0]}
             pathColor="var(--ovs-ink, #10150d)"
-            pathOpacity={0.16}
-            gradientStartColor="var(--ovs-accent, #3d6a12)"
+            pathOpacity={beamOpacity}
+            gradientStartColor={beamStart}
             gradientStopColor="var(--ovs-soft, #c4dc52)"
             className="z-0"
             duration={4}
@@ -437,8 +453,8 @@ const StackIllustration = () => {
             fromRef={span2Ref}
             toRef={targetRefs[1]}
             pathColor="var(--ovs-ink, #10150d)"
-            pathOpacity={0.16}
-            gradientStartColor="var(--ovs-accent, #3d6a12)"
+            pathOpacity={beamOpacity}
+            gradientStartColor={beamStart}
             gradientStopColor="var(--ovs-soft, #c4dc52)"
             className="z-0"
             duration={4}
@@ -450,8 +466,8 @@ const StackIllustration = () => {
             fromRef={span3Ref}
             toRef={targetRefs[2]}
             pathColor="var(--ovs-ink, #10150d)"
-            pathOpacity={0.16}
-            gradientStartColor="var(--ovs-accent, #3d6a12)"
+            pathOpacity={beamOpacity}
+            gradientStartColor={beamStart}
             gradientStopColor="var(--ovs-soft, #c4dc52)"
             className="z-0"
             duration={4}
@@ -467,10 +483,16 @@ const StackIllustration = () => {
 const CadenceIllustration = ({
   steps,
   tone,
+  scheme,
 }: {
   steps: OvsStep[];
   tone: (i: number) => string;
+  scheme: "light" | "dark";
 }) => {
+  const isDark = scheme === "dark";
+  const focusColor = isDark ? "var(--ovs-soft, #c4dc52)" : "var(--ovs-accent, #3d6a12)";
+  const beamStart = isDark ? "var(--ovs-leaf2, #6f9a2a)" : "var(--ovs-accent, #3d6a12)";
+  const beamOpacity = isDark ? 0.24 : 0.16;
   const slotRef = React.useRef<HTMLDivElement>(null);
   const width = useSlotWidth(slotRef);
   const wide = width === 0 || width >= 540;
@@ -523,14 +545,16 @@ const CadenceIllustration = ({
                       padding: "14px",
                       borderRadius: "14px",
                       border: isStageActive
-                        ? "1.5px solid var(--ovs-accent, #3d6a12)"
+                        ? `1.5px solid ${focusColor}`
                         : "1px solid var(--ovs-line)",
-                      backgroundColor: "var(--ovs-card)",
+                      backgroundColor: isStageActive
+                        ? "color-mix(in oklab, var(--ovs-soft, #c4dc52) 10%, var(--ovs-card2, var(--ovs-card)))"
+                        : "var(--ovs-card2, var(--ovs-card))",
                       cursor: "pointer",
                       position: "relative",
                       zIndex: 2,
                       transition:
-                        "border-color 240ms ease, transform 240ms ease",
+                        "border-color 240ms ease, background-color 240ms ease, transform 240ms ease",
                     }}
                   >
                     <div className="flex items-center gap-2">
@@ -573,8 +597,8 @@ const CadenceIllustration = ({
                 fromRef={stepRefs[i]}
                 toRef={stepRefs[i + 1]}
                 pathColor="var(--ovs-ink, #10150d)"
-                pathOpacity={0.16}
-                gradientStartColor="var(--ovs-accent, #3d6a12)"
+                pathOpacity={beamOpacity}
+                gradientStartColor={beamStart}
                 gradientStopColor="var(--ovs-soft, #c4dc52)"
                 className="z-0"
                 duration={3.4}
@@ -667,8 +691,11 @@ export function BentoSection({
         clientNames[clientNames.length - 1]
       : clientNames.join("");
 
+  const isDark = scheme === "dark";
   const tone = (i: number) =>
-    `color-mix(in oklab, var(--ovs-accent) ${STAGE_TONE[Math.min(i, STAGE_TONE.length - 1)]}%, var(--ovs-card))`;
+    isDark
+      ? `color-mix(in oklab, var(--ovs-soft) ${STAGE_TONE[Math.min(i, STAGE_TONE.length - 1)]}%, var(--ovs-card2))`
+      : `color-mix(in oklab, var(--ovs-accent) ${STAGE_TONE[Math.min(i, STAGE_TONE.length - 1)]}%, var(--ovs-card))`;
 
   return (
     <section
@@ -721,7 +748,7 @@ export function BentoSection({
                     aria-hidden="true"
                     className="relative flex min-h-[210px] flex-1 items-center justify-center overflow-hidden"
                   >
-                    <OutcomesIllustration stats={highlightStats} />
+                    <OutcomesIllustration stats={highlightStats} scheme={scheme} />
                   </div>
                   <div className="flex shrink-0 flex-col gap-2">
                     <CardTitle
@@ -753,7 +780,7 @@ export function BentoSection({
                     aria-hidden="true"
                     className="relative flex min-h-[210px] flex-1 items-center justify-center overflow-hidden"
                   >
-                    <StackIllustration />
+                    <StackIllustration scheme={scheme} />
                   </div>
                   <div className="flex shrink-0 flex-col gap-2">
                     <CardTitle
@@ -781,7 +808,7 @@ export function BentoSection({
                 style={cardStyle}
               >
                 <CardContent className="flex h-full min-h-0 flex-col justify-between gap-6">
-                  <CadenceIllustration steps={steps} tone={tone} />
+                  <CadenceIllustration steps={steps} tone={tone} scheme={scheme} />
                   <div className="flex shrink-0 flex-wrap items-end justify-between gap-4">
                     <div className="flex flex-col gap-2">
                       <CardTitle
