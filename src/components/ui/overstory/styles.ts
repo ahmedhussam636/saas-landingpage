@@ -14,6 +14,10 @@ export const OVS_CSS = `
 .ovs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ovs-skip{position:absolute;left:16px;top:-60px;z-index:100;background:var(--ovs-ink);color:var(--ovs-paper);padding:10px 16px;border-radius:999px;transition:top .2s}
 .ovs-skip:focus{top:12px}
+.ovs-scroll-track{position:fixed;top:0;left:0;right:0;height:4px;z-index:90;pointer-events:none;background:rgba(16,21,13,.12);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.ovs-root[data-scheme="dark"] .ovs-scroll-track{background:rgba(237,241,230,.14)}
+.ovs-scroll-bar{width:100%;height:100%;background:linear-gradient(90deg,var(--ovs-accent) 0%,var(--ovs-leaf2) 55%,var(--ovs-soft) 100%);box-shadow:0 1px 8px color-mix(in oklab,var(--ovs-accent) 45%,transparent)}
+.ovs-root[data-scheme="dark"] .ovs-scroll-bar{background:linear-gradient(90deg,var(--ovs-leaf2) 0%,var(--ovs-soft) 58%,#f1faa8 100%);box-shadow:0 0 12px color-mix(in oklab,var(--ovs-soft) 75%,transparent)}
 .ovs-wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
 
 /* nav */

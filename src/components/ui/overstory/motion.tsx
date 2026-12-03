@@ -71,20 +71,14 @@ export function ScrollProgressBar() {
   })
 
   return (
-    <motion.div
-      aria-hidden="true"
-      style={{
-        scaleX,
-        transformOrigin: "0% 50%",
-        position: "fixed",
-        top: 0,
-        left: 0,
-        right: 0,
-        height: 2,
-        zIndex: 80,
-        pointerEvents: "none",
-        background: "linear-gradient(90deg, var(--ovs-accent), var(--ovs-soft))",
-      }}
-    />
+    <div className="ovs-scroll-track" aria-hidden="true">
+      <motion.div
+        className="ovs-scroll-bar"
+        style={{
+          scaleX,
+          transformOrigin: "0% 50%",
+        }}
+      />
+    </div>
   )
 }
