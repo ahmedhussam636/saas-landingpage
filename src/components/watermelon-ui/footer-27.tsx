@@ -10,7 +10,6 @@ import {
   InstagramIcon,
   Linkedin01Icon,
 } from "@hugeicons/core-free-icons";
-import LogoIcon from "@/assets/logo-icon";
 
 export interface Footer27Props {
   brand?: string;
@@ -140,7 +139,7 @@ export default function Footer27({
 
   return (
     <footer
-      className="relative w-full overflow-hidden bg-black font-sans antialiased selection:bg-white selection:text-black"
+      className="relative z-0 w-full overflow-hidden bg-black font-sans antialiased selection:bg-white selection:text-black"
       aria-label="Site footer"
     >
       <div className="relative z-10 w-full">
@@ -212,11 +211,18 @@ export default function Footer27({
             variants={riseUp}
             className="flex flex-col gap-5 sm:col-span-2 lg:col-span-3"
           >
-            <div className="flex items-center gap-2.5">
-              <LogoIcon className="size-9 flex-shrink-0 text-white" />
-              <span className="text-lg font-medium tracking-[0.05em] text-white uppercase select-none">
-                {brand}
-              </span>
+            <div className="flex items-center gap-1.5">
+              <img
+                src="/codly-logo-symbol.png"
+                alt=""
+                aria-hidden="true"
+                className="h-10 w-auto flex-shrink-0 object-contain"
+              />
+              <img
+                src="/codly-wordmark-light.png"
+                alt={brand}
+                className="h-12 w-auto flex-shrink-0 object-contain"
+              />
             </div>
             <p className="max-w-[230px] text-[13px] leading-relaxed text-pretty text-neutral-300">
               Senior design &amp; engineering studio crafting SaaS experiences
@@ -341,7 +347,11 @@ export default function Footer27({
           className="mx-auto flex w-full max-w-[1400px] items-end gap-3 px-6 select-none sm:gap-5 sm:px-8 md:px-12 lg:px-16"
         >
           <div className="flex-shrink-0 self-end pb-1 sm:pb-2">
-            <LogoIcon className="h-[64px] w-auto text-white/45 sm:h-[96px] md:h-[120px] lg:h-[155px] xl:h-[175px]" />
+            <img
+              src="/codly-logo-symbol.png"
+              alt=""
+              className="h-[74px] w-auto object-contain opacity-65 sm:h-[110px] md:h-[140px] lg:h-[180px] xl:h-[205px]"
+            />
           </div>
 
           <div className="flex-1 overflow-hidden">

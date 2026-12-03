@@ -43,8 +43,9 @@ export function NavSection({
       <header className="ovs-nav">
         <div className="ovs-nav-in">
           <a className="ovs-brand" href="/" onClick={go("/")}>
-            <img className="ovs-brandmark" src="/codly-logo-symbol.png" alt="" />
-            <img className="ovs-brand-word" src="/codly-wordmark.png" alt={brand} />
+            <img className="ovs-brandmark" src="/codly-logo-symbol.png" alt="" aria-hidden="true" />
+            <img className="ovs-brand-word ovs-brand-word-dark" src="/codly-wordmark.png" alt={brand} />
+            <img className="ovs-brand-word ovs-brand-word-light" src="/codly-wordmark-light.png" alt="" aria-hidden="true" />
           </a>
           <nav className="ovs-links" aria-label="Main">
             {links.map((l) => (
