@@ -3,7 +3,10 @@ import { ArrowLeft } from "lucide-react"
 import type { OvsStat } from "../types"
 import { formatNumber, manifestoParts } from "../canopy"
 import { Arrow, BrandMark, Kicker, Magnet, Split, WordMorph } from "../marks"
-import DuotoneTeamRoster from "@/components/ui/duotone-team-roster"
+import DuotoneTeamRoster, {
+  DEFAULT_MEMBERS,
+  type RosterMember,
+} from "@/components/ui/duotone-team-roster"
 
 interface AboutPageProps {
   uid: string
@@ -86,6 +89,39 @@ const ABOUT_MILESTONES = [
     stage: "Canopy",
     title: "$410M+ raised by partner startups",
     text: "48+ startups that launched with Codly have gone on to raise seed through Series B rounds.",
+  },
+]
+
+const ABOUT_CREW: RosterMember[] = [
+  {
+    ...DEFAULT_MEMBERS[0],
+    name: "Ahmed Hussam",
+    role: "Software Engineer & Frontend",
+    craft: "Frontend",
+  },
+  {
+    ...DEFAULT_MEMBERS[1],
+    name: "Ebrahim Khaled",
+    role: "Co-Founder & Frontend",
+    craft: "Co-Founder",
+  },
+  {
+    ...DEFAULT_MEMBERS[2],
+    name: "Mahmoud Waleed",
+    role: "UI & UX",
+    craft: "UI & UX",
+  },
+  {
+    ...DEFAULT_MEMBERS[3],
+    name: "Omar Abd-Elraouf",
+    role: "Flutter",
+    craft: "Flutter",
+  },
+  {
+    ...DEFAULT_MEMBERS[4],
+    name: "Mahmoud El-Shafiy",
+    role: "Backend .NET",
+    craft: "Backend .NET",
   },
 ]
 
@@ -391,7 +427,7 @@ export function AboutPage({
 
       {/* ---------------------------------------------------------- 04 crew */}
       <div className="w-full">
-        <DuotoneTeamRoster />
+        <DuotoneTeamRoster members={ABOUT_CREW} />
       </div>
     </>
   )
