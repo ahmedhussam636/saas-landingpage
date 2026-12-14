@@ -22,6 +22,7 @@ export type OvsCase = {
   metric: string
   metricLabel: string
   year: string
+  stack?: string[]
   mock?: OvsMock
   /** Two colours for the card's backdrop. */
   tint?: [string, string]

@@ -2,6 +2,7 @@ import * as React from "react"
 import TeamLanyardRail, { type LanyardMember } from "@/components/ui/team-lanyard-rail"
 import { ScrollReveal } from "../motion"
 import { Kicker, Split } from "../marks"
+import { AR_TEAM_META, useLanguage } from "../i18n"
 
 interface TeamSectionProps {
   uid: string
@@ -19,7 +20,7 @@ function makeTeam(brand: string): LanyardMember[] {
       role: "Software Engineer & Frontend",
       team: `${brand} · Engineering`,
       tone: 1,
-      image: "/team/ahmed-hussam-home.jpg",
+      image: "/team/ahmed-hussam-home.webp",
       bio: "Turns fuzzy product ideas into fast, interactive web interfaces and 3D experiences.",
       tags: ["Frontend", "TypeScript", "Jan 2026"],
       links: [
@@ -33,7 +34,7 @@ function makeTeam(brand: string): LanyardMember[] {
       role: "Co-Founder & Frontend",
       team: `${brand} · Leadership`,
       tone: 2,
-      image: "/team/ebrahim-khaled.jpg",
+      image: "/team/ebrahim-khaled.webp",
       bio: "Leads frontend architecture and product delivery, keeping every release sharp and fast.",
       tags: ["Co-Founder", "Frontend", "Jan 2026"],
       links: [
@@ -47,7 +48,7 @@ function makeTeam(brand: string): LanyardMember[] {
       role: "UI & UX",
       team: `${brand} · Design`,
       tone: 3,
-      image: "/team/mahmoud-waleed-home.jpg",
+      image: "/team/mahmoud-waleed-home.webp",
       bio: "Crafts intuitive user journeys and clean design systems that turn complex flows into effortless products.",
       tags: ["UI/UX", "Figma", "Feb 2026"],
       links: [
@@ -61,7 +62,7 @@ function makeTeam(brand: string): LanyardMember[] {
       role: "Flutter",
       team: `${brand} · Mobile`,
       tone: 4,
-      image: "/team/omar-abd-el-raouf.jpg",
+      image: "/team/omar-abd-el-raouf.webp",
       bio: "Builds fast, polished cross-platform mobile apps with Flutter that feel native on every screen.",
       tags: ["Flutter", "Mobile", "Mar 2026"],
       links: [
@@ -75,7 +76,7 @@ function makeTeam(brand: string): LanyardMember[] {
       role: "Backend .NET",
       team: `${brand} · Backend`,
       tone: 5,
-      image: "/team/mahmoud-elshafiy.jpg",
+      image: "/team/mahmoud-elshafiy.webp",
       bio: "Architects reliable .NET APIs and scalable backend systems that keep every product running smoothly.",
       tags: [".NET", "APIs", "Jan 2026"],
       links: [
@@ -86,22 +87,47 @@ function makeTeam(brand: string): LanyardMember[] {
   ]
 }
 
-export function TeamSection({ uid, brand, still, book, kickerNumber = "08" }: TeamSectionProps) {
-  const members = React.useMemo(() => makeTeam(brand), [brand])
+export function TeamSection({ uid, brand, still, kickerNumber = "08" }: TeamSectionProps) {
+  const { isAr, dir } = useLanguage()
+
+  const members = React.useMemo(() => {
+    const base = makeTeam(brand)
+    if (!isAr) return base
+    const arMap = new Map(AR_TEAM_META.members.map((m) => [m.id, m]))
+    return base.map((member) => {
+      const ar = arMap.get(member.id)
+      return ar
+        ? {
+            ...member,
+            name: ar.name,
+            role: ar.role,
+            team: ar.team,
+            bio: ar.bio,
+            tags: ar.tags,
+            links: ar.links,
+          }
+        : member
+    })
+  }, [brand, isAr])
 
   return (
     <section className="ovs-sec" data-sec="team" aria-labelledby={uid + "tm"}>
       <div className="ovs-wrap">
         <div className="ovs-head">
           <div>
-            <Kicker n={kickerNumber} text="The crew" />
+            <Kicker n={kickerNumber} text={isAr ? AR_TEAM_META.kicker : "The crew"} />
             <span id={uid + "tm"}>
-              <Split text="Senior people, small crew. Flip a badge to meet us." className="ovs-h2" />
+              <Split
+                text={isAr ? AR_TEAM_META.title : "Senior people, small crew. Flip a badge to meet us."}
+                className="ovs-h2"
+              />
             </span>
           </div>
           <div className="ovs-head-side" data-rv>
             <p className="ovs-lede">
-              Brush along the rail, pull a badge down, or click to flip it over and see what each person ships.
+              {isAr
+                ? AR_TEAM_META.lede
+                : "Brush along the rail, pull a badge down, or click to flip it over and see what each person ships."}
             </p>
           </div>
         </div>
@@ -110,7 +136,13 @@ export function TeamSection({ uid, brand, still, book, kickerNumber = "08" }: Te
       <ScrollReveal className="mt-6" y={34} duration={0.8}>
         <TeamLanyardRail
           items={members}
-          caption="Brush along the rail to meet someone, pull a badge down, click to flip it."
+          caption={
+            isAr
+              ? AR_TEAM_META.caption
+              : "Brush along the rail to meet someone, pull a badge down, click to flip it."
+          }
+          labels={isAr ? AR_TEAM_META.labels : undefined}
+          dir={dir}
           autoplay={!still}
         />
       </ScrollReveal>

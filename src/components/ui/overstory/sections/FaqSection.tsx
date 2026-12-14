@@ -3,6 +3,7 @@ import { motion } from "framer-motion"
 import type { OvsFaq } from "../types"
 import { OVS_EASE, ScrollParallax } from "../motion"
 import { Kicker, Split } from "../marks"
+import { AR_FAQ_META, useLanguage } from "../i18n"
 
 interface FaqSectionProps {
   uid: string
@@ -23,6 +24,7 @@ export function FaqSection({
   email,
   copyEmail,
 }: FaqSectionProps) {
+  const { isAr } = useLanguage()
   if (!fq) return null
   return (
 
@@ -36,7 +38,7 @@ export function FaqSection({
                 <div className="ovs-faq-card" data-rv>
                   <p>{fq.text}</p>
                   <button type="button" className="ovs-btn ovs-btn-line" onClick={copyEmail}>
-                    <span aria-live="polite">{copied ? "Copied to clipboard" : email}</span>
+                    <span aria-live="polite">{copied ? (isAr ? AR_FAQ_META.copied : "Copied to clipboard") : email}</span>
                   </button>
                 </div>
               </ScrollParallax>

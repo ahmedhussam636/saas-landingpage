@@ -1,6 +1,7 @@
 import * as React from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import type { OvsPalette, OvsQuote, OvsSeason } from "../types"
+import { AR_QUOTES_KICKER, useLanguage } from "../i18n"
 import { OVS_EASE, OVS_VIEWPORT, ScrollReveal } from "../motion"
 import { Arrow, Mark } from "../marks"
 
@@ -37,9 +38,18 @@ export function QuotesSection({
   pal,
   setPhotoFail,
 }: QuotesSectionProps) {
+  const { isAr } = useLanguage()
   if (!qs.length || !curQuote) return null
   return (
-    <section className="ovs-shade" data-sec="quotes" aria-label="What founders say" onPointerEnter={() => setQuotePaused(true)} onPointerLeave={() => setQuotePaused(false)} onFocus={() => setQuotePaused(true)} onBlur={() => setQuotePaused(false)}>
+    <section
+      className="ovs-shade"
+      data-sec="quotes"
+      aria-label={isAr ? "ماذا يقول المؤسسون" : "What founders say"}
+      onPointerEnter={() => setQuotePaused(true)}
+      onPointerLeave={() => setQuotePaused(false)}
+      onFocus={() => setQuotePaused(true)}
+      onBlur={() => setQuotePaused(false)}
+    >
             {usePhoto ? <div className="ovs-shade-photo" aria-hidden="true" style={{ backgroundImage: "url(" + photo + ")" }} /> : null}
             <div className="ovs-dapple" aria-hidden="true">
               <i />
@@ -50,7 +60,7 @@ export function QuotesSection({
             <div className="ovs-wrap ovs-quote-wrap">
               <p className="ovs-kicker ovs-kicker-light" data-rv>
                 <span className="ovs-kicker-n">( ✦ )</span>
-                <span>In the shade, with founders</span>
+                <span>{isAr ? AR_QUOTES_KICKER : "In the shade, with founders"}</span>
               </p>
               <figure className="ovs-quote" data-quote aria-live="polite">
                 <blockquote>
@@ -90,7 +100,7 @@ export function QuotesSection({
                     <motion.button
                       type="button"
                       className="ovs-round"
-                      aria-label="Previous quote"
+                      aria-label={isAr ? "الاقتباس السابق" : "Previous quote"}
                       whileTap={{ scale: 0.92 }}
                       onClick={() => setQuote((v) => (v - 1 + qs.length) % qs.length)}
                     >
@@ -100,7 +110,13 @@ export function QuotesSection({
                     </motion.button>
                     <div className="ovs-dots">
                       {qs.map((qq, i) => (
-                        <button key={qq.name} type="button" aria-label={"Quote " + (i + 1) + " of " + qs.length} aria-current={i === quote ? "true" : undefined} onClick={() => setQuote(i)}>
+                        <button
+                          key={qq.name}
+                          type="button"
+                          aria-label={isAr ? `اقتباس ${i + 1} من ${qs.length}` : "Quote " + (i + 1) + " of " + qs.length}
+                          aria-current={i === quote ? "true" : undefined}
+                          onClick={() => setQuote(i)}
+                        >
                           {i === quote ? <i key={quote} data-paused={quotePaused ? "" : undefined} onAnimationEnd={() => setQuote((v) => (v + 1) % qs.length)} /> : null}
                         </button>
                       ))}
@@ -108,7 +124,7 @@ export function QuotesSection({
                     <motion.button
                       type="button"
                       className="ovs-round"
-                      aria-label="Next quote"
+                      aria-label={isAr ? "الاقتباس التالي" : "Next quote"}
                       whileTap={{ scale: 0.92 }}
                       onClick={() => setQuote((v) => (v + 1) % qs.length)}
                     >

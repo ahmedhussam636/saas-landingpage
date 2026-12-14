@@ -1,6 +1,7 @@
 import * as React from "react"
 import type { OvsLogo, OvsPalette, OvsSeason } from "../types"
 import { Canopy, PhotoCanopy } from "../canopy"
+import { AR_HERO, useLanguage } from "../i18n"
 import { Logo, WordMorph } from "../marks"
 
 interface HeroSectionProps {
@@ -42,13 +43,14 @@ export function HeroSection({
   setPhotoFail,
   go,
 }: HeroSectionProps) {
+  const { isAr } = useLanguage()
   const onHeroReady = React.useCallback(() => {
     heroReady.current = true
     heroIn.current?.()
   }, [heroReady, heroIn])
 
   return (
-    <section className="ovs-hero" data-hero data-sec="top" aria-label="Introduction">
+    <section className="ovs-hero" data-hero data-sec="top" aria-label={isAr ? "المقدمة" : "Introduction"}>
           <div
             className="ovs-stage"
             onClick={(e) => {
@@ -117,7 +119,7 @@ export function HeroSection({
               {H.cue}
             </a>
             <div className="ovs-veil" aria-hidden="true">
-              <p className="ovs-above">Above the canopy</p>
+              <p className="ovs-above">{isAr ? AR_HERO.above : "Above the canopy"}</p>
             </div>
           </div>
         </section>

@@ -46,10 +46,10 @@ export const DEFAULT_SERVICES = [
 ]
 
 export const DEFAULT_CASES = [
-  { client: "ScribeAI", mark: "scribe", kind: "AI clinical notes", title: "Notes that write themselves, for clinics that hate paperwork.", metric: "$12M", metricLabel: "Series A, four months after launch", year: "2026", mock: "doc", tint: ["#cfe3d8", "#86b49a"] },
-  { client: "Salesive", mark: "slash", kind: "AI sales coaching", title: "A coach in every call, without the awkward silence.", metric: "+212%", metricLabel: "activation after the new onboarding", year: "2026", mock: "chat", tint: ["#e9e2cf", "#c9a865"] },
-  { client: "watchup", mark: "watch", kind: "Field-team monitoring", title: "One calm dashboard for two thousand remote crews.", metric: "3.1x", metricLabel: "trial to paid conversion", year: "2026", mock: "dashboard", tint: ["#d4e0ee", "#7d9cc4"] },
-  { client: "Venn", mark: "venn", kind: "Shared finance", title: "Money for two, designed so nobody keeps score.", metric: "48k", metricLabel: "waitlist sign-ups in launch week", year: "2026", mock: "mobile", tint: ["#e6d9e4", "#b48aa8"] },
+  { client: "ScribeAI", mark: "scribe", kind: "AI clinical notes", title: "Notes that write themselves, for clinics that hate paperwork.", metric: "$12M", metricLabel: "Series A, four months after launch", year: "2026", stack: ["Next.js", "TypeScript", "AI SDK", "Design System"], mock: "doc", tint: ["#cfe3d8", "#86b49a"] },
+  { client: "Salesive", mark: "slash", kind: "AI sales coaching", title: "A coach in every call, without the awkward silence.", metric: "+212%", metricLabel: "activation after the new onboarding", year: "2026", stack: ["React", "TypeScript", "WebSockets", "Tailwind CSS"], mock: "chat", tint: ["#e9e2cf", "#c9a865"] },
+  { client: "watchup", mark: "watch", kind: "Field-team monitoring", title: "One calm dashboard for two thousand remote crews.", metric: "3.1x", metricLabel: "trial to paid conversion", year: "2026", stack: ["React", "TypeScript", "Postgres", "Design System"], mock: "dashboard", tint: ["#d4e0ee", "#7d9cc4"] },
+  { client: "Venn", mark: "venn", kind: "Shared finance", title: "Money for two, designed so nobody keeps score.", metric: "48k", metricLabel: "waitlist sign-ups in launch week", year: "2026", stack: ["Flutter", ".NET", "TypeScript", "Design System"], mock: "mobile", tint: ["#e6d9e4", "#b48aa8"] },
 ]
 
 export const DEFAULT_STEPS = [
@@ -67,7 +67,7 @@ export const DEFAULT_QUOTES = [
 
 export const DEFAULT_PLANS = [
   { name: "Launch Sprint", price: 14000, unit: "fixed", text: "A three-week sprint for a new product, a rebrand or a launch site.", features: ["Brand or product sprint", "Two senior designers", "Clickable prototype", "Figma handover and walkthrough"], cta: "Start a sprint" },
-  { name: "Product Partner", price: 9800, quarterly: 8820, unit: "/mo", text: "Design and engineering as one subscription. The way most of our founders work with us.", features: ["Unlimited requests, one at a time", "Designer and full-stack engineer", "Friday demos, daily preview links", "Pause or cancel any month"], cta: "Book a call", featured: true, badge: "Most chosen" },
+  { name: "Product Partner", price: 9800, quarterly: 8820, unit: "/mo", text: "Design and engineering as one subscription. The way most of our founders work with us.", features: ["Unlimited requests, one at a time", "Designer and full-stack engineer", "Friday demos, daily preview links", "Pause or cancel any month"], cta: "Send message", featured: true, badge: "Most chosen" },
   { name: "Embedded Team", price: null, text: "A dedicated pod for funded teams that need to move fast for a quarter or more.", features: ["Three to six person pod", "Product lead included", "Your Slack, your standups", "Response-time commitments"], cta: "Talk to us" },
 ]
 
@@ -83,7 +83,7 @@ export const DEFAULT_FAQ = [
 export const DEFAULT_CTA = {
   title: "Let's grow something worth looking up at.",
   text: "Tell us what you are building. You will hear back from a founder within a day, with a plan and a price.",
-  button: "Book an intro call",
+  button: "Send a message",
 }
 
 export const DEFAULT_FOOTER = {

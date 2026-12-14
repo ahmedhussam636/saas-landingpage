@@ -1,6 +1,7 @@
 import * as React from "react"
 import { ArrowLeft, Check, Copy } from "lucide-react"
 import { Kicker, Split } from "../marks"
+import { useLanguage } from "../i18n"
 
 interface LegalClause {
   id: string
@@ -151,6 +152,132 @@ function getPrivacyClauses(brand: string, email: string): LegalClause[] {
 }
 
 
+function getArTermsClauses(brand: string, email: string): LegalClause[] {
+  return [
+    {
+      id: "scope",
+      num: "01",
+      title: "نطاق التعاون مع الاستوديو",
+      summary: "كل مشروع يبدأ بنطاق عمل مكتوب وسعر وموعد بدء واضح",
+      paragraphs: [
+        `تحكم هذه الشروط والأحكام استخدامك لموقع ${brand} وأي تعاقد في التصميم أو استراتيجية المنتج أو هندسة البرمجيات بينك («العميل») واستوديو ${brand}.`,
+        "يبدأ كل تعاقد ببيان عمل مكتوب أو تأكيد اشتراك يحدد المخرجات والإيقاع الأسبوعي والتسعير وموعد الانطلاق.",
+      ],
+      bullets: [
+        "سباقات الإطلاق تعمل بنطاق ثابت لثلاثة أسابيع وسعر ثابت.",
+        "خطط Product Partner تعمل شهرياً مع معالجة الطلبات النشطة واحداً تلو الآخر ما لم يُتفق على غير ذلك.",
+        "فرق Embedded Team تلتزم بعدد الكوادر وأوقات الاستجابة المحددة في أمر العمل.",
+      ],
+    },
+    {
+      id: "ip-ownership",
+      num: "02",
+      title: "الملكية الفكرية وحقوق العميل",
+      summary: "بمجرد الدفع، كل ما نبنيه لمنتجك يصبح ملكك بالكامل",
+      paragraphs: [
+        "من اليوم الأول، جميع مكتبات Figma المخصصة وأصول الهوية والكود المصدري والمستودعات والتوثيق التقني المنتج خصيصاً للعميل يؤول بالكامل للعميل عند سداد المستحقات المتفق عليها.",
+        `تحتفظ ${brand} فقط بملكية الأدوات المساعدة العامة السابقة والنماذج الأساسية ومكتبات المصادر المفتوحة، وبعرض نماذج غير سرية ضمن معرض أعمالنا ما لم تطلب منا كتابةً خلاف ذلك.`,
+      ],
+    },
+    {
+      id: "billing-pause",
+      num: "03",
+      title: "الفوترة والإيقاف المؤقت والإلغاء",
+      summary: "يمكن إيقاف الخطط الشهرية مؤقتاً أو إلغاؤها قبل التجديد بلا رسوم",
+      paragraphs: [
+        "تُستحق الفواتير وفق الجدول المتفق عليه في ملخص التعاقد، وتُجدد خطط Partner شهرياً مقدماً ما لم يتم إيقافها أو إلغاؤها قبل الدورة التالية.",
+        "عند إيقاف الاشتراك مؤقتاً في منتصف الشهر، تُحفظ الأيام المتبقية كرصيد صالح لمدة تصل إلى 60 يوماً لاستئناف العمل دون خسارة.",
+      ],
+      bullets: [
+        "إيقاف أو إلغاء أي اشتراك شهري قبل موعد التجديد دون أي غرامة.",
+        "تُفوتر سباقات الإطلاق الثابتة بنسبة 50% عند البدء و50% عند التسليم النهائي للكود والتصميم.",
+      ],
+    },
+    {
+      id: "confidentiality",
+      num: "04",
+      title: "السرية وعدم الإفصاح المتبادل",
+      summary: "خارطة طريقك وكودك وأبحاثك تبقى سرية لدى الطرفين",
+      paragraphs: [
+        `يلتزم كل من ${brand} والعميل بحماية الخطط غير المعلنة وخارطة المنتج والكود المصدري وبيانات الدخول وأبحاث المستخدمين المتبادلة خلال الاستكشاف والتنفيذ.`,
+        "يقتصر الوصول إلى مستودعاتك وتحليلاتك ومساحات التصميم حصراً على المهندسين والمصممين السينيور المخصصين لفريقك.",
+      ],
+    },
+    {
+      id: "liability",
+      num: "05",
+      title: "الضمانات والاستخدام العادل وحدود المسؤولية",
+      summary: "الحد الأقصى للمسؤولية يعادل الرسوم المدفوعة خلال آخر ثلاثة أشهر",
+      paragraphs: [
+        `تضمن ${brand} أن جميع المخرجات المخصصة عمل أصلي من إنتاج فريقنا وخالٍ من أي قيود غير معلنة، بينما تخضع مكتبات المصدر المفتوح لرخصها الخاصة.`,
+        `لا يتحمل أي طرف مسؤولية الأضرار غير المباشرة، ولا تتجاوز المسؤولية الإجمالية لـ ${brand} قيمة الرسوم المدفوعة خلال الأشهر الثلاثة السابقة. لأي استفسار راسلنا عبر ${email}.`,
+      ],
+    },
+  ]
+}
+
+function getArPrivacyClauses(brand: string, email: string): LegalClause[] {
+  return [
+    {
+      id: "collect",
+      num: "01",
+      title: "البيانات التي نجمعها",
+      summary: "فقط ما ترسله لنا طواعيةً عند تواصلك معنا",
+      paragraphs: [
+        `في ${brand} نحافظ على جمع البيانات في أضيق الحدود وبشفافية تامة. عند تواصلك معنا لبدء مشروع أو مراسلتنا على ${email} نجمع فقط الاسم والبريد ومعلومات الشركة وملاحظات المشروع التي تشاركها.`,
+        "نحن لا نبيع أو نؤجر أو نشارك بيانات المؤسسين أو تفاصيل مشاريعهم مع أي شبكات إعلانية أو وسطاء بيانات.",
+      ],
+      bullets: [
+        "بيانات التواصل المرسلة طواعيةً عبر نموذج الرسالة أو البريد الإلكتروني.",
+        "تفضيلات تقنية خفيفة (اللغة، الوضع النهاري/الليلي، وحجم الشاشة) تُعالج محلياً لعرض الموقع بسلاسة.",
+      ],
+    },
+    {
+      id: "cookies",
+      num: "02",
+      title: "التخزين المحلي وملفات تعريف الارتباط",
+      summary: "اختيارك للثيم واللغة والموافقة يُحفظ في متصفحك فقط بدون تتبع إعلاني",
+      paragraphs: [
+        `تستخدم ${brand} مساحة localStorage في المتصفح فقط لتذكّر التفضيلات الخفيفة مثل لغة الموقع، واختيارك في مسيرة المجتمع التفاعلية، وموافقة ملفات تعريف الارتباط، والوضع الفاتح أو الداكن.`,
+        "يمكنك مسح التخزين المحلي أو تعديل اختياراتك من صفحة سياسة الكوكيز في أي وقت من متصفحك.",
+      ],
+    },
+    {
+      id: "usage",
+      num: "03",
+      title: "كيف نستخدم بياناتك",
+      summary: "للرد عليك وإعداد نطاق المشروع وتنفيذه وإرسال الفواتير",
+      paragraphs: [
+        "تُستخدم البيانات التي تشاركها معنا حصراً لتقييم ملاءمة المشروع وإعداد خطة العمل والتواصل خلال مراحل التنفيذ واستيفاء التزامات الفوترة والقانون.",
+      ],
+      bullets: [
+        "إعداد الردود وتقديرات السبرينت المكتوبة خلال يوم عمل واحد.",
+        "تقديم العروض الأسبوعية والتعاون عبر Slack و GitHub وإصدار الفواتير.",
+        "الحفاظ على أمان الموقع واستقراره وإتاحة الوصول.",
+      ],
+    },
+    {
+      id: "subprocessors",
+      num: "04",
+      title: "المعالجون الفرعيون وأمان مساحة العمل",
+      summary: "أعمالك تعيش داخل حساباتك الخاصة وأدواتنا مشفرة بالكامل",
+      paragraphs: [
+        "خلال العمل النشط، تعيش المخرجات الأساسية داخل حساباتك الخاصة (مثل GitHub و Figma و Vercel). وللتواصل والفوترة نعتمد على مزودين موثوقين بتشفير كامل أثناء النقل والتخزين.",
+      ],
+    },
+    {
+      id: "rights",
+      num: "05",
+      title: "حقوق الخصوصية والتواصل",
+      summary: "راسلنا للاطلاع على بياناتك أو تعديلها أو حذفها في أي وقت",
+      paragraphs: [
+        "يحق لك طلب الاطلاع على أي بيانات شخصية نحتفظ بها عنك أو تصحيحها أو نقلها أو حذفها بالكامل.",
+        `لممارسة أي من حقوق الخصوصية أو الاستفسار عن كيفية تعامل ${brand} مع البيانات، راسل ${email} وسيرد عليك أحد المؤسسين مباشرة.`,
+      ],
+    },
+  ]
+}
+
 export function LegalPage({
   mode,
   uid,
@@ -161,10 +288,11 @@ export function LegalPage({
   go,
   book,
 }: LegalPageProps) {
+  const { isAr } = useLanguage()
   const clauses = React.useMemo(() => {
-    if (mode === "terms") return getTermsClauses(brand, email)
-    return getPrivacyClauses(brand, email)
-  }, [mode, brand, email])
+    if (mode === "terms") return isAr ? getArTermsClauses(brand, email) : getTermsClauses(brand, email)
+    return isAr ? getArPrivacyClauses(brand, email) : getPrivacyClauses(brand, email)
+  }, [mode, brand, email, isAr])
 
   const [active, setActive] = React.useState(clauses[0]?.id ?? "")
 
@@ -197,11 +325,19 @@ export function LegalPage({
     setActive(id)
   }
 
-  const kickerText =
-    mode === "terms" ? "Engagements and site use" : "Data and browser storage"
+  const kickerText = isAr
+    ? mode === "terms"
+      ? "التعاقدات واستخدام الموقع"
+      : "البيانات والتخزين المحلي"
+    : mode === "terms"
+      ? "Engagements and site use"
+      : "Data and browser storage"
 
-  const headingText =
-    mode === "terms"
+  const headingText = isAr
+    ? mode === "terms"
+      ? "الشروط والأحكام"
+      : "ما الذي نجمعه ولماذا وكيف تزيله"
+    : mode === "terms"
       ? "Terms and conditions"
       : "What we collect, why, and how to remove it"
 
@@ -220,41 +356,43 @@ export function LegalPage({
         <div className="ovs-wrap">
           <div className="ovs-page-top">
             <a href="/" onClick={go("/")} className="ovs-back">
-              <ArrowLeft aria-hidden="true" strokeWidth={1.5} />
-              <span>Home</span>
+              <ArrowLeft className="rtl:rotate-180" aria-hidden="true" strokeWidth={1.5} />
+              <span>{isAr ? "الرئيسية" : "Home"}</span>
             </a>
 
-            <nav className="ovs-legal-switch" aria-label="Legal documents">
+            <nav className="ovs-legal-switch" aria-label={isAr ? "الوثائق القانونية" : "Legal documents"}>
               <a
                 href="#/terms"
                 onClick={go("/terms")}
                 aria-current={mode === "terms" ? "page" : undefined}
               >
-                Terms
+                {isAr ? "الشروط" : "Terms"}
               </a>
               <a
                 href="#/privacy"
                 onClick={go("/privacy")}
                 aria-current={mode === "privacy" ? "page" : undefined}
               >
-                Privacy
+                {isAr ? "الخصوصية" : "Privacy"}
               </a>
               <a
                 href="#/cookie-policy"
                 onClick={go("/cookie-policy")}
               >
-                Cookies
+                {isAr ? "الكوكيز" : "Cookies"}
               </a>
             </nav>
           </div>
 
-          <Kicker n="Legal" text={kickerText} />
+          <Kicker n={isAr ? "قانوني" : "Legal"} text={kickerText} />
           <span id={uid + "-legal-h"}>
             <Split text={headingText} className="ovs-h2 ovs-h2-wide" />
           </span>
 
           <p className="ovs-legal-meta" data-rv>
-            In effect from November 27, 2026. {brand} Studio, Egypt.
+            {isAr
+              ? `سارية اعتباراً من 27 نوفمبر 2026. استوديو ${brand}، مصر.`
+              : `In effect from November 27, 2026. ${brand} Studio, Egypt.`}
           </p>
         </div>
       </section>
@@ -263,12 +401,20 @@ export function LegalPage({
       <section
         className="ovs-sec"
         style={{ paddingTop: "clamp(40px, 5vw, 80px)" }}
-        aria-label={mode === "terms" ? "Terms sections" : "Privacy sections"}
+        aria-label={
+          isAr
+            ? mode === "terms"
+              ? "أقسام الشروط"
+              : "أقسام الخصوصية"
+            : mode === "terms"
+              ? "Terms sections"
+              : "Privacy sections"
+        }
       >
         <div className="ovs-wrap">
           <div className="ovs-legal-grid">
-            <nav className="ovs-legal-toc" aria-label="On this page">
-              <p className="ovs-legal-toc-h">On this page</p>
+            <nav className="ovs-legal-toc" aria-label={isAr ? "في هذه الصفحة" : "On this page"}>
+              <p className="ovs-legal-toc-h">{isAr ? "في هذه الصفحة" : "On this page"}</p>
               <ol>
                 {clauses.map((c) => (
                   <li key={c.id}>
@@ -298,7 +444,7 @@ export function LegalPage({
                     {c.title}
                   </h2>
                   <div className="ovs-short">
-                    <small>In short</small>
+                    <small>{isAr ? "باختصار" : "In short"}</small>
                     <p>{c.summary}</p>
                   </div>
                   <div className="ovs-clause-body">
@@ -318,13 +464,18 @@ export function LegalPage({
 
               <div className="ovs-legal-contact">
                 <h2>
-                  {mode === "terms"
-                    ? "Questions about these terms"
-                    : "Questions about your data"}
+                  {isAr
+                    ? mode === "terms"
+                      ? "أسئلة حول هذه الشروط؟"
+                      : "أسئلة حول بياناتك؟"
+                    : mode === "terms"
+                      ? "Questions about these terms"
+                      : "Questions about your data"}
                 </h2>
                 <p>
-                  Write to {email} and a founder will answer. We can also sign
-                  a custom MSA or DPA for your procurement team.
+                  {isAr
+                    ? `راسلنا على ${email} وسيرد عليك أحد المؤسسين. يمكننا أيضاً توقيع اتفاقية MSA أو DPA مخصصة لفريق المشتريات لديك.`
+                    : `Write to ${email} and a founder will answer. We can also sign a custom MSA or DPA for your procurement team.`}
                 </p>
                 <div className="ovs-legal-contact-a">
                   <button
@@ -332,7 +483,7 @@ export function LegalPage({
                     className="ovs-btn ovs-btn-dark"
                     onClick={book("legal-" + mode)}
                   >
-                    Book an intro call
+                    {isAr ? "أرسل رسالة" : "Send a message"}
                   </button>
                   <button
                     type="button"
@@ -345,7 +496,15 @@ export function LegalPage({
                     ) : (
                       <Copy aria-hidden="true" strokeWidth={1.5} />
                     )}
-                    <span>{copied ? "Email copied" : "Copy email"}</span>
+                    <span>
+                      {copied
+                        ? isAr
+                          ? "تم نسخ البريد"
+                          : "Email copied"
+                        : isAr
+                          ? "نسخ البريد"
+                          : "Copy email"}
+                    </span>
                   </button>
                 </div>
               </div>

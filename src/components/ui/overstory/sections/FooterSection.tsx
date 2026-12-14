@@ -117,8 +117,10 @@ export function FooterSection({
               <img
                 className="ovs-wordmark"
                 data-wordmark
-                src="/codly-wordmark-light.png"
+                src="/codly-wordmark-light.webp"
                 alt={brand}
+                loading="lazy"
+                decoding="async"
               />
             </div>
           </div>

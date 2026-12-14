@@ -9,6 +9,7 @@ interface UseOverstoryScrollArgs {
   still: boolean
   usePhoto: boolean
   page?: string
+  lang?: "en" | "ar"
   heroIn: React.MutableRefObject<null | (() => void)>
   heroReady: React.MutableRefObject<boolean>
   gust: React.MutableRefObject<null | ((x: number) => void)>
@@ -24,6 +25,7 @@ export function useOverstoryScroll({
   still,
   usePhoto,
   page = "home",
+  lang = "en",
   heroIn,
   heroReady,
   gust,
@@ -65,7 +67,7 @@ export function useOverstoryScroll({
           const cueEl = q("[data-hero] .ovs-cue")
 
           const intro = gsap.timeline({ defaults: { ease: "expo.out" } })
-          if (navIn.length) intro.fromTo(navIn, { y: -28, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.2 }, 0.2)
+          if (navIn.length) intro.fromTo(navIn, { y: -28, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.2, clearProps: "transform" }, 0.2)
           if (statusEl.length) intro.fromTo(statusEl, { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1 }, 0.25)
           if (heroLines.length) intro.fromTo(heroLines, { yPercent: 115, rotate: 2.5 }, { yPercent: 0, rotate: 0, duration: 1.5, stagger: 0.12 }, 0.3)
           if (trustedEl.length) intro.fromTo(trustedEl, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1 }, 0.9)
@@ -167,7 +169,7 @@ export function useOverstoryScroll({
           falling.forEach((l, i) => fall(l, 1.6 + i * 2.4))
           q("[data-fall] > *").forEach((inner: Element, i: number) => gsap.to(inner, { rotateX: 70, rotateY: 30, x: i % 2 ? 16 : -16, duration: 1.4 + (i % 3) * 0.5, yoyo: true, repeat: -1, ease: "sine.inOut" }))
         } else if (navIn.length) {
-          gsap.fromTo(navIn, { y: -18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.85, ease: "expo.out" })
+          gsap.fromTo(navIn, { y: -18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.85, ease: "expo.out", clearProps: "transform" })
         }
 
         /* 3. headings and blocks reveal as they arrive */
@@ -238,16 +240,17 @@ export function useOverstoryScroll({
         const stage = q("[data-workstage]")[0] as HTMLElement | undefined
         if (wide && workEl && track && stage) {
           workEl.setAttribute("data-h", "")
+          const isRtl = () => getComputedStyle(r).direction === "rtl"
           const dist = () => Math.max(0, track.scrollWidth - stage.clientWidth)
+          const getCards = () => Array.from(track.querySelectorAll<HTMLElement>("[data-card]"))
           const fit = () => {
             workEl.style.height = stage.offsetHeight + dist() + "px"
+            if (dist() === 0) gsap.set(track, { x: 0 })
           }
           fit()
           ScrollTrigger.addEventListener("refreshInit", fit)
-          const cards = q("[data-card]") as HTMLElement[]
-          const skew = cards.length ? gsap.quickTo(cards, "skewX", { duration: 0.5, ease: "power3.out" }) : null
           const slide = gsap.to(track, {
-            x: () => -dist(),
+            x: () => (isRtl() ? dist() : -dist()),
             ease: "none",
             scrollTrigger: {
               trigger: workEl,
@@ -256,16 +259,30 @@ export function useOverstoryScroll({
               scrub: 0.7,
               invalidateOnRefresh: true,
               onUpdate: (s) => {
-                skew?.(clamp(s.getVelocity() / -260, -6, 6))
-                setCaseIdx(stepAt(s.progress, cards.length))
+                const activeCards = getCards()
+                if (activeCards.length) {
+                  gsap.to(activeCards, {
+                    skewX: clamp(s.getVelocity() / -260, -6, 6),
+                    duration: 0.5,
+                    ease: "power3.out",
+                    overwrite: "auto",
+                  })
+                }
+                setCaseIdx(stepAt(s.progress, Math.max(1, activeCards.length)))
                 const bar = q("[data-bar]")[0] as HTMLElement | undefined
-                if (bar) bar.style.transform = "scaleX(" + s.progress + ")"
+                if (bar) bar.style.transform = "scaleX(" + (dist() === 0 ? 1 : s.progress) + ")"
               },
-              onLeave: () => skew?.(0),
-              onLeaveBack: () => skew?.(0),
+              onLeave: () => {
+                const activeCards = getCards()
+                if (activeCards.length) gsap.to(activeCards, { skewX: 0, duration: 0.4, overwrite: "auto" })
+              },
+              onLeaveBack: () => {
+                const activeCards = getCards()
+                if (activeCards.length) gsap.to(activeCards, { skewX: 0, duration: 0.4, overwrite: "auto" })
+              },
             },
           })
-          cards.forEach((card) => {
+          getCards().forEach((card) => {
             const m = card.querySelector("[data-mock]")
             if (m) gsap.fromTo(m, { xPercent: 12, rotate: 2 }, { xPercent: -12, rotate: -2, ease: "none", scrollTrigger: { trigger: card, containerAnimation: slide, start: "left right", end: "right left", scrub: true } })
           })
@@ -359,7 +376,7 @@ export function useOverstoryScroll({
     // the storyboard is built once (and again only if the photo gives way to
     // the generated canopy); content props only change text inside it
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [usePhoto, page])
+  }, [usePhoto, page, lang])
 
   const onHeroReady = React.useCallback(() => {
     heroReady.current = true
@@ -375,5 +392,5 @@ export function useOverstoryScroll({
     return () => {
       t.kill()
     }
-  }, [quote, still])
+  }, [quote, still, lang])
 }

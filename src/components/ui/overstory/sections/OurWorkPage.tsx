@@ -5,6 +5,7 @@ import { Arrow, Kicker, Magnet, WordMorph } from "../marks"
 import { CloudShader } from "@/components/ui/cloud-shader"
 import { ProjectDeck } from "@/components/ui/scroll-stacking-cards"
 import { DEMO_PROJECTS } from "@/components/ui/scroll-stacking-projects"
+import { useLanguage } from "../i18n"
 
 interface OurWorkPageProps {
   uid: string
@@ -23,6 +24,8 @@ export function OurWorkPage({
   go,
   book,
 }: OurWorkPageProps) {
+  const { isAr } = useLanguage()
+
   const scrollToStack = (e: React.MouseEvent) => {
     e.preventDefault()
     const el = document.getElementById("work-stack")
@@ -56,8 +59,8 @@ export function OurWorkPage({
                   fontWeight: 500,
                 }}
               >
-                <ArrowLeft aria-hidden="true" strokeWidth={1.5} />
-                <span>Home</span>
+                <ArrowLeft className="rtl:rotate-180" aria-hidden="true" strokeWidth={1.5} />
+                <span>{isAr ? "الرئيسية" : "Home"}</span>
               </a>
             </div>
 
@@ -65,7 +68,7 @@ export function OurWorkPage({
               className="flex justify-center [&_.ovs-kicker]:justify-center [&_.ovs-kicker]:mb-4"
               style={{ color: "#091524" }}
             >
-              <Kicker n={brand} text="Selected work · 2026" />
+              <Kicker n={brand} text={isAr ? "أعمال مختارة · 2026" : "Selected work · 2026"} />
             </div>
 
             <h1
@@ -73,21 +76,43 @@ export function OurWorkPage({
               className="ovs-h1 mx-auto text-center"
               style={{ color: "#091524" }}
             >
-              <span className="ovs-line">
-                <span>
-                  Shipped{" "}
-                  <span className="ovs-sr">Products </span>
-                  <span aria-hidden="true">
-                    <WordMorph
-                      words={["Products", "Systems", "Brands", "Launches"]}
-                      still={still}
-                    />
+              {isAr ? (
+                <>
+                  <span className="ovs-line">
+                    <span>
+                      أطلقنا{" "}
+                      <span className="ovs-sr">منتجات </span>
+                      <span aria-hidden="true">
+                        <WordMorph
+                          words={["منتجات", "أنظمة", "هويات", "إطلاقات"]}
+                          still={still}
+                        />
+                      </span>
+                    </span>
                   </span>
-                </span>
-              </span>
-              <span className="ovs-line">
-                <span>built to scale cleanly</span>
-              </span>
+                  <span className="ovs-line">
+                    <span>مصممة لتنمو بثبات</span>
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="ovs-line">
+                    <span>
+                      Shipped{" "}
+                      <span className="ovs-sr">Products </span>
+                      <span aria-hidden="true">
+                        <WordMorph
+                          words={["Products", "Systems", "Brands", "Launches"]}
+                          still={still}
+                        />
+                      </span>
+                    </span>
+                  </span>
+                  <span className="ovs-line">
+                    <span>built to scale cleanly</span>
+                  </span>
+                </>
+              )}
             </h1>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -101,7 +126,7 @@ export function OurWorkPage({
                   boxShadow: "0 12px 30px -12px rgba(9, 21, 36, 0.45)",
                 }}
               >
-                <span>Start a project</span>
+                <span>{isAr ? "ابدأ مشروعاً" : "Start a project"}</span>
                 <Arrow />
               </Magnet>
               <a
@@ -116,7 +141,7 @@ export function OurWorkPage({
                   WebkitBackdropFilter: "blur(10px)",
                 }}
               >
-                <span>Browse projects</span>
+                <span>{isAr ? "تصفح المشاريع" : "Browse projects"}</span>
                 <ArrowDown className="size-4" aria-hidden="true" />
               </a>
             </div>
@@ -134,28 +159,27 @@ export function OurWorkPage({
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
               <p
-                className="text-xs font-semibold tracking-[0.16em] uppercase"
+                className={`text-xs font-semibold ${isAr ? "" : "tracking-[0.16em] uppercase"}`}
                 style={{ color: "#525866", marginBottom: "14px" }}
               >
-                ( {brand} ) · Selected Case Stack
+                {isAr
+                  ? `( ${brand} ) · أرشيف المشاريع المختارة`
+                  : `( ${brand} ) · Selected Case Stack`}
               </p>
               <h2
                 className="ovs-h2"
                 style={{ color: "#141414", maxWidth: "14ch" }}
               >
-                Flagship launches &amp; live products
+                {isAr ? "إطلاقات رائدة ومنتجات حية" : "Flagship launches & live products"}
               </h2>
             </div>
-            <p
-              className="ovs-lede"
-              style={{ color: "#444A54", maxWidth: "34ch" }}
-            >
-              Scroll down to deal through every shipped website, brand system, and product build.
-            </p>
           </div>
         </div>
 
-        <ProjectDeck projects={DEMO_PROJECTS} ground="#E7E8EA" />
+        <ProjectDeck
+          projects={DEMO_PROJECTS}
+          ground="#E7E8EA"
+        />
       </div>
     </>
   )

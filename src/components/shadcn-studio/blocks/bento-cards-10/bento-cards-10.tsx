@@ -19,6 +19,7 @@ import {
   ConnectionBeam,
 } from "@/components/shadcn-studio/illustrations/beam-connection";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/ui/overstory/i18n";
 
 export interface BentoThemeItem {
   name: string;
@@ -113,11 +114,13 @@ const ThemeToggleIllustration = ({
   const span2Ref = useRef<HTMLSpanElement>(null);
   const span3Ref = useRef<HTMLSpanElement>(null);
   const reduceMotion = usePrefersReducedMotion();
+  const { isAr } = useLanguage();
   const isDark = scheme === "dark";
   const beamStart = isDark ? "var(--ovs-leaf2, #6f9a2a)" : "var(--ovs-accent, #3d6a12)";
   const beamOpacity = isDark ? 0.24 : 0.16;
 
   return (
+    <div dir="ltr" className="flex w-full max-w-118 flex-1 items-center justify-center">
     <BeamConnection
       key={wide ? "wide" : "stacked"}
       background="particles"
@@ -133,7 +136,7 @@ const ThemeToggleIllustration = ({
               type="button"
               ref={div2Ref as unknown as RefObject<HTMLButtonElement>}
               onClick={() => onSchemeChange?.("light")}
-              aria-label="Preview light theme"
+              aria-label={isAr ? "معاينة الوضع النهاري" : "Preview light theme"}
               style={{
                 width: "44px",
                 height: "44px",
@@ -160,7 +163,7 @@ const ThemeToggleIllustration = ({
               type="button"
               ref={div3Ref as unknown as RefObject<HTMLButtonElement>}
               onClick={() => onSchemeChange?.("dark")}
-              aria-label="Preview dark theme"
+              aria-label={isAr ? "معاينة الوضع الليلي" : "Preview dark theme"}
               style={{
                 width: "44px",
                 height: "44px",
@@ -229,7 +232,7 @@ const ThemeToggleIllustration = ({
                           background: `linear-gradient(90deg, ${theme.soft} 50%, ${theme.accent} 50%)`,
                         }}
                       />
-                      <div className="flex min-w-0 flex-col text-left">
+                      <div className="flex min-w-0 flex-col text-start">
                         <span
                           className="text-sm font-medium whitespace-nowrap"
                           style={{ color: "var(--ovs-ink)" }}
@@ -337,6 +340,7 @@ const ThemeToggleIllustration = ({
         </>
       )}
     </BeamConnection>
+    </div>
   );
 };
 

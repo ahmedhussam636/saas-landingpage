@@ -56,7 +56,7 @@ export function Mark({ kind, uid }: { kind?: OvsMark; uid: string }) {
 
 /** The studio's mark: leaves in a ring around a patch of sky. */
 export function BrandMark() {
-  return <img className="ovs-svg ovs-brandmark" src="/codly-logo-symbol.png" alt="" aria-hidden="true" />
+  return <img className="ovs-svg ovs-brandmark" src="/codly-logo-symbol.webp" alt="" aria-hidden="true" decoding="async" />
 }
 
 export function Logo({ logo, uid }: { logo: OvsLogo; uid: string }) {
@@ -74,6 +74,7 @@ export function Logo({ logo, uid }: { logo: OvsLogo; uid: string }) {
 const NBSP = String.fromCharCode(160)
 // the serif word is set condensed, like a compressed Didone; keep in step with .ovs-morph-word
 const CONDENSE = 0.8
+const ARABIC_RE = /[\u0600-\u06FF]/
 
 export function WordMorph({ words, still }: { words: string[]; still: boolean }) {
   const [i, setI] = React.useState(0)
@@ -82,11 +83,15 @@ export function WordMorph({ words, still }: { words: string[]; still: boolean })
   const paused = React.useRef(false)
   const first = React.useRef(true)
 
+  const currentWord = words[i % Math.max(1, words.length)] || ""
+  const isArabic = ARABIC_RE.test(currentWord)
+  const condense = isArabic ? 1 : CONDENSE
+
   useIso(() => {
     const b = box.current
     const w = word.current
     if (!b || !w) return
-    const width = w.offsetWidth * CONDENSE
+    const width = w.offsetWidth * condense
     if (first.current || still) {
       first.current = false
       b.style.width = width + "px"
@@ -99,7 +104,7 @@ export function WordMorph({ words, still }: { words: string[]; still: boolean })
       }
     })
     return () => ctx.revert()
-  }, [i, still])
+  }, [i, still, currentWord, condense])
 
   React.useEffect(() => {
     if (still || words.length < 2) return
@@ -123,18 +128,22 @@ export function WordMorph({ words, still }: { words: string[]; still: boolean })
   // resize with the font (it scales with the viewport)
   React.useEffect(() => {
     const ro = new ResizeObserver(() => {
-      if (box.current && word.current) box.current.style.width = word.current.offsetWidth * CONDENSE + "px"
+      if (box.current && word.current) box.current.style.width = word.current.offsetWidth * condense + "px"
     })
     if (word.current) ro.observe(word.current)
     return () => ro.disconnect()
-  }, [i])
+  }, [i, currentWord, condense])
+
+  const segments = isArabic
+    ? currentWord.split(" ").map((part, idx, arr) => (idx < arr.length - 1 ? part + NBSP : part))
+    : Array.from(currentWord).map((ch) => (ch === " " ? NBSP : ch))
 
   return (
     <span className="ovs-morph" ref={box} onPointerEnter={() => (paused.current = true)} onPointerLeave={() => (paused.current = false)}>
-      <span className="ovs-morph-word" ref={word} key={i}>
-        {Array.from(words[i] || "").map((ch, k) => (
+      <span className="ovs-morph-word" data-arabic={isArabic ? "" : undefined} ref={word} key={`${i}-${isArabic ? "ar" : "en"}`}>
+        {segments.map((seg, k) => (
           <span key={k} className="ovs-ch">
-            {ch === " " ? NBSP : ch}
+            {seg}
           </span>
         ))}
       </span>

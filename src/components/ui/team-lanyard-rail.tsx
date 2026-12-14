@@ -56,6 +56,7 @@ export interface TeamLanyardRailProps extends React.ComponentProps<"section"> {
   flipped?: number | null;
   onFlippedChange?: (index: number | null) => void;
   labels?: TeamLanyardRailLabels;
+  dir?: "ltr" | "rtl";
 }
 
 const RATIO = 96 / 62;
@@ -257,7 +258,7 @@ function cardEdge(s: Sim, g: EdgeGeometry, i: number, side: 1 | -1) {
 }
 
 function LinkIcon({ label }: { label: string }) {
-  if (/mail|@/i.test(label)) {
+  if (/mail|@|بريد/i.test(label)) {
     return (
       <svg aria-hidden="true" viewBox="0 0 16 16" className="size-[1.05em] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
         <rect x="2" y="3.5" width="12" height="9" rx="1.6" />
@@ -314,7 +315,15 @@ function Silhouette() {
   );
 }
 
-const BadgeFaces = React.memo(function BadgeFaces({ item, tone }: { item: LanyardMember; tone: string }) {
+const BadgeFaces = React.memo(function BadgeFaces({
+  item,
+  tone,
+  dir = "ltr",
+}: {
+  item: LanyardMember;
+  tone: string;
+  dir?: "ltr" | "rtl";
+}) {
   const seed = React.useMemo(() => hash(`${item.id}:${item.name}`), [item.id, item.name]);
   const qr = React.useMemo(() => qrPath(seed), [seed]);
   const bars = React.useMemo(() => barcode(seed), [seed]);
@@ -322,9 +331,10 @@ const BadgeFaces = React.memo(function BadgeFaces({ item, tone }: { item: Lanyar
   const [failed, setFailed] = React.useState(false);
   const tags = (item.tags ?? []).slice(0, 3);
   const links = (item.links ?? []).slice(0, 3);
+  const isRtl = dir === "rtl";
   return (
     <>
-      <span data-face="front" className="absolute inset-0 flex flex-col items-center overflow-hidden rounded-[0.85em] border border-border bg-card px-[0.8em] pb-[0.7em] text-card-foreground [backface-visibility:hidden] dark:border-white/15" style={{ transform: "translateZ(1px)" }}>
+      <span data-face="front" dir={dir} className="absolute inset-0 flex flex-col items-center overflow-hidden rounded-[0.85em] border border-border bg-card px-[0.8em] pb-[0.7em] text-card-foreground [backface-visibility:hidden] dark:border-white/15" style={{ transform: "translateZ(1px)" }}>
         <Band tone={tone} tall />
         <Hole />
         <span className="relative mt-[2.05em] block size-[5.3em] shrink-0 rounded-full bg-card p-[0.2em]" style={{ boxShadow: "0 0.15em 0.5em color-mix(in oklab, black 30%, transparent)" }}>
@@ -333,9 +343,9 @@ const BadgeFaces = React.memo(function BadgeFaces({ item, tone }: { item: Lanyar
             {!failed && <img src={item.image} alt="" loading="lazy" draggable={false} decoding="async" onError={() => setFailed(true)} className="pointer-events-none absolute inset-0 block size-full select-none object-cover" />}
           </span>
         </span>
-        <span className="mt-[0.55em] block w-full truncate text-center text-[1.08em] font-semibold leading-tight tracking-tight">{item.name}</span>
+        <span className={`mt-[0.55em] block w-full truncate text-center text-[1.08em] font-semibold leading-tight ${isRtl ? "" : "tracking-tight"}`}>{item.name}</span>
         <span className="mt-[0.15em] block w-full truncate text-center text-[0.8em] leading-snug text-muted-foreground">{item.role}</span>
-        {item.team && <span className="mt-[0.5em] block w-full truncate text-center text-[0.6em] font-medium uppercase tracking-[0.2em] text-muted-foreground">{item.team}</span>}
+        {item.team && <span className={`mt-[0.5em] block w-full truncate text-center text-[0.6em] font-medium text-muted-foreground ${isRtl ? "" : "uppercase tracking-[0.2em]"}`}>{item.team}</span>}
         <span className="mt-auto block w-full border-t border-dashed border-border pt-[0.5em]">
           <svg aria-hidden="true" viewBox={`0 0 ${bars.width} 20`} preserveAspectRatio="none" className="block h-[1.6em] w-full text-foreground/80">
             <path d={bars.d} fill="currentColor" />
@@ -344,7 +354,7 @@ const BadgeFaces = React.memo(function BadgeFaces({ item, tone }: { item: Lanyar
         </span>
         <Finish />
       </span>
-      <span data-face="back" className="absolute inset-0 overflow-hidden rounded-[0.85em] border border-border bg-card text-card-foreground [backface-visibility:hidden] dark:border-white/15" style={{ transform: "rotateY(180deg) translateZ(1px)" }}>
+      <span data-face="back" dir={dir} className="absolute inset-0 overflow-hidden rounded-[0.85em] border border-border bg-card text-card-foreground [backface-visibility:hidden] dark:border-white/15" style={{ transform: "rotateY(180deg) translateZ(1px)" }}>
         <Band tone={tone} />
         <Hole />
         <span className="absolute inset-x-[0.85em] top-[2.6em] block">
@@ -362,11 +372,11 @@ const BadgeFaces = React.memo(function BadgeFaces({ item, tone }: { item: Lanyar
           </span>
         )}
         {links.length > 0 && (
-          <span aria-hidden="true" className="absolute bottom-[0.75em] left-[0.6em] flex flex-col items-start gap-[0.1em] transition-opacity duration-150 motion-reduce:transition-none" style={{ opacity: "var(--drawn, 1)" }}>
+          <span aria-hidden="true" className={`absolute bottom-[0.75em] ${isRtl ? "right-[0.6em]" : "left-[0.6em]"} flex flex-col items-start gap-[0.1em] transition-opacity duration-150 motion-reduce:transition-none`} style={{ opacity: "var(--drawn, 1)" }}>
             {links.map((link) => <span key={link.label} className={LINK_ROW}><LinkIcon label={link.label} />{link.label}</span>)}
           </span>
         )}
-        <svg aria-hidden="true" viewBox="-1 -1 23 23" className="absolute bottom-[0.8em] right-[0.8em] size-[3.9em] text-foreground">
+        <svg aria-hidden="true" viewBox="-1 -1 23 23" className={`absolute bottom-[0.8em] ${isRtl ? "left-[0.8em]" : "right-[0.8em]"} size-[3.9em] text-foreground`}>
           <path d={qr} fill="currentColor" />
         </svg>
         <Finish />
@@ -391,6 +401,7 @@ export function TeamLanyardRail({
   flipped: flippedProp,
   onFlippedChange,
   labels = DEFAULT_LABELS,
+  dir = "ltr",
   className,
   ...rest
 }: TeamLanyardRailProps) {
@@ -966,9 +977,10 @@ export function TeamLanyardRail({
 
       <div
         ref={stageRef}
+        dir="ltr"
         data-stage
         role="group"
-        aria-label={heading ?? "Team"}
+        aria-label={heading ?? (dir === "rtl" ? "الفريق" : "Team")}
         aria-roledescription="lanyard rail"
         className="relative mt-4 w-full touch-pan-y select-none"
         style={{ height: g.height, overflowX: "clip" }}
@@ -1067,13 +1079,13 @@ export function TeamLanyardRail({
                     aria-label={`${item.name}, ${item.role}`}
                     aria-describedby={`${uid}-caption`}
                     aria-pressed={isFlipped}
-                    className="pointer-events-auto absolute left-0 cursor-pointer rounded-[0.85em] p-0 text-left outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                    className="pointer-events-auto absolute left-0 cursor-pointer rounded-[0.85em] p-0 text-start outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                     style={{ top: cardOffset, width: W, height: g.H, fontSize: base }}
                     onFocus={() => { setFocusIndex(i); if (pointer.current.id < 0) { stop(); setActive(i); } }}
                     onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail === 0 || pending === i) toggle(i); }}
                   >
                     <span ref={(node) => { flips.current[i] = node; }} data-flip className="absolute inset-0 block [transform-style:preserve-3d]" style={{ transform: `perspective(${PERSPECTIVE}px) rotateY(${REST_Y[i % REST_Y.length] ?? 0}deg)` }}>
-                      <BadgeFaces item={item} tone={tone} />
+                      <BadgeFaces item={item} tone={tone} dir={dir} />
                     </span>
                   </button>
                   <span aria-hidden="true" className="pointer-events-none absolute block" style={{ left: W / 2 - g.clipW / 2, top: 0, width: g.clipW, height: g.clipH + 10 * g.u }}>
@@ -1083,8 +1095,8 @@ export function TeamLanyardRail({
                     <span className="absolute left-1/2 block -translate-x-1/2 rounded-full bg-background" style={{ top: g.clipH * 0.14, width: g.clipH * 0.34, height: g.clipH * 0.34, boxShadow: "inset 0 1px 1px color-mix(in oklab, black 45%, transparent)" }} />
                   </span>
                   {isFlipped && links.length > 0 && (
-                    <div ref={(node) => { linkLayers.current[i] = node; }} data-links className="pointer-events-none absolute left-0 transition-opacity duration-150 motion-reduce:transition-none" style={{ top: cardOffset, width: W, height: g.H, fontSize: base, opacity: 0, visibility: "hidden" }}>
-                      <div className="absolute bottom-[0.75em] left-[0.6em] flex flex-col items-start gap-[0.1em]">
+                    <div ref={(node) => { linkLayers.current[i] = node; }} dir={dir} data-links className="pointer-events-none absolute left-0 transition-opacity duration-150 motion-reduce:transition-none" style={{ top: cardOffset, width: W, height: g.H, fontSize: base, opacity: 0, visibility: "hidden" }}>
+                      <div className={`absolute bottom-[0.75em] ${dir === "rtl" ? "right-[0.6em]" : "left-[0.6em]"} flex flex-col items-start gap-[0.1em]`}>
                         {links.map((link) => {
                           const external = /^https?:\/\//i.test(link.href);
                           return (
@@ -1127,7 +1139,7 @@ export function TeamLanyardRail({
         </div>
       )}
 
-      <div className="relative z-10 flex flex-col items-center gap-3 px-6 pb-7 pt-3 text-center">
+      <div dir={dir} className="relative z-10 flex flex-col items-center gap-3 px-6 pb-7 pt-3 text-center">
         <div id={`${uid}-caption`} aria-live="polite" className="min-h-[2.6rem]">
           <p className="text-sm font-medium">{line1}</p>
           <p className="mt-0.5 text-[13px] text-muted-foreground">{line2}</p>

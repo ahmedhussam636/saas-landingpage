@@ -6,6 +6,7 @@ import {
   COOKIE_RESET_EVENT,
 } from "@/components/ui/cookie-notice"
 import { Kicker, Split } from "../marks"
+import { useLanguage } from "../i18n"
 
 interface CookieClause {
   id: string
@@ -87,6 +88,67 @@ function getCookieClauses(brand: string): CookieClause[] {
   ]
 }
 
+function getArCookieClauses(brand: string): CookieClause[] {
+  return [
+    {
+      id: "what-are-cookies",
+      num: "01",
+      title: "ملفات الارتباط والتخزين المحلي الذي نستخدمه",
+      summary: "تخزين محلي خفيف فقط — بلا تتبع متطفل عبر المواقع",
+      paragraphs: [
+        `ملفات تعريف الارتباط ومساحة localStorage هي بيانات صغيرة تُحفظ محلياً على جهازك. تبقي ${brand} التخزين في أضيق الحدود ليعمل الموقع بسرعة ويتذكر اختياراتك أثناء الزيارة.`,
+        "لا نستخدم أي بكسلات إعلانية من أطراف ثالثة أو سكربتات إعادة استهداف سلوكي أو وسطاء بيانات.",
+      ],
+    },
+    {
+      id: "essential-storage",
+      num: "02",
+      title: "مفاتيح التخزين الأساسية والوظيفية",
+      summary: "يتذكر قرار الموافقة في الإشعار وحالة الصفحات",
+      paragraphs: [
+        "المفاتيح الأساسية ضرورية لعمل الموقع وتذكّر تفضيلات الخصوصية التي اخترتها في شريط الإشعار.",
+      ],
+      bullets: [
+        "codly_cookie_consent — يحفظ ما إذا اخترت «موافق» أو «رفض» في إشعار الكوكيز.",
+        "codly_lang — يحفظ تفضيل اللغة واتجاه العرض (العربية أو الإنجليزية).",
+        "حالة التنقل — تحافظ على التمرير السلس عند الانتقال بين الصفحات والأقسام.",
+      ],
+    },
+    {
+      id: "interface-preferences",
+      num: "03",
+      title: "تفضيلات التجربة والمجتمع",
+      summary: "يحفظ عدد أعضاء المجتمع والوضع النهاري/الليلي محلياً",
+      paragraphs: [
+        "عند تفعيلها، تحافظ تفضيلات التخزين على سلاسة العناصر التفاعلية بين الزيارات دون إرسال أي معرّفات شخصية إلى أي خادم.",
+      ],
+      bullets: [
+        "codly_crowd_count — يحفظ عدد الأعضاء المتفاعلين في قسم انضم لمجتمعنا.",
+        "codly_crowd_joined — يمنع الزيادة التلقائية للعداد بعد زيارتك الأولى.",
+        "حالة الوضع الفاتح والداكن — تحترم اختيارك أو إعداد جهازك التلقائي.",
+      ],
+    },
+    {
+      id: "no-ad-trackers",
+      num: "04",
+      title: "لا توجد شبكات إعلانية خارجية",
+      summary: "صفر كوكيز إعلانية أو بصمة متصفح أو بيع للبيانات",
+      paragraphs: [
+        `لا تضع ${brand} أي ملفات ارتباط إعلانية على متصفحك ولا تبيع سلوك التصفح لأي طرف ثالث. تُجلب الخطوط والأصول حصراً لعرض التصميم والواجهات التفاعلية.`,
+      ],
+    },
+    {
+      id: "manage-cookies",
+      num: "05",
+      title: "إدارة أو مسح اختياراتك",
+      summary: "عدّل اختيارك من هنا أو امسح بيانات المتصفح في أي وقت",
+      paragraphs: [
+        "يمكنك تغيير تفضيلات الكوكيز في أي وقت باستخدام عناصر التحكم أدناه، أو إعادة فتح إشعار الكوكيز، أو مسح بيانات الموقع مباشرة من إعدادات المتصفح.",
+      ],
+    },
+  ]
+}
+
 export function CookiePolicyPage({
   uid,
   brand,
@@ -96,7 +158,11 @@ export function CookiePolicyPage({
   go,
   book,
 }: CookiePolicyPageProps) {
-  const clauses = React.useMemo(() => getCookieClauses(brand), [brand])
+  const { isAr } = useLanguage()
+  const clauses = React.useMemo(
+    () => (isAr ? getArCookieClauses(brand) : getCookieClauses(brand)),
+    [brand, isAr],
+  )
   const [active, setActive] = React.useState(clauses[0]?.id ?? "")
   const [prefsEnabled, setPrefsEnabled] = React.useState<boolean>(() => {
     if (typeof window === "undefined") return true
@@ -170,37 +236,43 @@ export function CookiePolicyPage({
         <div className="ovs-wrap">
           <div className="ovs-page-top">
             <a href="#/" onClick={go("/")} className="ovs-back">
-              <ArrowLeft aria-hidden="true" strokeWidth={1.5} />
-              <span>Home</span>
+              <ArrowLeft className="rtl:rotate-180" aria-hidden="true" strokeWidth={1.5} />
+              <span>{isAr ? "الرئيسية" : "Home"}</span>
             </a>
 
-            <nav className="ovs-legal-switch" aria-label="Legal documents">
+            <nav className="ovs-legal-switch" aria-label={isAr ? "الوثائق القانونية" : "Legal documents"}>
               <a href="#/terms" onClick={go("/terms")}>
-                Terms
+                {isAr ? "الشروط" : "Terms"}
               </a>
               <a href="#/privacy" onClick={go("/privacy")}>
-                Privacy
+                {isAr ? "الخصوصية" : "Privacy"}
               </a>
               <a
                 href="#/cookie-policy"
                 onClick={go("/cookie-policy")}
                 aria-current="page"
               >
-                Cookies
+                {isAr ? "الكوكيز" : "Cookies"}
               </a>
             </nav>
           </div>
 
-          <Kicker n="Legal" text="Cookies and local preferences" />
+          <Kicker n={isAr ? "قانوني" : "Legal"} text={isAr ? "الكوكيز والتفضيلات المحلية" : "Cookies and local preferences"} />
           <span id={uid + "-cookie-h"}>
             <Split
-              text="Cookies and local storage explained simply"
+              text={
+                isAr
+                  ? "ملفات الارتباط والتخزين المحلي ببساطة"
+                  : "Cookies and local storage explained simply"
+              }
               className="ovs-h2 ovs-h2-wide"
             />
           </span>
 
           <p className="ovs-legal-meta" data-rv>
-            In effect from November 27, 2026. {brand} Studio, Egypt.
+            {isAr
+              ? `سارية اعتباراً من 27 نوفمبر 2026. استوديو ${brand}، مصر.`
+              : `In effect from November 27, 2026. ${brand} Studio, Egypt.`}
           </p>
         </div>
       </section>
@@ -208,12 +280,12 @@ export function CookiePolicyPage({
       <section
         className="ovs-sec"
         style={{ paddingTop: "clamp(40px, 5vw, 80px)" }}
-        aria-label="Cookie policy sections"
+        aria-label={isAr ? "أقسام سياسة الكوكيز" : "Cookie policy sections"}
       >
         <div className="ovs-wrap">
           <div className="ovs-legal-grid">
-            <nav className="ovs-legal-toc" aria-label="On this page">
-              <p className="ovs-legal-toc-h">On this page</p>
+            <nav className="ovs-legal-toc" aria-label={isAr ? "في هذه الصفحة" : "On this page"}>
+              <p className="ovs-legal-toc-h">{isAr ? "في هذه الصفحة" : "On this page"}</p>
               <ol>
                 {clauses.map((c) => (
                   <li key={c.id}>
@@ -243,7 +315,7 @@ export function CookiePolicyPage({
                     {c.title}
                   </h2>
                   <div className="ovs-short">
-                    <small>In short</small>
+                    <small>{isAr ? "باختصار" : "In short"}</small>
                     <p>{c.summary}</p>
                   </div>
                   <div className="ovs-clause-body">
@@ -274,14 +346,15 @@ export function CookiePolicyPage({
                       className="text-lg font-medium"
                       style={{ color: "var(--ovs-ink)" }}
                     >
-                      Cookie preferences
+                      {isAr ? "تفضيلات الكوكيز" : "Cookie preferences"}
                     </h3>
                     <p
                       className="mt-1 text-sm"
                       style={{ color: "var(--ovs-ink2)" }}
                     >
-                      Essential storage stays active; toggle preference memory
-                      or reopen the consent popup.
+                      {isAr
+                        ? "يبقى التخزين الأساسي مفعّلاً؛ يمكنك تبديل حفظ التفضيلات أو إعادة فتح نافذة الموافقة."
+                        : "Essential storage stays active; toggle preference memory or reopen the consent popup."}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2.5">
@@ -290,7 +363,7 @@ export function CookiePolicyPage({
                       onPressedChange={togglePreferences}
                       variant="outline"
                       size="sm"
-                      aria-label="Toggle preference cookies"
+                      aria-label={isAr ? "تبديل كوكيز التفضيلات" : "Toggle preference cookies"}
                       style={{
                         height: "36px",
                         padding: "0 14px",
@@ -307,7 +380,13 @@ export function CookiePolicyPage({
                         cursor: "pointer",
                       }}
                     >
-                      {prefsEnabled ? "Preferences: On" : "Preferences: Off"}
+                      {isAr
+                        ? prefsEnabled
+                          ? "التفضيلات: مفعّلة"
+                          : "التفضيلات: متوقفة"
+                        : prefsEnabled
+                          ? "Preferences: On"
+                          : "Preferences: Off"}
                     </Toggle>
 
                     <button
@@ -320,17 +399,18 @@ export function CookiePolicyPage({
                         className="size-4"
                         strokeWidth={1.5}
                       />
-                      <span>Open cookie banner</span>
+                      <span>{isAr ? "فتح نافذة الكوكيز" : "Open cookie banner"}</span>
                     </button>
                   </div>
                 </div>
               </div>
 
               <div className="ovs-legal-contact">
-                <h2>Questions about cookies</h2>
+                <h2>{isAr ? "أسئلة حول الكوكيز؟" : "Questions about cookies"}</h2>
                 <p>
-                  Write to {email} and a founder will answer. We can also sign
-                  a custom MSA or DPA for your procurement team.
+                  {isAr
+                    ? `راسلنا على ${email} وسيرد عليك أحد المؤسسين. يمكننا أيضاً توقيع اتفاقية MSA أو DPA مخصصة لفريق المشتريات لديك.`
+                    : `Write to ${email} and a founder will answer. We can also sign a custom MSA or DPA for your procurement team.`}
                 </p>
                 <div className="ovs-legal-contact-a">
                   <button
@@ -338,7 +418,7 @@ export function CookiePolicyPage({
                     className="ovs-btn ovs-btn-dark"
                     onClick={book("legal-cookies")}
                   >
-                    Book an intro call
+                    {isAr ? "أرسل رسالة" : "Send a message"}
                   </button>
                   <button
                     type="button"
@@ -351,7 +431,15 @@ export function CookiePolicyPage({
                     ) : (
                       <Copy aria-hidden="true" strokeWidth={1.5} />
                     )}
-                    <span>{copied ? "Email copied" : "Copy email"}</span>
+                    <span>
+                      {copied
+                        ? isAr
+                          ? "تم نسخ البريد"
+                          : "Email copied"
+                        : isAr
+                          ? "نسخ البريد"
+                          : "Copy email"}
+                    </span>
                   </button>
                 </div>
               </div>

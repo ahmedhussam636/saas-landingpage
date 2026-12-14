@@ -1,5 +1,8 @@
 import * as React from "react"
+import { motion } from "framer-motion"
+import { Globe } from "lucide-react"
 import type { OvsLink } from "../types"
+import { useLanguage } from "../i18n"
 import { Arrow, Magnet } from "../marks"
 
 interface NavSectionProps {
@@ -22,7 +25,6 @@ interface NavSectionProps {
 
 export function NavSection({
   uid,
-  root,
   still,
   brand,
   links,
@@ -37,26 +39,72 @@ export function NavSection({
   go,
   book,
 }: NavSectionProps) {
+  const { lang, isAr, toggleLang } = useLanguage()
+
   return (
     <>
       {/* ---------------------------------------------------------- nav */}
       <header className="ovs-nav">
         <div className="ovs-nav-in">
           <a className="ovs-brand" href="/" onClick={go("/")}>
-            <img className="ovs-brandmark" src="/codly-logo-symbol.png" alt="" aria-hidden="true" />
-            <img className="ovs-brand-word ovs-brand-word-dark" src="/codly-wordmark.png" alt={brand} />
-            <img className="ovs-brand-word ovs-brand-word-light" src="/codly-wordmark-light.png" alt="" aria-hidden="true" />
+            <img className="ovs-brandmark" src="/codly-logo-symbol.webp" alt="" aria-hidden="true" decoding="async" />
+            <img className="ovs-brand-word ovs-brand-word-dark" src="/codly-wordmark.webp" alt={brand} decoding="async" />
+            <img className="ovs-brand-word ovs-brand-word-light" src="/codly-wordmark-light.webp" alt="" aria-hidden="true" decoding="async" />
           </a>
-          <nav className="ovs-links" aria-label="Main">
-            {links.map((l) => (
-              <a key={l.label} href={l.href || "#"} onClick={go(l.href)} data-on={l.href && active === l.href.slice(1) ? "" : undefined}>
-                {l.label}
-              </a>
-            ))}
+          <nav className="ovs-links" aria-label={isAr ? "القائمة الرئيسية" : "Main"}>
+            {links.map((l) => {
+              const isOn = !!(l.href && active === l.href.slice(1))
+              return (
+                <a
+                  key={l.href || l.label}
+                  href={l.href || "#"}
+                  onClick={go(l.href)}
+                  data-on={isOn ? "" : undefined}
+                  aria-current={isOn ? "location" : undefined}
+                >
+                  {isOn ? (
+                    <motion.span
+                      layoutId={`${uid}-nav-pill-${lang}`}
+                      className="ovs-link-pill"
+                      transition={
+                        still
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 420, damping: 34, mass: 0.7 }
+                      }
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                  <span className="ovs-link-label">{l.label}</span>
+                </a>
+              )
+            })}
           </nav>
           <div className="ovs-nav-end">
+            <button
+              type="button"
+              className="ovs-lang-btn"
+              onClick={toggleLang}
+              aria-label={isAr ? "Switch to English" : "التبديل إلى العربية"}
+              title={isAr ? "Switch to English" : "التبديل إلى العربية"}
+            >
+              <Globe size={14} strokeWidth={1.8} aria-hidden="true" />
+              <span>{isAr ? "EN" : "عربي"}</span>
+            </button>
             {themeToggle ? (
-              <button type="button" className="ovs-icon-btn" onClick={() => setOverride(scheme === "dark" ? "light" : "dark")} aria-label={scheme === "dark" ? "Switch to daylight" : "Switch to dusk"}>
+              <button
+                type="button"
+                className="ovs-icon-btn"
+                onClick={() => setOverride(scheme === "dark" ? "light" : "dark")}
+                aria-label={
+                  isAr
+                    ? scheme === "dark"
+                      ? "التبديل للوضع النهاري"
+                      : "التبديل للوضع الليلي"
+                    : scheme === "dark"
+                      ? "Switch to daylight"
+                      : "Switch to dusk"
+                }
+              >
                 <svg className="ovs-svg" viewBox="0 0 24 24" aria-hidden="true">
                   {scheme === "dark" ? (
                     <g fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
@@ -70,25 +118,54 @@ export function NavSection({
               </button>
             ) : null}
             <Magnet className="ovs-btn ovs-btn-dark ovs-nav-cta" href="#contact" onClick={book("nav")}>
-              <span>Book a call</span>
+              <span>{isAr ? "أرسل رسالة" : "Send message"}</span>
               <Arrow />
             </Magnet>
-            <button ref={menuBtn} type="button" className="ovs-icon-btn ovs-burger" aria-expanded={menu} aria-controls={uid + "menu"} aria-label="Menu" onClick={() => setMenu((m) => !m)}>
+            <button
+              ref={menuBtn}
+              type="button"
+              className="ovs-icon-btn ovs-burger"
+              aria-expanded={menu}
+              aria-controls={uid + "menu"}
+              aria-label={isAr ? "القائمة" : "Menu"}
+              onClick={() => setMenu((m) => !m)}
+            >
               <span />
               <span />
             </button>
           </div>
         </div>
       </header>
-      <div id={uid + "menu"} ref={sheet} className="ovs-sheet" role="dialog" aria-modal="true" aria-label="Menu" data-open={menu ? "" : undefined} hidden={!menu}>
+      <div
+        id={uid + "menu"}
+        ref={sheet}
+        className="ovs-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={isAr ? "القائمة" : "Menu"}
+        data-open={menu ? "" : undefined}
+        hidden={!menu}
+      >
         {links.map((l, i) => (
-          <a key={l.label} href={l.href || "#"} onClick={go(l.href)} style={{ "--i": i } as React.CSSProperties}>
+          <a key={l.href || l.label} href={l.href || "#"} onClick={go(l.href)} style={{ "--i": i } as React.CSSProperties}>
             <span>0{i + 1}</span>
             {l.label}
           </a>
         ))}
-        <a href="#contact" className="ovs-btn ovs-btn-dark" onClick={book("menu")} style={{ "--i": links.length } as React.CSSProperties}>
-          Book a call <Arrow />
+        <button
+          type="button"
+          className="ovs-btn ovs-btn-line"
+          onClick={() => {
+            toggleLang()
+            setMenu(false)
+          }}
+          style={{ "--i": links.length, alignSelf: "flex-start" } as React.CSSProperties}
+        >
+          <Globe size={16} strokeWidth={1.8} aria-hidden="true" />
+          <span>{isAr ? "English" : "العربية"}</span>
+        </button>
+        <a href="#contact" className="ovs-btn ovs-btn-dark" onClick={book("menu")} style={{ "--i": links.length + 1 } as React.CSSProperties}>
+          {isAr ? "أرسل رسالة" : "Send message"} <Arrow />
         </a>
       </div>
 

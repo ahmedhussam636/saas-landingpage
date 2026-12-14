@@ -7,6 +7,7 @@ import DuotoneTeamRoster, {
   DEFAULT_MEMBERS,
   type RosterMember,
 } from "@/components/ui/duotone-team-roster"
+import { useLanguage } from "../i18n"
 
 interface AboutPageProps {
   uid: string
@@ -99,7 +100,7 @@ const ABOUT_CREW: RosterMember[] = [
     role: "Software Engineer & Frontend",
     craft: "Frontend",
     bio: "Turns fuzzy product ideas into fast, interactive web interfaces and 3D experiences.",
-    photo: "/team/ahmed-hussam-about.jpg",
+    photo: "/team/ahmed-hussam-about.webp",
     focus: "50% 25%",
     href: "mailto:ahmedsteet600@gmail.com",
     secondaryHref: "https://ahmedhussam636.github.io/3D-portfolio/",
@@ -111,7 +112,7 @@ const ABOUT_CREW: RosterMember[] = [
     role: "Co-Founder & Frontend",
     craft: "Co-Founder",
     bio: "Leads frontend architecture and product delivery, keeping every release sharp and fast.",
-    photo: "/team/ebrahim-khaled.jpg",
+    photo: "/team/ebrahim-khaled.webp",
     focus: "50% 18%",
     href: "mailto:ebrahiimkhaled5@gmail.com",
     secondaryHref: "https://ebrahiiiim-portfolio2.vercel.app",
@@ -123,7 +124,7 @@ const ABOUT_CREW: RosterMember[] = [
     role: "UI & UX",
     craft: "UI & UX",
     bio: "Crafts intuitive user journeys and clean design systems that turn complex flows into effortless products.",
-    photo: "/team/mahmoud-waleed-about.jpg",
+    photo: "/team/mahmoud-waleed-about.webp",
     focus: "50% 34%",
     href: "mailto:mahmoudwaleed433@gmail.com",
   },
@@ -133,7 +134,7 @@ const ABOUT_CREW: RosterMember[] = [
     role: "Flutter",
     craft: "Flutter",
     bio: "Builds fast, polished cross-platform mobile apps with Flutter that feel native on every screen.",
-    photo: "/team/omar-abd-el-raouf.jpg",
+    photo: "/team/omar-abd-el-raouf.webp",
     focus: "50% 42%",
     href: "mailto:omarraouf1899@gmail.com",
   },
@@ -143,9 +144,124 @@ const ABOUT_CREW: RosterMember[] = [
     role: "Backend .NET",
     craft: "Backend .NET",
     bio: "Architects reliable .NET APIs and scalable backend systems that keep every product running smoothly.",
-    photo: "/team/mahmoud-elshafiy.jpg",
+    photo: "/team/mahmoud-elshafiy.webp",
     focus: "50% 38%",
     href: "mailto:mahmoud.elshafiy294@gmail.com",
+  },
+]
+
+const AR_ABOUT_STORY =
+  "انطلقت كودلي من مصر بقاعدة واحدة: [team] لا تسلم ملف Figma من خلف جدار وتختفي. [chart] نجمع مصممي المنتجات السينيور ومهندسي البرمجيات في فريق واحد مركز [leaf] لتتحول الفكرة الأولية إلى برمجيات حية خلال أسابيع."
+
+const AR_STUDIO_FACTS = [
+  {
+    title: "فريق سينيور متكامل",
+    detail:
+      "تعمل مباشرة مع مصممين رئيسيين ومهندسي برمجيات متفرغين، في مصر أو عن بُعد، بدون مديري حسابات وسطاء.",
+  },
+  {
+    title: "الهوية والواجهة والكود معاً",
+    detail:
+      "تُبنى أنظمة التصميم والحركة وكود TypeScript الإنتاجي في نفس السبرينت الأسبوعي وعلى يد نفس الأشخاص.",
+  },
+  {
+    title: "معاينات يومية، عروض الجمعة",
+    detail:
+      "رابط معاينة حي كل يوم، عرض مسجّل كل جمعة، ومستودع الكود ملكك منذ أول Commit.",
+  },
+]
+
+const AR_ABOUT_PRINCIPLES = [
+  {
+    title: "بلا ضريبة تسليم بين الفرق",
+    tag: "تصميم وكود",
+    text: "المصمم الذي يضبط الخطوط وحالات التفاعل يجلس في نفس الحلقة اليومية مع المهندس الذي يبني React والـ APIs. لا يضيع أي تفصيل.",
+    chips: ["لقاءات يومية مشتركة", "من Figma إلى TypeScript", "توصيف الحركة بالكود"],
+  },
+  {
+    title: "أربع شركات ناشئة كل ربع سنة",
+    tag: "خبراء سينيور فقط",
+    text: "نحدّ عدد مشاريعنا حتى يعمل كل فريق مؤسس مباشرة مع خبراء بنوا وأطلقوا منتجات ناجحة من قبل. لا يُحوّل العمل أبداً لمبتدئين.",
+    chips: ["تواصل مباشر مع المؤسسين", "فرق رئيسية مركزة", "بدون وسطاء"],
+  },
+  {
+    title: "إطلاقات أسبوعية وروابط يومية",
+    tag: "إيقاع التنفيذ",
+    text: "بدلاً من الاختفاء لشهرين قبل كشف واحد، تحصل على رابط معاينة حي يومياً وعرض منتج مسجّل كل جمعة.",
+    chips: ["عروض الجمعة المباشرة", "معاينات يومية حية", "إيقاع أسبوعي ثابت"],
+  },
+  {
+    title: "ملكك منذ أول Commit",
+    tag: "ملكية كاملة",
+    text: "كل مستودع كود ومكتبة Figma ونظام توكنز وخط نشر يعيش داخل حسابات GitHub ومساحتك الخاصة من اليوم الأول.",
+    chips: ["مستودعات بملكية العميل", "مكوّنات موثّقة", "بدون احتكار تقني"],
+  },
+]
+
+const AR_ABOUT_MILESTONES = [
+  {
+    year: "يناير 2026",
+    stage: "البذرة",
+    title: "التأسيس في مصر",
+    text: "ترك مصممان ومهندسان عقود الوكالات التقليدية لبناء فريق منتج سريع وشفاف يخدم مؤسسي البرمجيات في مراحلهم الأولى.",
+  },
+  {
+    year: "أبريل 2026",
+    stage: "الشتلة",
+    title: "نظام الشراكة بلا تسليم معقّد",
+    text: "أطلقنا مسار Product Partner، فريق أسبوعي واحد يحل محل التعاقد المنفصل مع وكالة هوية وشركة برمجة.",
+  },
+  {
+    year: "يوليو 2026",
+    stage: "الفرع",
+    title: "إطلاقات البرمجيات السحابية والذكاء الاصطناعي",
+    text: "قلّصت فرق الذكاء الاصطناعي الطبي والفينتك وأدوات المطورين متوسط الوصول للنسخة الأولى إلى ستة أسابيع مع أنظمة تصميم قابلة للتوسع.",
+  },
+  {
+    year: "أكتوبر 2026",
+    stage: "القمة",
+    title: "أكثر من 410M$ تمويلات لشركائنا",
+    text: "أكثر من 48 شركة ناشئة انطلقت مع كودلي نجحت في جمع جولات تمويل من Seed حتى Series B.",
+  },
+]
+
+const AR_ABOUT_CREW: RosterMember[] = [
+  {
+    ...ABOUT_CREW[0],
+    name: "أحمد حسام",
+    role: "مهندس برمجيات ومطور واجهات",
+    craft: "واجهة أمامية",
+    bio: "يحوّل أفكار المنتجات الأولية إلى واجهات ويب سريعة وتفاعلية وتجارب ثلاثية الأبعاد.",
+    secondaryLinkLabel: "الأعمال",
+  },
+  {
+    ...ABOUT_CREW[1],
+    name: "إبراهيم خالد",
+    role: "شريك مؤسس ومطور واجهات",
+    craft: "شريك مؤسس",
+    bio: "يقود معمارية الواجهات الأمامية وتسليم المنتجات بسرعة ودقة في كل إطلاق.",
+    secondaryLinkLabel: "الأعمال",
+  },
+  {
+    ...ABOUT_CREW[2],
+    name: "محمود وليد",
+    role: "مصمم واجهات وتجربة مستخدم UI & UX",
+    craft: "UI & UX",
+    bio: "يصمم رحلات مستخدم بديهية وأنظمة تصميم نظيفة تحوّل التدفقات المعقدة إلى منتجات سلسة.",
+  },
+  {
+    ...ABOUT_CREW[3],
+    name: "عمر عبد الرؤوف",
+    role: "مطور تطبيقات Flutter",
+    craft: "Flutter",
+    bio: "يبني تطبيقات جوال سريعة ومتقنة بـ Flutter تمنح إحساساً أصلياً على كل شاشة.",
+  },
+  {
+    ...ABOUT_CREW[4],
+    name: "محمود الشافعي",
+    role: "مهندس باك إند .NET",
+    craft: "باك إند .NET",
+    bio: "يبني واجهات برمجية موثوقة بـ .NET وأنظمة خلفية قابلة للتوسع تحافظ على استقرار كل منتج.",
   },
 ]
 
@@ -157,7 +273,13 @@ export function AboutPage({
   go,
   book,
 }: AboutPageProps) {
+  const { isAr } = useLanguage()
   const [openPrinciple, setOpenPrinciple] = React.useState(0)
+  const facts = isAr ? AR_STUDIO_FACTS : STUDIO_FACTS
+  const principles = isAr ? AR_ABOUT_PRINCIPLES : ABOUT_PRINCIPLES
+  const milestones = isAr ? AR_ABOUT_MILESTONES : ABOUT_MILESTONES
+  const crew = isAr ? AR_ABOUT_CREW : ABOUT_CREW
+  const storyText = isAr ? AR_ABOUT_STORY : ABOUT_STORY
 
   return (
     <>
@@ -174,27 +296,43 @@ export function AboutPage({
         <div className="ovs-wrap">
           <div className="ovs-page-top">
             <a href="/" onClick={go("/")} className="ovs-back">
-              <ArrowLeft aria-hidden="true" strokeWidth={1.5} />
-              <span>Home</span>
+              <ArrowLeft className="rtl:rotate-180" aria-hidden="true" strokeWidth={1.5} />
+              <span>{isAr ? "الرئيسية" : "Home"}</span>
             </a>
           </div>
 
-          <Kicker n={brand} text="Studio in Egypt and remote" />
+          <Kicker n={brand} text={isAr ? "استوديو في مصر وعن بُعد" : "Studio in Egypt and remote"} />
 
           <h1
             id={uid + "-about-h"}
             className="ovs-h2 ovs-h2-wide"
-            style={{ maxWidth: "16ch" }}
+            style={{ maxWidth: isAr ? "22ch" : "16ch" }}
           >
-            Built by senior{" "}
-            <span className="ovs-sr">Crafters </span>
-            <span aria-hidden="true">
-              <WordMorph
-                words={["Crafters", "Engineers", "Designers", "Partners"]}
-                still={still}
-              />
-            </span>{" "}
-            who ship beside founders
+            {isAr ? (
+              <>
+                يبنيه{" "}
+                <span className="ovs-sr">صنّاعاً </span>
+                <span aria-hidden="true">
+                  <WordMorph
+                    words={["صنّاع", "مهندسون", "مصممون", "شركاء"]}
+                    still={still}
+                  />
+                </span>{" "}
+                سينيور يطلقون بجانب المؤسسين
+              </>
+            ) : (
+              <>
+                Built by senior{" "}
+                <span className="ovs-sr">Crafters </span>
+                <span aria-hidden="true">
+                  <WordMorph
+                    words={["Crafters", "Engineers", "Designers", "Partners"]}
+                    still={still}
+                  />
+                </span>{" "}
+                who ship beside founders
+              </>
+            )}
           </h1>
 
           <div
@@ -202,9 +340,9 @@ export function AboutPage({
             data-rv
           >
             <p className="ovs-lede" style={{ maxWidth: "46ch", margin: 0 }}>
-              One compact studio for brand identity, product design and
-              production engineering, so early-stage software ships in weeks
-              instead of quarters.
+              {isAr
+                ? "استوديو مركز واحد للهوية البصرية وتصميم المنتجات وهندسة الإنتاج، لتنطلق برمجيات المراحل الأولى في أسابيع بدلاً من أرباع سنة."
+                : "One compact studio for brand identity, product design and production engineering, so early-stage software ships in weeks instead of quarters."}
             </p>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -213,7 +351,7 @@ export function AboutPage({
                 href="#contact"
                 onClick={book("about-intro")}
               >
-                <span>Work with us</span>
+                <span>{isAr ? "اعمل معنا" : "Work with us"}</span>
                 <Arrow />
               </Magnet>
               <a
@@ -221,13 +359,13 @@ export function AboutPage({
                 href="#about-story"
                 onClick={go("#about-story")}
               >
-                Read our story
+                {isAr ? "اقرأ قصتنا" : "Read our story"}
               </a>
             </div>
           </div>
 
           <dl className="ovs-about-facts">
-            {STUDIO_FACTS.map((f) => (
+            {facts.map((f) => (
               <div key={f.title}>
                 <dt>{f.title}</dt>
                 <dd>{f.detail}</dd>
@@ -238,11 +376,11 @@ export function AboutPage({
       </section>
 
       {/* ---------------------------------------------------------- 01 story */}
-      <section className="ovs-sec" data-sec="about-story" aria-label="Our story">
+      <section className="ovs-sec" data-sec="about-story" aria-label={isAr ? "قصتنا" : "Our story"}>
         <div className="ovs-wrap">
-          <Kicker n="01" text="Why we exist" />
+          <Kicker n="01" text={isAr ? "لماذا بدأنا" : "Why we exist"} />
           <p className="ovs-man" data-manifesto>
-            {manifestoParts(ABOUT_STORY).map((p, i) =>
+            {manifestoParts(storyText).map((p, i) =>
               p.pic ? (
                 <span
                   key={i}
@@ -317,24 +455,29 @@ export function AboutPage({
         <div className="ovs-wrap">
           <div className="ovs-head">
             <div>
-              <Kicker n="02" text="How we think" />
+              <Kicker n="02" text={isAr ? "كيف نفكر" : "How we think"} />
               <span id={uid + "abp"}>
                 <Split
-                  text="Four principles behind every product we build"
+                  text={
+                    isAr
+                      ? "أربعة مبادئ خلف كل منتج نبنيه"
+                      : "Four principles behind every product we build"
+                  }
                   className="ovs-h2"
                 />
               </span>
             </div>
             <div className="ovs-head-side" data-rv>
               <p className="ovs-lede">
-                Software ages fast when design and engineering drift apart. We
-                stay small on purpose so quality never gets delegated.
+                {isAr
+                  ? "تتقادم البرمجيات سريعاً عندما ينفصل التصميم عن الهندسة. نحافظ على صغر الفريق عمداً كي لا تتراجع الجودة."
+                  : "Software ages fast when design and engineering drift apart. We stay small on purpose so quality never gets delegated."}
               </p>
             </div>
           </div>
 
           <div className="ovs-svc-list" data-plain="">
-            {ABOUT_PRINCIPLES.map((item, i) => {
+            {principles.map((item, i) => {
               const open = openPrinciple === i
               return (
                 <div
@@ -387,18 +530,23 @@ export function AboutPage({
         <div className="ovs-wrap">
           <div className="ovs-head">
             <div>
-              <Kicker n="03" text="How the studio grew" />
+              <Kicker n="03" text={isAr ? "كيف نما الاستوديو" : "How the studio grew"} />
               <span id={uid + "abt"}>
                 <Split
-                  text="Built in 2026 for calm, fast software teams"
+                  text={
+                    isAr
+                      ? "بُني في 2026 لفرق برمجية هادئة وسريعة"
+                      : "Built in 2026 for calm, fast software teams"
+                  }
                   className="ovs-h2"
                 />
               </span>
             </div>
             <div className="ovs-head-side" data-rv>
               <p className="ovs-lede">
-                From our first desk in Egypt to partnering with startups in
-                San Francisco, London and Stockholm.
+                {isAr
+                  ? "من مكتبنا الأول في مصر إلى الشراكة مع شركات ناشئة في سان فرانسيسكو ولندن وستوكهولم."
+                  : "From our first desk in Egypt to partnering with startups in San Francisco, London and Stockholm."}
               </p>
             </div>
           </div>
@@ -411,30 +559,31 @@ export function AboutPage({
                     <span className="ovs-brandmark inline-flex">
                       <BrandMark />
                     </span>
-                    <span>{brand}, Egypt</span>
+                    <span>{isAr ? `${brand}، مصر` : `${brand}, Egypt`}</span>
                   </figcaption>
                   <blockquote>
-                    &ldquo;Small senior crews out-ship large agencies, week
-                    after week.&rdquo;
+                    {isAr
+                      ? "«الفرق الصغيرة من الخبراء السينيور تنجز أسرع وأدق من الوكالات الضخمة، أسبوعاً بعد أسبوع.»"
+                      : "“Small senior crews out-ship large agencies, week after week.”"}
                   </blockquote>
                   <p>
-                    Every project gets the same eight people who build our own
-                    tools: design systems, motion and production TypeScript
-                    under one roof.
+                    {isAr
+                      ? "يحصل كل مشروع على نفس الفريق المتخصص الذي يبني أدواتنا الخاصة: أنظمة التصميم والحركة وTypeScript الإنتاجي تحت سقف واحد."
+                      : "Every project gets the same eight people who build our own tools: design systems, motion and production TypeScript under one roof."}
                   </p>
                   <a
                     href="/work"
                     onClick={go("/work")}
                     className="ovs-btn ovs-btn-dark"
                   >
-                    See selected work <Arrow />
+                    {isAr ? "شاهد أعمالاً مختارة" : "See selected work"} <Arrow />
                   </a>
                 </figure>
               </div>
             </div>
 
             <ol>
-              {ABOUT_MILESTONES.map((m) => (
+              {milestones.map((m) => (
                 <li key={m.year} className="ovs-mile">
                   <div className="ovs-mile-k">
                     <span>{m.year}</span>
@@ -450,8 +599,40 @@ export function AboutPage({
       </section>
 
       {/* ---------------------------------------------------------- 04 crew */}
-      <div className="w-full">
-        <DuotoneTeamRoster members={ABOUT_CREW} />
+      <div
+        className="w-full"
+        onClick={(e) => {
+          const anchor = (e.target as HTMLElement).closest("a.dtr-cta")
+          if (anchor) book("about-crew")(e)
+        }}
+      >
+        <DuotoneTeamRoster
+          members={crew}
+          eyebrow={isAr ? "تعرّف على" : "Meet"}
+          title={isAr ? "فريق\nكودلي" : "The\ncrew"}
+          intro={
+            isAr
+              ? "مصممو منتجات ومهندسو واجهات وتطبيقات سينيور يعملون معك في فريق واحد مركز من التصميم حتى الإطلاق."
+              : undefined
+          }
+          cta={isAr ? { label: "ابدأ مشروعاً", href: "#contact" } : undefined}
+          fontFamily={isAr ? "var(--ovs-sans)" : undefined}
+          stretch={isAr ? 1 : 1.16}
+          uppercase={!isAr}
+          labels={
+            isAr
+              ? {
+                  pause: "إيقاف",
+                  play: "تشغيل",
+                  team: "الفريق",
+                  openRole: "وظيفة متاحة",
+                  hiring: "توظيف",
+                  roleLink: "شاهد الدور",
+                  memberLink: "تواصل الآن",
+                }
+              : undefined
+          }
+        />
       </div>
     </>
   )

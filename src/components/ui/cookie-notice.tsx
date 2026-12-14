@@ -11,6 +11,7 @@ import {
   AlertTitle,
 } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/components/ui/overstory/i18n";
 
 export const COOKIE_CONSENT_KEY = "codly_cookie_consent";
 export const COOKIE_RESET_EVENT = "codly:cookie-preferences-open";
@@ -26,6 +27,7 @@ export function AlertCookieNotice({
   onLearnMore,
   still = false,
 }: AlertCookieNoticeProps) {
+  const { isAr, dir } = useLanguage();
   const [visible, setVisible] = React.useState(false);
 
   React.useEffect(() => {
@@ -62,11 +64,12 @@ export function AlertCookieNotice({
       {visible ? (
         <motion.div
           key="cookie-popup"
+          dir={dir}
           initial={still ? { opacity: 1 } : { opacity: 0, y: 20, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={still ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
           transition={{ duration: still ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed right-4 bottom-4 z-[100] w-[calc(100vw-2rem)] max-w-[400px] sm:right-6 sm:bottom-6"
+          className="fixed end-4 bottom-4 z-[100] w-[calc(100vw-2rem)] max-w-[400px] sm:end-6 sm:bottom-6"
         >
           <Alert
             className="w-full"
@@ -97,7 +100,7 @@ export function AlertCookieNotice({
                 type="button"
                 variant="ghost"
                 onClick={() => handleConsent("declined")}
-                aria-label="Close notification"
+                aria-label={isAr ? "إغلاق الإشعار" : "Close notification"}
                 style={{
                   width: "32px",
                   height: "32px",
@@ -117,16 +120,17 @@ export function AlertCookieNotice({
             <AlertContent>
               <AlertTitle
                 className="text-[15px] font-medium"
-                style={{ color: "var(--ovs-ink)", letterSpacing: "-0.015em" }}
+                style={{ color: "var(--ovs-ink)", letterSpacing: isAr ? "0" : "-0.015em" }}
               >
-                We Value Your Privacy
+                {isAr ? "نحن نحترم خصوصيتك" : "We Value Your Privacy"}
               </AlertTitle>
               <AlertDescription
                 className="text-[13.5px] leading-relaxed"
                 style={{ color: "var(--ovs-ink2)" }}
               >
-                We use cookies to improve your experience, and show personalized
-                content.{" "}
+                {isAr
+                  ? "نستخدم ملفات تعريف الارتباط لتحسين تجربتك وتذكّر تفضيلاتك. "
+                  : "We use cookies to improve your experience, and show personalized content. "}
                 <Link
                   to="/cookie-policy"
                   onClick={(e) => {
@@ -140,7 +144,7 @@ export function AlertCookieNotice({
                     fontWeight: 500,
                   }}
                 >
-                  Learn more
+                  {isAr ? "اعرف المزيد" : "Learn more"}
                 </Link>
               </AlertDescription>
               <div className="flex flex-wrap items-center gap-2 pt-3">
@@ -159,7 +163,7 @@ export function AlertCookieNotice({
                     cursor: "pointer",
                   }}
                 >
-                  Accept
+                  {isAr ? "موافق" : "Accept"}
                 </Button>
                 <Button
                   type="button"
@@ -178,7 +182,7 @@ export function AlertCookieNotice({
                     cursor: "pointer",
                   }}
                 >
-                  Decline
+                  {isAr ? "رفض" : "Decline"}
                 </Button>
               </div>
             </AlertContent>

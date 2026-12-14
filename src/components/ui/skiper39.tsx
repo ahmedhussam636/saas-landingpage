@@ -3,6 +3,7 @@
 import { gsap } from "gsap";
 import React, { useEffect, useRef, useState } from "react";
 import { Minus, Plus, RotateCcw, Users } from "lucide-react";
+import { useLanguage } from "@/components/ui/overstory/i18n";
 
 const CROWD_SPRITE_SRC =
   "https://cdn.21st.dev/assets/localized/abdb8990a7bef8c2f5af3e45f0a3c969c4b0603fba8be92e81347de4ea4e1ed7.png";
@@ -616,11 +617,12 @@ const CrowdCanvas = ({
     };
   }, [src, rows, cols, stageRef]);
 
+  const { isAr } = useLanguage();
   return (
     <canvas
       ref={canvasRef}
       className="block h-full w-full"
-      aria-label={`Animated crowd of ${count} community members walking`}
+      aria-label={isAr ? `مشهد تفاعلي لـ ${count} أعضاء في المجتمع` : `Animated crowd of ${count} community members walking`}
     />
   );
 };
@@ -647,6 +649,7 @@ const controlBtnStyle: React.CSSProperties = {
 };
 
 const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
+  const { isAr, dir } = useLanguage();
   const [crowdCount, setCrowdCount] = useState<number>(() => {
     if (typeof window === "undefined") return DEFAULT_CROWD_COUNT;
     try {
@@ -713,6 +716,7 @@ const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
 
   return (
     <section
+      dir={dir}
       className="relative flex w-full flex-col items-center justify-center overflow-hidden border-t pt-16 pb-0 sm:pt-20"
       style={{
         borderColor: "var(--ovs-line)",
@@ -747,7 +751,9 @@ const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
               style={{ color: "var(--ovs-accent)" }}
             />
             <span className="tabular-nums">
-              {crowdCount} {crowdCount === 1 ? "member" : "members"} active
+              {isAr
+                ? `${crowdCount} ${crowdCount === 1 || crowdCount > 10 ? "عضو نشط" : "أعضاء نشطون"}`
+                : `${crowdCount} ${crowdCount === 1 ? "member" : "members"} active`}
             </span>
           </div>
 
@@ -756,13 +762,13 @@ const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
             style={{
               marginTop: "14px",
               fontSize: "clamp(28px, 3.8vw, 48px)",
-              lineHeight: 1.05,
-              letterSpacing: "-0.04em",
+              lineHeight: isAr ? 1.18 : 1.05,
+              letterSpacing: isAr ? "0" : "-0.04em",
               fontWeight: 500,
               color: "var(--ovs-ink)",
             }}
           >
-            Join our community
+            {isAr ? "انضم إلى مجتمعنا" : "Join our community"}
           </h2>
 
           <p
@@ -774,8 +780,9 @@ const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
               color: "var(--ovs-ink2)",
             }}
           >
-            Watch the crowd grow from 3 as new builders arrive — adjust the walk
-            or reset anytime.
+            {isAr
+              ? "شاهد المجتمع ينمو من 3 مع انضمام المبدعين — جرّب النقر أو التحكم بالعدد أو إعادة الضبط في أي وقت."
+              : "Watch the crowd grow from 3 as new builders arrive — adjust the walk or reset anytime."}
           </p>
 
           {/* Full control bar */}
@@ -787,7 +794,7 @@ const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
               type="button"
               onClick={() => updateCount((prev) => prev - 1)}
               disabled={crowdCount <= MIN_CROWD_COUNT}
-              aria-label="Remove one person"
+              aria-label={isAr ? "تقليل شخص واحد" : "Remove one person"}
               style={{
                 ...controlBtnStyle,
                 padding: "0 10px",
@@ -804,7 +811,7 @@ const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
               min={MIN_CROWD_COUNT}
               max={MAX_CROWD_COUNT}
               value={crowdCount}
-              aria-label="Number of people in the crowd"
+              aria-label={isAr ? "عدد الأشخاص في المجتمع" : "Number of people in the crowd"}
               onChange={(e) => {
                 const val = parseInt(e.target.value, 10);
                 updateCount(() => (Number.isNaN(val) ? 0 : val));
@@ -829,7 +836,7 @@ const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
               type="button"
               onClick={() => updateCount((prev) => prev + 1)}
               disabled={crowdCount >= MAX_CROWD_COUNT}
-              aria-label="Add one person"
+              aria-label={isAr ? "إضافة شخص واحد" : "Add one person"}
               style={{
                 ...controlBtnStyle,
                 padding: "0 10px",
@@ -864,7 +871,7 @@ const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
               }}
             >
               <RotateCcw className="size-3.5" />
-              <span>Reset</span>
+              <span>{isAr ? "إعادة ضبط" : "Reset"}</span>
             </button>
           </div>
         </div>

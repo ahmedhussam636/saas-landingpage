@@ -10,6 +10,7 @@ import {
   InstagramIcon,
   Linkedin01Icon,
 } from "@hugeicons/core-free-icons";
+import { AR_FOOTER, useLanguage } from "@/components/ui/overstory/i18n";
 
 export interface Footer27Props {
   brand?: string;
@@ -131,6 +132,16 @@ export default function Footer27({
   onNavigate,
   onBook,
 }: Footer27Props) {
+  const { isAr, dir } = useLanguage();
+  const columns = isAr ? AR_FOOTER.columns : footerColumns;
+  const bottomLinks = isAr
+    ? AR_FOOTER.bottomLinks
+    : [
+        { label: "Privacy Policy", href: "/privacy" },
+        { label: "Terms of Service", href: "/terms" },
+        { label: "Cookie Policy", href: "/cookie-policy" },
+      ];
+
   const handleLinkClick = (href: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (onNavigate && ((href.startsWith("#") && href.length > 1) || href.startsWith("/"))) {
       onNavigate(href, e);
@@ -139,13 +150,16 @@ export default function Footer27({
 
   return (
     <footer
+      dir={dir}
       className="relative z-0 w-full overflow-hidden bg-black font-sans antialiased selection:bg-white selection:text-black"
-      aria-label="Site footer"
+      aria-label={isAr ? "تذييل الموقع" : "Site footer"}
     >
       <div className="relative z-10 w-full">
         <motion.img
           src="https://assets.watermelon.sh/footer-25.avif"
           alt="Dramatic golden-hour sunset over a mountain lake surrounded by pine trees"
+          loading="lazy"
+          decoding="async"
           variants={imageReveal}
           initial="hidden"
           whileInView="visible"
@@ -168,29 +182,30 @@ export default function Footer27({
         >
           <motion.h2
             variants={riseUp}
-            className="max-w-xs text-3xl leading-[1.15] font-semibold tracking-[-0.02em] text-balance text-white sm:max-w-sm sm:text-4xl md:max-w-md md:text-5xl"
+            className={`max-w-xs text-3xl leading-[1.15] font-semibold text-balance text-white sm:max-w-sm sm:text-4xl md:max-w-md md:text-5xl ${isAr ? "" : "tracking-[-0.02em]"}`}
           >
-            The future of SaaS
+            {isAr ? AR_FOOTER.heroTitleLine1 : "The future of SaaS"}
             <br />
-            is crafted fast.
+            {isAr ? AR_FOOTER.heroTitleLine2 : "is crafted fast."}
           </motion.h2>
           <motion.p
             variants={riseUp}
             className="mt-3 max-w-[290px] text-sm leading-relaxed text-pretty text-white/75 sm:text-[15px]"
           >
-            {brand} partners with ambitious founders to design, engineer, and
-            ship products people love in weeks.
+            {isAr
+              ? AR_FOOTER.heroDesc(brand)
+              : `${brand} partners with ambitious founders to design, engineer, and ship products people love in weeks.`}
           </motion.p>
           <motion.div variants={riseUp} className="mt-5">
             <motion.a
               href={`mailto:${email}`}
               onClick={onBook ? onBook("footer-banner") : handleLinkClick("#contact")}
               whileTap={{ scale: 0.96 }}
-              className="group inline-flex items-center gap-2.5 rounded-full bg-white py-1.5 pr-1.5 pl-5 text-sm font-medium text-black shadow-[0_0_0_1px_rgba(255,255,255,0.2)] transition-[background-color,box-shadow] duration-200 hover:bg-white/90 hover:shadow-[0_0_0_1px_rgba(255,255,255,0.4)] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none"
+              className="group inline-flex items-center gap-2.5 rounded-full bg-white py-1.5 pe-1.5 ps-5 text-sm font-medium text-black shadow-[0_0_0_1px_rgba(255,255,255,0.2)] transition-[background-color,box-shadow] duration-200 hover:bg-white/90 hover:shadow-[0_0_0_1px_rgba(255,255,255,0.4)] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none"
             >
-              Contact Us
-              <span className="flex size-7 items-center justify-center rounded-full bg-black/10 transition-transform duration-200 group-hover:translate-x-0.5">
-                <HugeiconsIcon icon={ArrowRight01Icon} className="size-3.5" />
+              {isAr ? AR_FOOTER.contactUs : "Contact Us"}
+              <span className="flex size-7 items-center justify-center rounded-full bg-black/10 transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
+                <HugeiconsIcon icon={ArrowRight01Icon} className={`size-3.5 ${isAr ? "rotate-180" : ""}`} />
               </span>
             </motion.a>
           </motion.div>
@@ -213,20 +228,25 @@ export default function Footer27({
           >
             <div className="flex items-center gap-1.5">
               <img
-                src="/codly-logo-symbol.png"
+                src="/codly-logo-symbol.webp"
                 alt=""
                 aria-hidden="true"
+                loading="lazy"
+                decoding="async"
                 className="h-10 w-auto flex-shrink-0 object-contain"
               />
               <img
-                src="/codly-wordmark-light.png"
+                src="/codly-wordmark-light.webp"
                 alt={brand}
+                loading="lazy"
+                decoding="async"
                 className="h-12 w-auto flex-shrink-0 object-contain"
               />
             </div>
             <p className="max-w-[230px] text-[13px] leading-relaxed text-pretty text-neutral-300">
-              Senior design &amp; engineering studio crafting SaaS experiences
-              that leave a lasting impact.
+              {isAr
+                ? AR_FOOTER.brandDesc
+                : "Senior design & engineering studio crafting SaaS experiences that leave a lasting impact."}
             </p>
             <motion.a
               href={`mailto:${email}`}
@@ -234,10 +254,10 @@ export default function Footer27({
               whileTap={{ scale: 0.96 }}
               className="group inline-flex w-fit items-center gap-2 rounded-full px-5 py-2 text-[13px] font-medium text-white shadow-[0_0_0_1px_rgba(255,255,255,0.2)] transition-[background-color,box-shadow,transform] duration-200 hover:bg-white/5 hover:shadow-[0_0_0_1px_rgba(255,255,255,0.35)] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none"
             >
-              Let&apos;s Connect
+              {isAr ? AR_FOOTER.letsConnect : "Let's Connect"}
               <HugeiconsIcon
                 icon={ArrowRight01Icon}
-                className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                className={`size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 ${isAr ? "rotate-180" : ""}`}
               />
             </motion.a>
           </motion.div>
@@ -245,16 +265,16 @@ export default function Footer27({
           {/* Navigation columns — 6 cols */}
           <motion.nav
             variants={staggerContainer}
-            aria-label="Footer navigation"
-            className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 lg:col-span-6 lg:ml-8"
+            aria-label={isAr ? "روابط التذييل" : "Footer navigation"}
+            className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 lg:col-span-6 lg:ms-8"
           >
-            {footerColumns.map((col) => (
+            {columns.map((col) => (
               <motion.div
                 key={col.title}
                 variants={riseUp}
                 className="flex flex-col gap-4"
               >
-                <h3 className="text-sm font-semibold tracking-[0.1em] text-balance text-white uppercase">
+                <h3 className={`text-sm font-semibold text-balance text-white ${isAr ? "" : "tracking-[0.1em] uppercase"}`}>
                   {col.title}
                 </h3>
 
@@ -283,11 +303,12 @@ export default function Footer27({
             className="flex flex-col gap-4 lg:col-span-3"
           >
             <h3 className="text-xl font-semibold text-balance text-white">
-              Stay Connected
+              {isAr ? AR_FOOTER.stayConnected : "Stay Connected"}
             </h3>
             <p className="max-w-[230px] text-[13px] leading-relaxed text-pretty text-neutral-300">
-              Follow us for product launches, insights, and a dose of
-              inspiration.
+              {isAr
+                ? AR_FOOTER.stayDesc
+                : "Follow us for product launches, insights, and a dose of inspiration."}
             </p>
 
             <div className="flex items-center gap-2">
@@ -315,15 +336,13 @@ export default function Footer27({
           className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-white/[0.12] pt-5 pb-6 text-[13px] text-neutral-400 sm:flex-row sm:items-center"
         >
           <p className="leading-none tabular-nums">
-            © {new Date().getFullYear()} {brand}, Inc. All rights reserved.
+            {isAr
+              ? AR_FOOTER.copyright(brand)
+              : `© ${new Date().getFullYear()} ${brand}, Inc. All rights reserved.`}
           </p>
 
           <div className="flex flex-wrap items-center gap-5 leading-none">
-            {[
-              { label: "Privacy Policy", href: "/privacy" },
-              { label: "Terms of Service", href: "/terms" },
-              { label: "Cookie Policy", href: "/cookie-policy" },
-            ].map((item) => (
+            {bottomLinks.map((item) => (
               <a
                 key={item.label}
                 href={item.href}
@@ -338,7 +357,7 @@ export default function Footer27({
       </div>
 
       {/* Massive Wordmark */}
-      <div className="relative z-10 w-full overflow-hidden pt-2" aria-hidden="true">
+      <div dir="ltr" className="relative z-10 w-full overflow-hidden pt-2" aria-hidden="true">
         <motion.div
           variants={wordmarkSlam}
           initial="hidden"
@@ -348,8 +367,10 @@ export default function Footer27({
         >
           <div className="flex-shrink-0 self-end pb-1 sm:pb-2">
             <img
-              src="/codly-logo-symbol.png"
+              src="/codly-logo-symbol.webp"
               alt=""
+              loading="lazy"
+              decoding="async"
               className="h-[74px] w-auto object-contain opacity-65 sm:h-[110px] md:h-[140px] lg:h-[180px] xl:h-[205px]"
             />
           </div>

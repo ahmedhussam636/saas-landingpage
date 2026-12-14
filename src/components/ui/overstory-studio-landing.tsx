@@ -43,6 +43,19 @@ import { OVS_CSS } from "./overstory/styles"
 import { OVS_PHOTO } from "./overstory/photo"
 import { ScrollProgressBar } from "./overstory/motion"
 import { useOverstoryScroll } from "./overstory/useOverstoryScroll"
+import {
+  AR_CTA,
+  AR_FAQ_META,
+  AR_HERO,
+  AR_LINKS,
+  AR_MANIFESTO,
+  AR_PROCESS_META,
+  AR_QUOTES,
+  AR_SERVICES_META,
+  AR_STATS,
+  AR_WORK_META,
+  useLanguage,
+} from "./overstory/i18n"
 import { NavSection } from "./overstory/sections/NavSection"
 import { HeroSection } from "./overstory/sections/HeroSection"
 import { ManifestoSection } from "./overstory/sections/ManifestoSection"
@@ -50,9 +63,11 @@ import { ServicesSection } from "./overstory/sections/ServicesSection"
 import { WorkSection } from "./overstory/sections/WorkSection"
 import { ProcessSection } from "./overstory/sections/ProcessSection"
 import { QuotesSection } from "./overstory/sections/QuotesSection"
+import { TestimonialsSection } from "./overstory/sections/TestimonialsSection"
 import { FaqSection } from "./overstory/sections/FaqSection"
 import { BentoSection } from "./overstory/sections/BentoSection"
 import { FinaleSection } from "./overstory/sections/FinaleSection"
+import { BookingModal } from "./overstory/sections/BookingModal"
 import { AboutPage } from "./overstory/sections/AboutPage"
 import { OurWorkPage } from "./overstory/sections/OurWorkPage"
 import { LegalPage } from "./overstory/sections/LegalPage"
@@ -111,23 +126,32 @@ export default function OverstoryStudioLanding({
   height = "100svh",
   className = "",
 }: OverstoryStudioLandingProps) {
+  const { lang, isAr, dir } = useLanguage()
   const uid = "ovs" + React.useId().replace(/[^a-zA-Z0-9]/g, "")
   const root = React.useRef(null as HTMLDivElement | null)
-  const H = { ...DEFAULT_HERO, ...hero }
-  const words = H.words && H.words.length ? H.words : DEFAULT_HERO.words
-  const svc = services === null ? null : {
+  const effectiveLinks = isAr && links === DEFAULT_LINKS ? AR_LINKS : links
+  const H = isAr && !hero ? AR_HERO : { ...DEFAULT_HERO, ...hero }
+  const words = H.words && H.words.length ? H.words : isAr ? AR_HERO.words : DEFAULT_HERO.words
+  const effectiveManifesto = isAr && manifesto === DEFAULT_MANIFESTO ? AR_MANIFESTO : manifesto
+  const effectiveStats = isAr && stats === DEFAULT_STATS ? AR_STATS : stats
+  const svc = services === null ? null : isAr && !services ? AR_SERVICES_META : {
     kicker: services?.kicker || "What we grow",
     title: services?.title || "One team for the brand, the product and the code behind it.",
     text: services?.text || "Pick a single sprint or keep the whole crew. Either way you get senior people who have shipped this before.",
     items: services?.items || (DEFAULT_SERVICES as OvsService[]),
   }
-  const wk = work === null ? null : {
+  const wk = work === null ? null : isAr && !work ? {
+    kicker: AR_WORK_META.kicker,
+    title: AR_WORK_META.title,
+    next: AR_WORK_META.next,
+    items: AR_WORK_META.items,
+  } : {
     kicker: work?.kicker || "Selected work",
     title: work?.title || "Products we helped grow.",
     next: work?.next || "Your product, next",
     items: work?.items || (DEFAULT_CASES as OvsCase[]),
   }
-  const pr = process === null ? null : { kicker: process?.kicker || "How we work", title: process?.title || "From seed to canopy in eight weeks.", steps: process?.steps || DEFAULT_STEPS }
+  const pr = process === null ? null : isAr && !process ? AR_PROCESS_META : { kicker: process?.kicker || "How we work", title: process?.title || "From seed to canopy in eight weeks.", steps: process?.steps || DEFAULT_STEPS }
   const pc = pricing === null ? null : {
     kicker: pricing?.kicker || "Engagements",
     title: pricing?.title || "Simple pricing. No surprises at the end of the month.",
@@ -135,7 +159,9 @@ export default function OverstoryStudioLanding({
     plans: pricing?.plans || (DEFAULT_PLANS as OvsPlan[]),
     quarterlyNote: pricing?.quarterlyNote || "Save 10%",
   }
-  const fq = faq === null ? null : { kicker: faq?.kicker || "Questions", title: faq?.title || "Things founders ask us first.", text: faq?.text || "Anything else, write to us. A founder answers every email.", items: faq?.items || DEFAULT_FAQ }
+  const fq = faq === null ? null : isAr && !faq ? AR_FAQ_META : { kicker: faq?.kicker || "Questions", title: faq?.title || "Things founders ask us first.", text: faq?.text || "Anything else, write to us. A founder answers every email.", items: faq?.items || DEFAULT_FAQ }
+  const effectiveQuotes = isAr && quotes === (DEFAULT_QUOTES as OvsQuote[]) ? AR_QUOTES : quotes
+  const effectiveCta = isAr && cta === DEFAULT_CTA ? AR_CTA : cta
   const ft = footer === null ? null : {
     columns: footer?.columns || DEFAULT_FOOTER.columns,
     city: footer?.city || DEFAULT_FOOTER.city,
@@ -161,6 +187,7 @@ export default function OverstoryStudioLanding({
   const [mail, setMail] = React.useState("")
   const [mailState, setMailState] = React.useState("idle" as "idle" | "sending" | "done" | "error" | "invalid")
   const [caseIdx, setCaseIdx] = React.useState(0)
+  const [bookingFrom, setBookingFrom] = React.useState<string | null>(null)
   type PageKey = "home" | "about" | "work" | "terms" | "privacy" | "cookies"
   const location = useLocation()
   const navigate = useNavigate()
@@ -184,41 +211,71 @@ export default function OverstoryStudioLanding({
   }, [page])
 
   React.useEffect(() => {
-    const routeMeta: Record<PageKey, { title: string; description: string }> = {
-      home: {
-        title: `${brand} — Design & Engineering for SaaS Startups`,
-        description:
-          "Senior design and engineering crew for SaaS and AI startups. Ship brand, product UI, and production code in weeks—book an intro call.",
-      },
-      about: {
-        title: `About ${brand} — Senior SaaS Design & Engineering Studio`,
-        description:
-          "Meet the compact senior crew in Egypt & remote uniting brand identity, product design, and production TypeScript for ambitious SaaS founders.",
-      },
-      work: {
-        title: `Our Work — ${brand} Studio`,
-        description:
-          "Explore selected SaaS, AI, and fintech launches crafted end-to-end by Codly Studio.",
-      },
-      terms: {
-        title: `Terms & Conditions — ${brand}`,
-        description: `Plain-English terms governing ${brand} Studio sprints, Product Partner subscriptions, IP ownership, billing, and confidentiality.`,
-      },
-      privacy: {
-        title: `Privacy Policy — ${brand}`,
-        description: `How ${brand} Studio handles inquiries, minimal browser storage, subprocessors, and your data privacy rights.`,
-      },
-      cookies: {
-        title: `Cookie Policy — ${brand}`,
-        description: `How ${brand} Studio uses minimal browser storage and essential cookies to remember your preferences.`,
-      },
-    }
+    const routeMeta: Record<PageKey, { title: string; description: string }> = isAr
+      ? {
+          home: {
+            title: `${brand} — تصميم وهندسة لمشاريع البرمجيات السحابية الناشئة`,
+            description:
+              "فريق سينيور للتصميم والهندسة لمشاريع البرمجيات السحابية والذكاء الاصطناعي. نطلق الهوية وواجهة المنتج والكود الإنتاجي في أسابيع.",
+          },
+          about: {
+            title: `من نحن — ${brand} استوديو تصميم وهندسة البرمجيات السحابية`,
+            description:
+              "تعرّف على الفريق السينيور في مصر وعن بُعد الذي يجمع الهوية وتصميم المنتجات وتطوير TypeScript لمؤسسي البرمجيات السحابية.",
+          },
+          work: {
+            title: `أعمالنا — استوديو ${brand}`,
+            description:
+              "استكشف إطلاقات مختارة في البرمجيات السحابية والذكاء الاصطناعي والفينتك من تصميم وهندسة كودلي.",
+          },
+          terms: {
+            title: `الشروط والأحكام — ${brand}`,
+            description: `الشروط الواضحة التي تحكم سبرينتات ${brand} وباقات الشراكة وحقوق الملكية الفكرية والسرية.`,
+          },
+          privacy: {
+            title: `سياسة الخصوصية — ${brand}`,
+            description: `كيف يتعامل استوديو ${brand} مع الاستفسارات والتخزين المحلي في المتصفح وحقوق بياناتك.`,
+          },
+          cookies: {
+            title: `سياسة الكوكيز — ${brand}`,
+            description: `كيف يستخدم استوديو ${brand} التخزين المحلي البسيط لحفظ تفضيلاتك فقط.`,
+          },
+        }
+      : {
+          home: {
+            title: `${brand} — Design & Engineering for SaaS Startups`,
+            description:
+              "Senior design and engineering crew for SaaS and AI startups. Ship brand, product UI, and production code in weeks—book an intro call.",
+          },
+          about: {
+            title: `About ${brand} — Senior SaaS Design & Engineering Studio`,
+            description:
+              "Meet the compact senior crew in Egypt & remote uniting brand identity, product design, and production TypeScript for ambitious SaaS founders.",
+          },
+          work: {
+            title: `Our Work — ${brand} Studio`,
+            description:
+              "Explore selected SaaS, AI, and fintech launches crafted end-to-end by Codly Studio.",
+          },
+          terms: {
+            title: `Terms & Conditions — ${brand}`,
+            description: `Plain-English terms governing ${brand} Studio sprints, Product Partner subscriptions, IP ownership, billing, and confidentiality.`,
+          },
+          privacy: {
+            title: `Privacy Policy — ${brand}`,
+            description: `How ${brand} Studio handles inquiries, minimal browser storage, subprocessors, and your data privacy rights.`,
+          },
+          cookies: {
+            title: `Cookie Policy — ${brand}`,
+            description: `How ${brand} Studio uses minimal browser storage and essential cookies to remember your preferences.`,
+          },
+        }
     const meta = routeMeta[page]
     const fullUrl =
       window.location.origin +
       window.location.pathname +
       (location.pathname !== "/" ? `#${location.pathname}` : "")
-    const ogImageUrl = window.location.origin + "/og-image.jpg"
+    const ogImageUrl = window.location.origin + "/og-image.webp"
 
     document.title = meta.title
     const setMeta = (selector: string, content: string, attr = "content") => {
@@ -234,7 +291,7 @@ export default function OverstoryStudioLanding({
     setMeta('meta[name="twitter:description"]', meta.description)
     setMeta('meta[name="twitter:image"]', ogImageUrl)
     setMeta('link[rel="canonical"]', fullUrl, "href")
-  }, [page, brand, location.pathname])
+  }, [page, brand, location.pathname, isAr])
 
   // scheme: an explicit theme, else the nav switch, else the host's .dark class
   React.useEffect(() => {
@@ -325,50 +382,102 @@ export default function OverstoryStudioLanding({
     return () => window.clearTimeout(timer)
   }, [page, still])
 
-  const book = React.useCallback((from: string) => (e: React.MouseEvent) => {
-    if (onBook) {
-      e.preventDefault()
-      onBook(from)
-    } else go("#contact")(e)
-  }, [onBook, go])
+  const closeBooking = React.useCallback(() => setBookingFrom(null), [])
 
-  // nav: solid once you leave the top, hides while you scroll down, active link follows the section in view
+  const book = React.useCallback((from: string) => (e: React.MouseEvent) => {
+    e.preventDefault()
+    setMenu(false)
+    if (onBook) {
+      onBook(from)
+      return
+    }
+    setBookingFrom(from)
+  }, [onBook])
+
+  // nav: crisp canopy -> scrolled glass -> solid pill, hysteresis hide/show, accurate scroll-spy across lazy sections
   React.useEffect(() => {
     const r = root.current
     if (!r) return
-    if (page !== "home") setActive(page)
-    let last = window.scrollY
+    if (page !== "home") {
+      setActive(page)
+    }
+
+    let lastY = window.scrollY
+    let hidden = false
     let raf = 0
+
+    const getScrollSpySection = () => {
+      if (page !== "home") return page
+      if (window.scrollY < 80) return ""
+      const probeY = Math.min(Math.max(window.innerHeight * 0.36, 140), 420)
+      const sections = r.querySelectorAll<HTMLElement>("[data-sec]")
+      let matched = ""
+      sections.forEach((sec) => {
+        const rect = sec.getBoundingClientRect()
+        if (rect.top <= probeY && rect.bottom > probeY) {
+          matched = sec.dataset.sec || ""
+        }
+      })
+      return matched
+    }
+
     const onScroll = () => {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
         const y = window.scrollY
         const top = r.getBoundingClientRect().top + y
-        r.toggleAttribute("data-solid", page !== "home" || y > top + 40)
-        r.toggleAttribute("data-navhide", y > last + 4 && y > top + 400)
-        if (y < last - 4) r.removeAttribute("data-navhide")
-        last = y
+        const scrolled = page !== "home" || y > top + 36
+        const solidThreshold =
+          !usePhoto || still
+            ? top + 64
+            : top + Math.min(540, Math.max(240, window.innerHeight * 0.54))
+        const solid = page !== "home" || y >= solidThreshold
+
+        r.toggleAttribute("data-scrolled", scrolled)
+        r.toggleAttribute("data-solid", solid)
+
+        const delta = y - lastY
+        const doc = document.documentElement
+        const nearBottom = y + window.innerHeight >= doc.scrollHeight - 72
+        const hideThreshold = top + 380
+
+        if (menu || y <= top + 140) {
+          hidden = false
+          lastY = y
+        } else if (delta > 8 && y > hideThreshold && !nearBottom) {
+          hidden = true
+          lastY = y
+        } else if (delta < -6) {
+          hidden = false
+          lastY = y
+        } else if (Math.abs(delta) >= 6) {
+          lastY = y
+        }
+
+        r.toggleAttribute("data-navhide", hidden)
+
+        const nextActive = getScrollSpySection()
+        setActive((prev) => (prev === nextActive ? prev : nextActive))
       })
     }
+
     window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll, { passive: true })
     onScroll()
-    const io = new IntersectionObserver(
-      (es) => {
-        if (page !== "home") {
-          setActive(page)
-          return
-        }
-        for (const e of es) if (e.isIntersecting) setActive((e.target as HTMLElement).dataset.sec || "")
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    )
-    r.querySelectorAll("[data-sec]").forEach((s) => io.observe(s))
+
+    const mo = new MutationObserver(() => {
+      const nextActive = getScrollSpySection()
+      setActive((prev) => (prev === nextActive ? prev : nextActive))
+    })
+    mo.observe(r, { childList: true, subtree: true })
+
     return () => {
       window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
       cancelAnimationFrame(raf)
-      io.disconnect()
+      mo.disconnect()
     }
-  }, [page])
+  }, [page, menu, usePhoto, still])
 
   // phone menu: Escape closes, focus moves in and comes back
   const menuBtn = React.useRef(null as HTMLButtonElement | null)
@@ -403,11 +512,12 @@ export default function OverstoryStudioLanding({
     still,
     usePhoto,
     page,
+    lang,
     heroIn,
     heroReady,
     gust,
     setCaseIdx,
-    quoteCount: quotes?.length || 0,
+    quoteCount: effectiveQuotes?.length || 0,
     quote,
     quotePaused,
     setQuote,
@@ -440,7 +550,7 @@ export default function OverstoryStudioLanding({
     if (ok) setMail("")
   }
 
-  const qs = quotes || []
+  const qs = effectiveQuotes || []
   const curQuote = qs[quote % Math.max(1, qs.length)]
   const svcItems = svc?.items || []
   const style = {
@@ -451,11 +561,21 @@ export default function OverstoryStudioLanding({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div ref={root} className={"ovs-root " + className} data-scheme={scheme} data-season={season} data-photo={usePhoto && page === "home" ? "" : undefined} data-menu={menu ? "" : undefined} style={style}>
+      <div
+        ref={root}
+        dir={dir}
+        lang={lang}
+        className={"ovs-root " + className}
+        data-scheme={scheme}
+        data-season={season}
+        data-photo={usePhoto && page === "home" ? "" : undefined}
+        data-menu={menu ? "" : undefined}
+        style={style}
+      >
         <style>{OVS_CSS}</style>
         <ScrollProgressBar />
         <a className="ovs-skip" href={"#" + uid + "main"}>
-          Skip to content
+          {isAr ? "تخطي إلى المحتوى" : "Skip to content"}
         </a>
 
       <NavSection
@@ -463,7 +583,7 @@ export default function OverstoryStudioLanding({
         root={root}
         still={still}
         brand={brand}
-        links={links}
+        links={effectiveLinks}
         active={active}
         themeToggle={themeToggle}
         scheme={scheme}
@@ -486,13 +606,13 @@ export default function OverstoryStudioLanding({
                   uid={uid}
                   brand={brand}
                   still={still}
-                  stats={stats}
+                  stats={effectiveStats}
                   go={go}
                   book={book}
                 />
                 <FinaleSection
                   uid={uid + "ab"}
-                  cta={cta}
+                  cta={effectiveCta}
                   usePhoto={usePhoto}
                   photo={photo}
                   season={season}
@@ -517,13 +637,13 @@ export default function OverstoryStudioLanding({
                   brand={brand}
                   still={still}
                   cases={wk?.items || (DEFAULT_CASES as OvsCase[])}
-                  stats={stats}
+                  stats={effectiveStats}
                   go={go}
                   book={book}
                 />
                 <FinaleSection
                   uid={uid + "wk"}
-                  cta={cta}
+                  cta={effectiveCta}
                   usePhoto={usePhoto}
                   photo={photo}
                   season={season}
@@ -548,13 +668,13 @@ export default function OverstoryStudioLanding({
                   brand={brand}
                   still={still}
                   cases={wk?.items || (DEFAULT_CASES as OvsCase[])}
-                  stats={stats}
+                  stats={effectiveStats}
                   go={go}
                   book={book}
                 />
                 <FinaleSection
                   uid={uid + "wk2"}
-                  cta={cta}
+                  cta={effectiveCta}
                   usePhoto={usePhoto}
                   photo={photo}
                   season={season}
@@ -651,7 +771,7 @@ export default function OverstoryStudioLanding({
                   setPhotoFail={setPhotoFail}
                   go={go}
                 />
-                <ManifestoSection uid={uid} logos={logos} manifesto={manifesto} stats={stats} />
+                <ManifestoSection uid={uid} logos={logos} manifesto={effectiveManifesto} stats={effectiveStats} />
                 <ServicesSection
                   uid={uid}
                   svc={svc}
@@ -679,10 +799,11 @@ export default function OverstoryStudioLanding({
                   pal={pal}
                   setPhotoFail={setPhotoFail}
                 />
+                <TestimonialsSection uid={uid} still={still} book={book} kickerNumber="05" />
                 {pc ? (
                   <div data-sec="pricing">
                     <React.Suspense fallback={<div className="h-screen w-full" />}>
-                      <PrismaHero />
+                      <PrismaHero onMessageClick={book("showcase")} />
                     </React.Suspense>
                   </div>
                 ) : null}
@@ -701,7 +822,7 @@ export default function OverstoryStudioLanding({
                   scheme={scheme}
                   onSchemeChange={(next) => setOverride(next)}
                   cases={wk?.items}
-                  stats={stats ?? undefined}
+                  stats={effectiveStats ?? undefined}
                   steps={pr?.steps}
                   book={book}
                 />
@@ -710,7 +831,7 @@ export default function OverstoryStudioLanding({
                 </React.Suspense>
                 <FinaleSection
                   uid={uid}
-                  cta={cta}
+                  cta={effectiveCta}
                   usePhoto={usePhoto}
                   photo={photo}
                   season={season}
@@ -730,14 +851,25 @@ export default function OverstoryStudioLanding({
         </Routes>
       </main>
       <AlertCookieNotice still={still} onLearnMore={() => setMenu(false)} />
+      <BookingModal
+        open={bookingFrom !== null}
+        triggerFrom={bookingFrom}
+        brand={brand}
+        email={email}
+        currency={currency}
+        still={still}
+        onClose={closeBooking}
+      />
       </div>
       {ft ? (
-        <Footer27
-          brand={brand}
-          email={email}
-          onNavigate={(href, e) => go(href)(e)}
-          onBook={onBook ? book : undefined}
-        />
+        <div dir={dir} lang={lang}>
+          <Footer27
+            brand={brand}
+            email={email}
+            onNavigate={(href, e) => go(href)(e)}
+            onBook={book}
+          />
+        </div>
       ) : null}
     </MotionConfig>
   )

@@ -3,6 +3,8 @@
 @custom-variant dark (&:where(.dark, .dark *, [data-scheme="dark"], [data-scheme="dark"] *));
 
 @theme {
+  --font-sans: "Inter Display", "Inter", "IBM Plex Sans Arabic", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Bodoni Moda", "Didot", "Amiri", "Playfair Display", "Times New Roman", serif;
   --color-primary: #10150d;
   --color-primary-foreground: #f4f6f0;
   --color-secondary: rgba(16, 21, 13, 0.06);
@@ -23,6 +25,26 @@
   --color-chart-3: #3b3424;
   --color-chart-4: #c4dc52;
   --color-chart-5: #0e1a10;
+  --animate-marquee: marquee var(--duration, 36s) linear infinite;
+  --animate-marquee-vertical: marquee-vertical var(--duration, 36s) linear infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100% - var(--gap, 1rem)));
+  }
+}
+
+@keyframes marquee-vertical {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-100% - var(--gap, 1rem)));
+  }
 }
 
 .ovs-root {
@@ -58,3 +80,15 @@
   --color-chart-5: #2d6240;
 }
 
+body {
+  font-family: var(--font-sans);
+}
+
+[dir="rtl"] .ovs-root,
+[dir="rtl"] footer {
+  font-family: var(--font-sans);
+}
+
+[dir="rtl"] [data-ltr] {
+  direction: ltr;
+}

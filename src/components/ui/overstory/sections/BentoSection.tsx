@@ -28,6 +28,7 @@ import { Kicker, Split } from "../marks";
 import { DEFAULT_CASES, DEFAULT_STATS, DEFAULT_STEPS } from "../defaults";
 import { formatNumber } from "../canopy";
 import type { OvsCase, OvsStat, OvsStep } from "../types";
+import { AR_BENTO_META, useLanguage } from "../i18n";
 
 interface BentoSectionProps {
   uid: string;
@@ -118,6 +119,7 @@ const OutcomesIllustration = ({
   }, [api]);
 
   return (
+    <div dir="ltr" className="flex w-full max-w-92 flex-1 items-center justify-center">
     <BeamConnection
       background="particles"
       className="flex w-full max-w-92 flex-1 items-center justify-between gap-2.5"
@@ -256,6 +258,7 @@ const OutcomesIllustration = ({
         </>
       )}
     </BeamConnection>
+    </div>
   );
 };
 
@@ -290,7 +293,10 @@ const StackIllustration = ({ scheme }: { scheme: "light" | "dark" }) => {
 
   const activeWorkspace = CODLY_STACK[activeIndex]?.workspace ?? "github";
 
+  const { isAr } = useLanguage();
+
   return (
+    <div dir="ltr" className="flex w-full max-w-92 flex-1 items-center justify-center">
     <BeamConnection
       background="particles"
       className="flex w-full max-w-92 flex-1 items-center justify-between gap-2.5"
@@ -368,7 +374,7 @@ const StackIllustration = ({ scheme }: { scheme: "light" | "dark" }) => {
                   type="button"
                   ref={targetRefs[i]}
                   onClick={() => api?.scrollTo(targetIndex)}
-                  aria-label={`Jump stack to ${label}`}
+                  aria-label={isAr ? `الانتقال إلى ${label}` : `Jump stack to ${label}`}
                   style={{
                     height: "40px",
                     minWidth: "92px",
@@ -477,6 +483,7 @@ const StackIllustration = ({ scheme }: { scheme: "light" | "dark" }) => {
         </>
       )}
     </BeamConnection>
+    </div>
   );
 };
 
@@ -489,6 +496,7 @@ const CadenceIllustration = ({
   tone: (i: number) => string;
   scheme: "light" | "dark";
 }) => {
+  const { isAr } = useLanguage();
   const isDark = scheme === "dark";
   const focusColor = isDark ? "var(--ovs-soft, #c4dc52)" : "var(--ovs-accent, #3d6a12)";
   const beamStart = isDark ? "var(--ovs-leaf2, #6f9a2a)" : "var(--ovs-accent, #3d6a12)";
@@ -541,7 +549,7 @@ const CadenceIllustration = ({
                       display: "flex",
                       flexDirection: "column",
                       alignItems: "flex-start",
-                      textAlign: "left",
+                      textAlign: "start",
                       padding: "14px",
                       borderRadius: "14px",
                       border: isStageActive
@@ -616,7 +624,7 @@ const CadenceIllustration = ({
                       key={`${step.name}-bar`}
                       type="button"
                       onClick={() => setActiveStep(i)}
-                      aria-label={`Select ${step.name}`}
+                      aria-label={isAr ? `اختر ${step.name}` : `Select ${step.name}`}
                       style={{
                         flex: weekSpan(step.when),
                         height: "8px",
@@ -637,8 +645,8 @@ const CadenceIllustration = ({
                 style={{ color: "var(--ovs-ink2)" }}
                 aria-hidden="true"
               >
-                <span>Week 0</span>
-                <span>Week 8</span>
+                <span>{isAr ? AR_BENTO_META.week0 : "Week 0"}</span>
+                <span>{isAr ? AR_BENTO_META.week8 : "Week 8"}</span>
               </div>
             </div>
           </>
@@ -658,17 +666,19 @@ export function BentoSection({
   steps = DEFAULT_STEPS,
   book,
 }: BentoSectionProps) {
+  const { isAr } = useLanguage();
+
   const themeItems = React.useMemo<BentoThemeItem[]>(() => {
     const base: BentoThemeItem[] = [
       {
-        name: `${brand} Summer`,
-        tag: "Canopy palette",
+        name: isAr ? `${brand} صيف` : `${brand} Summer`,
+        tag: isAr ? "لوحة القمم الفاتحة" : "Canopy palette",
         accent: "#3d6a12",
         soft: "#c4dc52",
       },
       {
-        name: `${brand} Night`,
-        tag: "Dark mode tokens",
+        name: isAr ? `${brand} ليل` : `${brand} Night`,
+        tag: isAr ? "ألوان الوضع الليلي" : "Dark mode tokens",
         accent: "#0e1a10",
         soft: "#c4dc52",
       },
@@ -680,14 +690,14 @@ export function BentoSection({
       soft: c.tint?.[0] || "#c4dc52",
     }));
     return [...base, ...fromCases];
-  }, [brand, cases]);
+  }, [brand, cases, isAr]);
 
   const highlightStats = stats.slice(0, 4);
   const clientNames = cases.map((c) => c.client);
   const clientList =
     clientNames.length > 1
-      ? clientNames.slice(0, -1).join(", ") +
-        " and " +
+      ? clientNames.slice(0, -1).join(isAr ? " و" : ", ") +
+        (isAr ? " و" : " and ") +
         clientNames[clientNames.length - 1]
       : clientNames.join("");
 
@@ -706,19 +716,19 @@ export function BentoSection({
       <div className="ovs-wrap">
         <div className="ovs-head">
           <div>
-            <Kicker n="07" text="Studio system" />
+            <Kicker n="07" text={isAr ? AR_BENTO_META.kicker : "Studio system"} />
             <span id={uid + "bento-h"}>
               <Split
-                text={`How ${brand} ships brand and code as one system`}
+                text={isAr ? AR_BENTO_META.title(brand) : `How ${brand} ships brand and code as one system`}
                 className="ovs-h2"
               />
             </span>
           </div>
           <div className="ovs-head-side" data-rv>
             <p className="ovs-lede">
-              Every sprint pairs senior product design with production
-              engineering, so tokens, components and the launch come out of the
-              same loop.
+              {isAr
+                ? AR_BENTO_META.lede
+                : "Every sprint pairs senior product design with production engineering, so tokens, components and the launch come out of the same loop."}
             </p>
           </div>
         </div>
@@ -728,8 +738,12 @@ export function BentoSection({
             {/* Themes and client design systems */}
             <div className="min-h-[368px] lg:col-span-2">
               <BentoCard
-                title="Light, dark and client design systems"
-                description={`Switch ${brand} between light and dark, and browse the token systems we built for ${clientList}.`}
+                title={isAr ? AR_BENTO_META.card1Title : "Light, dark and client design systems"}
+                description={
+                  isAr
+                    ? AR_BENTO_META.card1Desc(brand, clientList)
+                    : `Switch ${brand} between light and dark, and browse the token systems we built for ${clientList}.`
+                }
                 illustrationPosition="top"
                 items={themeItems}
                 scheme={scheme}
@@ -755,14 +769,15 @@ export function BentoSection({
                       className="text-xl font-medium"
                       style={{ color: "var(--ovs-ink)" }}
                     >
-                      Outcomes so far
+                      {isAr ? AR_BENTO_META.card2Title : "Outcomes so far"}
                     </CardTitle>
                     <CardDescription
                       className="text-sm leading-relaxed"
                       style={{ color: "var(--ovs-ink2)" }}
                     >
-                      Four new startup teams a quarter, each with senior
-                      builders from day one.
+                      {isAr
+                        ? AR_BENTO_META.card2Desc
+                        : "Four new startup teams a quarter, each with senior builders from day one."}
                     </CardDescription>
                   </div>
                 </CardContent>
@@ -787,14 +802,15 @@ export function BentoSection({
                       className="text-xl font-medium"
                       style={{ color: "var(--ovs-ink)" }}
                     >
-                      Yours from day one
+                      {isAr ? AR_BENTO_META.card3Title : "Yours from day one"}
                     </CardTitle>
                     <CardDescription
                       className="text-sm leading-relaxed"
                       style={{ color: "var(--ovs-ink2)" }}
                     >
-                      Figma libraries, GitHub repos and design docs live in your
-                      own workspace.
+                      {isAr
+                        ? AR_BENTO_META.card3Desc
+                        : "Figma libraries, GitHub repos and design docs live in your own workspace."}
                     </CardDescription>
                   </div>
                 </CardContent>
@@ -815,14 +831,15 @@ export function BentoSection({
                         className="text-xl font-medium"
                         style={{ color: "var(--ovs-ink)" }}
                       >
-                        Eight weeks from discovery to launch
+                        {isAr ? AR_BENTO_META.card4Title : "Eight weeks from discovery to launch"}
                       </CardTitle>
                       <CardDescription
                         className="text-sm leading-relaxed"
                         style={{ color: "var(--ovs-ink2)" }}
                       >
-                        Seed, Sapling, Branch and Canopy — four clear sprints
-                        from kickoff to live launch.
+                        {isAr
+                          ? AR_BENTO_META.card4Desc
+                          : "Seed, Sapling, Branch and Canopy — four clear sprints from kickoff to live launch."}
                       </CardDescription>
                     </div>
                     <button
@@ -830,7 +847,7 @@ export function BentoSection({
                       className="ovs-btn ovs-btn-dark"
                       onClick={book("bento")}
                     >
-                      Book a 30-min call
+                      {isAr ? AR_BENTO_META.card4Cta : "Send a message"}
                     </button>
                   </div>
                 </CardContent>

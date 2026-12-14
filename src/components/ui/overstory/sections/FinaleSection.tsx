@@ -3,6 +3,7 @@ import type { OvsPalette, OvsSeason } from "../types"
 import { DEFAULT_CTA } from "../defaults"
 import { Canopy, PhotoCanopy } from "../canopy"
 import { Arrow, Magnet } from "../marks"
+import { AR_CTA, useLanguage } from "../i18n"
 
 interface FinaleSectionProps {
   uid: string
@@ -33,8 +34,8 @@ export function FinaleSection({
   copied,
   copyEmail,
   book,
-  onBook,
 }: FinaleSectionProps) {
+  const { isAr } = useLanguage()
   if (!cta) return null
   return (
 
@@ -48,12 +49,12 @@ export function FinaleSection({
                   </h2>
                   <p>{cta.text || DEFAULT_CTA.text}</p>
                   <div className="ovs-fin-actions">
-                    <Magnet className="ovs-btn ovs-btn-dark ovs-btn-xl" href={"mailto:" + email} onClick={onBook ? book("finale") : undefined}>
+                    <Magnet className="ovs-btn ovs-btn-dark ovs-btn-xl" href={"mailto:" + email} onClick={book("finale")}>
                       <span>{cta.button || DEFAULT_CTA.button}</span>
                       <Arrow />
                     </Magnet>
                     <button type="button" className="ovs-btn ovs-btn-glass ovs-btn-xl" onClick={copyEmail}>
-                      <span aria-live="polite">{copied ? "Copied" : email}</span>
+                      <span aria-live="polite">{copied ? (isAr ? AR_CTA.copied : "Copied") : email}</span>
                       <svg className="ovs-svg ovs-arrow" viewBox="0 0 16 16" aria-hidden="true">
                         {copied ? <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /> : <path d="M5.5 5.5V3.5h7v7h-2M3.5 5.5h7v7h-7z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />}
                       </svg>
