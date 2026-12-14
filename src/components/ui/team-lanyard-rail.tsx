@@ -1085,12 +1085,23 @@ export function TeamLanyardRail({
                   {isFlipped && links.length > 0 && (
                     <div ref={(node) => { linkLayers.current[i] = node; }} data-links className="pointer-events-none absolute left-0 transition-opacity duration-150 motion-reduce:transition-none" style={{ top: cardOffset, width: W, height: g.H, fontSize: base, opacity: 0, visibility: "hidden" }}>
                       <div className="absolute bottom-[0.75em] left-[0.6em] flex flex-col items-start gap-[0.1em]">
-                        {links.map((link) => (
-                          <a key={link.label} href={link.href} onPointerDown={(event) => { event.stopPropagation(); stop(); }} onFocus={stop} className={`${LINK_ROW} pointer-events-auto text-card-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring`}>
-                            <LinkIcon label={link.label} />
-                            {link.label}
-                          </a>
-                        ))}
+                        {links.map((link) => {
+                          const external = /^https?:\/\//i.test(link.href);
+                          return (
+                            <a
+                              key={link.label}
+                              href={link.href}
+                              target={external ? "_blank" : undefined}
+                              rel={external ? "noopener noreferrer" : undefined}
+                              onPointerDown={(event) => { event.stopPropagation(); stop(); }}
+                              onFocus={stop}
+                              className={`${LINK_ROW} pointer-events-auto text-card-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring`}
+                            >
+                              <LinkIcon label={link.label} />
+                              {link.label}
+                            </a>
+                          );
+                        })}
                       </div>
                     </div>
                   )}

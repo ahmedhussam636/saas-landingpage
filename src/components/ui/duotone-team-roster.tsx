@@ -12,6 +12,8 @@ export interface RosterMember {
   exposure?: number
   href?: string
   linkLabel?: string
+  secondaryHref?: string
+  secondaryLinkLabel?: string
 }
 
 export interface OpenRole {
@@ -441,6 +443,8 @@ function Portrait({
   const linkLabel = member
     ? member.linkLabel || labels.memberLink
     : (role && role.linkLabel) || labels.roleLink
+  const secondaryHref = member ? member.secondaryHref : undefined
+  const secondaryLinkLabel = member ? member.secondaryLinkLabel || "Portfolio" : undefined
   const exposure = member && member.exposure && member.exposure > 0 ? member.exposure : 1
   const focus = (member && member.focus) || "50% 22%"
   const canFollow = follows && !!href && !/^mailto:/i.test(String(href))
@@ -579,10 +583,29 @@ function Portrait({
           <p className="dtr-roleline">{member ? member.role : role ? role.note : ""}</p>
         ) : null}
         {member && member.bio ? <p className="dtr-bio">{member.bio}</p> : null}
-        {href ? (
-          <a href={href} tabIndex={dup || !on ? -1 : 0}>
-            {linkLabel} <span aria-hidden="true">↗</span>
-          </a>
+        {href || secondaryHref ? (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0 14px" }}>
+            {href ? (
+              <a
+                href={href}
+                target={/^https?:\/\//i.test(href) ? "_blank" : undefined}
+                rel={/^https?:\/\//i.test(href) ? "noopener noreferrer" : undefined}
+                tabIndex={dup || !on ? -1 : 0}
+              >
+                {linkLabel} <span aria-hidden="true">↗</span>
+              </a>
+            ) : null}
+            {secondaryHref ? (
+              <a
+                href={secondaryHref}
+                target={/^https?:\/\//i.test(secondaryHref) ? "_blank" : undefined}
+                rel={/^https?:\/\//i.test(secondaryHref) ? "noopener noreferrer" : undefined}
+                tabIndex={dup || !on ? -1 : 0}
+              >
+                {secondaryLinkLabel} <span aria-hidden="true">↗</span>
+              </a>
+            ) : null}
+          </div>
         ) : null}
       </div>
     </div>

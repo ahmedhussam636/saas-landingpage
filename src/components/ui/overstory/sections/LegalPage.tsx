@@ -202,7 +202,7 @@ export function LegalPage({
 
   const headingText =
     mode === "terms"
-      ? "Terms and conditions in plain English"
+      ? "Terms and conditions"
       : "What we collect, why, and how to remove it"
 
   return (
