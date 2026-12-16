@@ -32,7 +32,7 @@ export const DEFAULT_MANIFESTO = {
 
 export const DEFAULT_STATS = [
   { value: 48, label: "startups launched in 2026" },
-  { value: 410, prefix: "$", suffix: "M", label: "raised by clients after launch" },
+  { value: 135, suffix: "K EGP", label: "typical project range (120K–150K EGP)" },
   { value: 6, suffix: " wks", label: "median time to a shipped v1" },
   { value: 4.9, decimals: 1, suffix: "/5", label: "average rating from founders" },
 ]
@@ -46,7 +46,7 @@ export const DEFAULT_SERVICES = [
 ]
 
 export const DEFAULT_CASES = [
-  { client: "ScribeAI", mark: "scribe", kind: "AI clinical notes", title: "Notes that write themselves, for clinics that hate paperwork.", metric: "$12M", metricLabel: "Series A, four months after launch", year: "2026", stack: ["Next.js", "TypeScript", "AI SDK", "Design System"], mock: "doc", tint: ["#cfe3d8", "#86b49a"] },
+  { client: "ScribeAI", mark: "scribe", kind: "AI clinical notes", title: "Notes that write themselves, for clinics that hate paperwork.", metric: "4.2x", metricLabel: "revenue growth four months after launch", year: "2026", stack: ["Next.js", "TypeScript", "AI SDK", "Design System"], mock: "doc", tint: ["#cfe3d8", "#86b49a"] },
   { client: "Salesive", mark: "slash", kind: "AI sales coaching", title: "A coach in every call, without the awkward silence.", metric: "+212%", metricLabel: "activation after the new onboarding", year: "2026", stack: ["React", "TypeScript", "WebSockets", "Tailwind CSS"], mock: "chat", tint: ["#e9e2cf", "#c9a865"] },
   { client: "watchup", mark: "watch", kind: "Field-team monitoring", title: "One calm dashboard for two thousand remote crews.", metric: "3.1x", metricLabel: "trial to paid conversion", year: "2026", stack: ["React", "TypeScript", "Postgres", "Design System"], mock: "dashboard", tint: ["#d4e0ee", "#7d9cc4"] },
   { client: "Venn", mark: "venn", kind: "Shared finance", title: "Money for two, designed so nobody keeps score.", metric: "48k", metricLabel: "waitlist sign-ups in launch week", year: "2026", stack: ["Flutter", ".NET", "TypeScript", "Design System"], mock: "mobile", tint: ["#e6d9e4", "#b48aa8"] },
@@ -59,15 +59,17 @@ export const DEFAULT_STEPS = [
   { name: "Canopy", when: "Week 8 onward", title: "Launch & grow", text: "Launch, measure, iterate. Keep us as your embedded team, or take over a codebase and a system your next hires will love." },
 ]
 
-export const DEFAULT_QUOTES = [
-  { quote: "Codly felt like hiring a senior product team overnight. We went from Figma chaos to a launched product in seven weeks, and raised our A on the back of it.", name: "Maya Okafor", role: "CEO, ScribeAI", mark: "scribe" },
-  { quote: "They designed it and they built it, so nothing got lost in a handoff. Activation doubled the month the new onboarding shipped.", name: "Daniel Reyes", role: "Founder, Salesive", mark: "slash" },
-  { quote: "The design system they left behind is the reason our three new engineers still ship UI that looks like us.", name: "Priya Natarajan", role: "CTO, watchup", mark: "watch" },
+export const DEFAULT_QUOTES: OvsQuote[] = [
+  { quote: "We obsess over the first three seconds of every interface. When typography, motion, and speed feel effortless on day one, founders immediately earn their users' trust.", name: "Ahmed Hussam", role: "Software Engineer & Frontend, Codly", mark: "knot", avatar: "/team/ahmed-hussam-home.webp" },
+  { quote: "Great products stall when design and code sit in separate rooms. At Codly, the same team shaping the user flow is the team shipping production builds every Friday.", name: "Ebrahim Khaled", role: "Co-Founder & Frontend, Codly", mark: "slash", avatar: "/team/ebrahim-khaled.webp" },
+  { quote: "Clarity is the hardest feature to design. When we strip away visual noise, users understand the core value of your product on the very first click.", name: "Mahmoud Waleed", role: "UI & UX Designer, Codly", mark: "venn", avatar: "/team/mahmoud-waleed-home.webp" },
+  { quote: "Mobile users forgive nothing—stutters or heavy navigation break trust fast. We engineer every Flutter screen to feel instant and native in real hands.", name: "Omar Abd El Raouf", role: "Flutter Developer, Codly", mark: "watch", avatar: "/team/omar-abd-el-raouf.webp" },
+  { quote: "Clean backend architecture lets a young product scale without painful rewrites. We build .NET APIs and data models ready for year three, not just demo day.", name: "Mahmoud Elshafiy", role: ".NET Backend Engineer, Codly", mark: "scribe", avatar: "/team/mahmoud-elshafiy.webp" },
 ]
 
 export const DEFAULT_PLANS = [
-  { name: "Launch Sprint", price: 14000, unit: "fixed", text: "A three-week sprint for a new product, a rebrand or a launch site.", features: ["Brand or product sprint", "Two senior designers", "Clickable prototype", "Figma handover and walkthrough"], cta: "Start a sprint" },
-  { name: "Product Partner", price: 9800, quarterly: 8820, unit: "/mo", text: "Design and engineering as one subscription. The way most of our founders work with us.", features: ["Unlimited requests, one at a time", "Designer and full-stack engineer", "Friday demos, daily preview links", "Pause or cancel any month"], cta: "Send message", featured: true, badge: "Most chosen" },
+  { name: "Launch Sprint", price: 120000, unit: "EGP fixed", text: "A focused three-week sprint for a new product, a rebrand or a launch site.", features: ["Brand or product sprint", "Two senior designers", "Clickable prototype", "Figma handover and walkthrough"], cta: "Start a sprint" },
+  { name: "Product Partner", price: 150000, quarterly: 135000, unit: "EGP / mo", text: "Design and engineering as one subscription. Fixed between 120K and 150K EGP per scope.", features: ["Unlimited requests, one at a time", "Designer and full-stack engineer", "Friday demos, daily preview links", "Pause or cancel any month"], cta: "Send message", featured: true, badge: "Most chosen" },
   { name: "Embedded Team", price: null, text: "A dedicated pod for funded teams that need to move fast for a quarter or more.", features: ["Three to six person pod", "Product lead included", "Your Slack, your standups", "Response-time commitments"], cta: "Talk to us" },
 ]
 

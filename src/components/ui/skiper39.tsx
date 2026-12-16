@@ -2,16 +2,87 @@
 
 import { gsap } from "gsap";
 import React, { useEffect, useRef, useState } from "react";
-import { Minus, Plus, RotateCcw, Users } from "lucide-react";
+import { ArrowRight, Check, Mail, Users } from "lucide-react";
+import { isEmail } from "@/components/ui/overstory/canopy";
 import { useLanguage } from "@/components/ui/overstory/i18n";
 
 const CROWD_SPRITE_SRC =
   "https://cdn.21st.dev/assets/localized/abdb8990a7bef8c2f5af3e45f0a3c969c4b0603fba8be92e81347de4ea4e1ed7.png";
-const STORAGE_COUNT_KEY = "codly_crowd_count";
-const STORAGE_JOINED_KEY = "codly_crowd_joined";
-const DEFAULT_CROWD_COUNT = 3;
-const MIN_CROWD_COUNT = 0;
+const STORAGE_SUBSCRIBERS_KEY = "codly_community_subscribers_v1";
+const DEFAULT_CROWD_COUNT = 11;
 const MAX_CROWD_COUNT = 105;
+
+interface CommunitySubscriber {
+  id: string;
+  email: string;
+  label: string;
+  initials: string;
+  toneIdx: number;
+  avatar?: string;
+}
+
+const AVATAR_TONES = [
+  { bg: "#3d6a12", fg: "#edf1e6" },
+  { bg: "#c4dc52", fg: "#10150d" },
+  { bg: "#1c2d1e", fg: "#e3efab" },
+  { bg: "#5a7f24", fg: "#f4f6f0" },
+  { bg: "#8c6228", fg: "#fff7e6" },
+  { bg: "#2c4c63", fg: "#e9f3fa" },
+  { bg: "#6c3f63", fg: "#f9edf7" },
+];
+
+const INITIAL_SUBSCRIBERS: CommunitySubscriber[] = [
+  { id: "sub-1", email: "ahmedsteet600@gmail.com", label: "Ahmed Hussam", initials: "AH", toneIdx: 0, avatar: "/team/ahmed-hussam-home.webp" },
+  { id: "sub-2", email: "ebrahiimkhaled5@gmail.com", label: "Ebrahim Khaled", initials: "EK", toneIdx: 1, avatar: "/team/ebrahim-khaled.webp" },
+  { id: "sub-3", email: "mahmoudwaleed433@gmail.com", label: "Mahmoud Waleed", initials: "MW", toneIdx: 2, avatar: "/team/mahmoud-waleed-home.webp" },
+  { id: "sub-4", email: "omarraouf1899@gmail.com", label: "Omar Abd El Raouf", initials: "OA", toneIdx: 3, avatar: "/team/omar-abd-el-raouf.webp" },
+  { id: "sub-5", email: "mahmoud.elshafiy294@gmail.com", label: "Mahmoud Elshafiy", initials: "ME", toneIdx: 4, avatar: "/team/mahmoud-elshafiy.webp" },
+  { id: "sub-6", email: "sara@sanad.app", label: "sara@sanad.app", initials: "SA", toneIdx: 1 },
+  { id: "sub-7", email: "kareem@madarek.eg", label: "kareem@madarek.eg", initials: "KM", toneIdx: 0 },
+  { id: "sub-8", email: "maya@scribeai.io", label: "maya@scribeai.io", initials: "MS", toneIdx: 5 },
+  { id: "sub-9", email: "youssef@nawaa.eg", label: "youssef@nawaa.eg", initials: "YN", toneIdx: 2 },
+  { id: "sub-10", email: "daniel@salesive.com", label: "daniel@salesive.com", initials: "DS", toneIdx: 4 },
+  { id: "sub-11", email: "nadia@promptgrid.ai", label: "nadia@promptgrid.ai", initials: "NP", toneIdx: 6 },
+];
+
+function createSubscriberFromEmail(rawEmail: string): CommunitySubscriber {
+  const normalized = rawEmail.trim().toLowerCase();
+  const localPart = normalized.split("@")[0] || normalized;
+  const parts = localPart.split(/[._-]+/).filter(Boolean);
+  const initials =
+    parts.length >= 2
+      ? (parts[0][0] + parts[1][0]).toUpperCase()
+      : localPart.slice(0, 2).toUpperCase();
+  let hash = 0;
+  for (let i = 0; i < normalized.length; i++) {
+    hash = (hash * 31 + normalized.charCodeAt(i)) >>> 0;
+  }
+  return {
+    id: `sub-${Date.now()}-${hash.toString(36)}`,
+    email: normalized,
+    label: normalized,
+    initials: initials || "CM",
+    toneIdx: hash % AVATAR_TONES.length,
+  };
+}
+
+function readStoredSubscribers(): CommunitySubscriber[] {
+  if (typeof window === "undefined") return INITIAL_SUBSCRIBERS;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_SUBSCRIBERS_KEY);
+    if (!raw) return INITIAL_SUBSCRIBERS;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length >= DEFAULT_CROWD_COUNT) {
+      return parsed.filter(
+        (item): item is CommunitySubscriber =>
+          Boolean(item && typeof item.id === "string" && typeof item.email === "string" && typeof item.initials === "string"),
+      );
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return INITIAL_SUBSCRIBERS;
+}
 
 interface CrowdCanvasProps {
   src: string;
@@ -576,9 +647,9 @@ const CrowdCanvas = ({
         }
       }
 
-      if (!hitAny && countRef.current < MAX_CROWD_COUNT) {
-        pendingSpawn = { x, y };
-        onSpawnRef.current?.();
+      if (!hitAny && crowd.length > 0) {
+        const randomPeep = crowd[(Math.random() * crowd.length) | 0];
+        if (randomPeep) randomPeep.jumpVel = -8.5;
       }
     };
 
@@ -631,88 +702,53 @@ interface Skiper39Props {
   uid?: string;
 }
 
-const controlBtnStyle: React.CSSProperties = {
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  height: "36px",
-  minWidth: "36px",
-  padding: "0 12px",
-  borderRadius: "999px",
-  border: "1px solid var(--ovs-line)",
-  backgroundColor: "var(--ovs-card)",
-  color: "var(--ovs-ink)",
-  fontSize: "13px",
-  fontWeight: 600,
-  cursor: "pointer",
-  transition: "transform 160ms ease, opacity 160ms ease",
-};
-
 const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
   const { isAr, dir } = useLanguage();
-  const [crowdCount, setCrowdCount] = useState<number>(() => {
-    if (typeof window === "undefined") return DEFAULT_CROWD_COUNT;
-    try {
-      const saved = window.localStorage.getItem(STORAGE_COUNT_KEY);
-      if (saved !== null) {
-        const parsed = parseInt(saved, 10);
-        if (!Number.isNaN(parsed) && parsed >= MIN_CROWD_COUNT) {
-          return Math.min(parsed, MAX_CROWD_COUNT);
-        }
-      }
-    } catch {
-      // ignore storage issues
-    }
-    return DEFAULT_CROWD_COUNT;
-  });
-
-  const updateCount = (updater: (prev: number) => number) => {
-    setCrowdCount((prev) => {
-      const next = Math.max(
-        MIN_CROWD_COUNT,
-        Math.min(MAX_CROWD_COUNT, updater(prev)),
-      );
-      try {
-        window.localStorage.setItem(STORAGE_COUNT_KEY, String(next));
-      } catch {
-        // ignore storage errors
-      }
-      return next;
-    });
-  };
-
-  // Dynamic counter that increments once from 3 when a new user mounts the component
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      if (window.localStorage.getItem(STORAGE_JOINED_KEY) === "true") return;
-    } catch {
-      // ignore
-    }
-
-    const timer = window.setTimeout(() => {
-      updateCount((prev) => prev + 1);
-      try {
-        window.localStorage.setItem(STORAGE_JOINED_KEY, "true");
-      } catch {
-        // ignore
-      }
-    }, 550);
-
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  const handleReset = () => {
-    try {
-      window.localStorage.setItem(STORAGE_COUNT_KEY, String(DEFAULT_CROWD_COUNT));
-      window.localStorage.removeItem(STORAGE_JOINED_KEY);
-    } catch {
-      // ignore
-    }
-    setCrowdCount(DEFAULT_CROWD_COUNT);
-  };
+  const [subscribers, setSubscribers] = useState<CommunitySubscriber[]>(readStoredSubscribers);
+  const [emailInput, setEmailInput] = useState("");
+  const [statusMsg, setStatusMsg] = useState<{ kind: "error" | "ok" | "info"; text: string } | null>(null);
+  const crowdCount = Math.min(subscribers.length, MAX_CROWD_COUNT);
 
   const stageRef = useRef<HTMLDivElement>(null);
+
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = emailInput.trim();
+    if (!isEmail(trimmed)) {
+      setStatusMsg({
+        kind: "error",
+        text: isAr ? "من فضلك أدخل بريداً إلكترونياً صحيحاً." : "Please enter a valid email address.",
+      });
+      return;
+    }
+    const normalized = trimmed.toLowerCase();
+    if (subscribers.some((s) => s.email.toLowerCase() === normalized)) {
+      setStatusMsg({
+        kind: "info",
+        text: isAr ? "أنت مسجّل معنا بالفعل ولك أفاتار في المجتمع." : "You're already subscribed with an active avatar.",
+      });
+      return;
+    }
+
+    const created = createSubscriberFromEmail(normalized);
+    const next = [created, ...subscribers];
+    setSubscribers(next);
+    setEmailInput("");
+    setStatusMsg({
+      kind: "ok",
+      text: isAr
+        ? `أهلاً بك! تم إنشاء الأفاتار الخاص بك وأصبح العدد ${next.length}.`
+        : `Welcome aboard! Your avatar is live — now ${next.length} members.`,
+    });
+    try {
+      window.localStorage.setItem(STORAGE_SUBSCRIBERS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const visibleAvatars = subscribers.slice(0, 11);
+  const extraCount = Math.max(0, subscribers.length - visibleAvatars.length);
 
   return (
     <section
@@ -728,7 +764,7 @@ const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
     >
       <div
         ref={stageRef}
-        className="relative flex h-[560px] w-full cursor-pointer flex-col items-center overflow-hidden sm:h-[620px] lg:h-[680px]"
+        className="relative flex h-[590px] w-full cursor-pointer flex-col items-center overflow-hidden sm:h-[640px] lg:h-[690px]"
       >
         {/* Text overlay above the canvas */}
         <div className="pointer-events-none relative z-10 flex w-full max-w-3xl flex-col items-center px-5 pt-2 text-center sm:px-8 sm:pt-4">
@@ -752,8 +788,8 @@ const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
             />
             <span className="tabular-nums">
               {isAr
-                ? `${crowdCount} ${crowdCount === 1 || crowdCount > 10 ? "عضو نشط" : "أعضاء نشطون"}`
-                : `${crowdCount} ${crowdCount === 1 ? "member" : "members"} active`}
+                ? `${crowdCount} عضو نشط`
+                : `${crowdCount} members active`}
             </span>
           </div>
 
@@ -781,99 +817,124 @@ const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
             }}
           >
             {isAr
-              ? "شاهد المجتمع ينمو من 3 مع انضمام المبدعين — جرّب النقر أو التحكم بالعدد أو إعادة الضبط في أي وقت."
-              : "Watch the crowd grow from 3 as new builders arrive — adjust the walk or reset anytime."}
+              ? "اشترك ببريدك الإلكتروني ليحصل كل مشترك على أفاتار خاص به وينضم مباشرة إلى مجتمعنا بدءاً من 11 عضواً."
+              : "Subscribe with your email to claim your own avatar and join the growing community starting from 11 builders."}
           </p>
 
-          {/* Full control bar */}
+          {/* Avatar stack for community subscribers */}
           <div
             data-crowd-controls
-            className="pointer-events-auto mt-4 flex flex-wrap items-center justify-center gap-2"
+            className="pointer-events-auto mt-4 flex flex-wrap items-center justify-center gap-2.5"
+            aria-label={isAr ? "أفاتارات المشتركين في المجتمع" : "Subscribed member avatars"}
           >
-            <button
-              type="button"
-              onClick={() => updateCount((prev) => prev - 1)}
-              disabled={crowdCount <= MIN_CROWD_COUNT}
-              aria-label={isAr ? "تقليل شخص واحد" : "Remove one person"}
-              style={{
-                ...controlBtnStyle,
-                padding: "0 10px",
-                opacity: crowdCount <= MIN_CROWD_COUNT ? 0.45 : 1,
-                cursor:
-                  crowdCount <= MIN_CROWD_COUNT ? "not-allowed" : "pointer",
-              }}
-            >
-              <Minus className="size-3.5" />
-            </button>
-
-            <input
-              type="number"
-              min={MIN_CROWD_COUNT}
-              max={MAX_CROWD_COUNT}
-              value={crowdCount}
-              aria-label={isAr ? "عدد الأشخاص في المجتمع" : "Number of people in the crowd"}
-              onChange={(e) => {
-                const val = parseInt(e.target.value, 10);
-                updateCount(() => (Number.isNaN(val) ? 0 : val));
-              }}
-              style={{
-                height: "36px",
-                width: "68px",
-                padding: "0 10px",
-                borderRadius: "999px",
-                border: "1px solid transparent",
-                backgroundColor: "var(--ovs-soft, #c4dc52)",
-                color: "#10150d",
-                fontSize: "13.5px",
-                fontWeight: 700,
-                textAlign: "center",
-                outline: "none",
-              }}
-              className="tabular-nums"
-            />
-
-            <button
-              type="button"
-              onClick={() => updateCount((prev) => prev + 1)}
-              disabled={crowdCount >= MAX_CROWD_COUNT}
-              aria-label={isAr ? "إضافة شخص واحد" : "Add one person"}
-              style={{
-                ...controlBtnStyle,
-                padding: "0 10px",
-                opacity: crowdCount >= MAX_CROWD_COUNT ? 0.45 : 1,
-                cursor:
-                  crowdCount >= MAX_CROWD_COUNT ? "not-allowed" : "pointer",
-              }}
-            >
-              <Plus className="size-3.5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => updateCount((prev) => prev + 5)}
-              disabled={crowdCount >= MAX_CROWD_COUNT}
-              style={{
-                ...controlBtnStyle,
-                opacity: crowdCount >= MAX_CROWD_COUNT ? 0.45 : 1,
-                cursor:
-                  crowdCount >= MAX_CROWD_COUNT ? "not-allowed" : "pointer",
-              }}
-            >
-              +5
-            </button>
-
-            <button
-              type="button"
-              onClick={handleReset}
-              style={{
-                ...controlBtnStyle,
-                gap: "6px",
-              }}
-            >
-              <RotateCcw className="size-3.5" />
-              <span>{isAr ? "إعادة ضبط" : "Reset"}</span>
-            </button>
+            <div className="flex items-center -space-x-2 rtl:space-x-reverse">
+              {visibleAvatars.map((sub) => {
+                const tone = AVATAR_TONES[sub.toneIdx % AVATAR_TONES.length];
+                return sub.avatar ? (
+                  <img
+                    key={sub.id}
+                    src={sub.avatar}
+                    alt={sub.label}
+                    title={sub.label}
+                    loading="lazy"
+                    decoding="async"
+                    className="size-9 rounded-full border-2 object-cover object-top shadow-xs transition-transform duration-150 hover:z-10 hover:scale-110"
+                    style={{ borderColor: "var(--ovs-paper)" }}
+                  />
+                ) : (
+                  <span
+                    key={sub.id}
+                    title={sub.label}
+                    className="grid size-9 place-items-center rounded-full border-2 text-[11px] font-bold tracking-tight shadow-xs transition-transform duration-150 hover:z-10 hover:scale-110"
+                    style={{
+                      borderColor: "var(--ovs-paper)",
+                      backgroundColor: tone.bg,
+                      color: tone.fg,
+                    }}
+                  >
+                    {sub.initials}
+                  </span>
+                );
+              })}
+              {extraCount > 0 ? (
+                <span
+                  className="grid size-9 place-items-center rounded-full border-2 text-[11px] font-bold tabular-nums shadow-xs"
+                  style={{
+                    borderColor: "var(--ovs-paper)",
+                    backgroundColor: "var(--ovs-soft, #c4dc52)",
+                    color: "#10150d",
+                  }}
+                >
+                  +{extraCount}
+                </span>
+              ) : null}
+            </div>
           </div>
+
+          {/* Email subscription form */}
+          <form
+            data-crowd-controls
+            onSubmit={handleSubscribe}
+            noValidate
+            className="pointer-events-auto mt-4 flex w-full max-w-md flex-col items-center gap-2"
+          >
+            <div
+              className="flex w-full items-center gap-1.5 rounded-full border p-1.5 shadow-sm"
+              style={{
+                borderColor: "var(--ovs-line)",
+                backgroundColor: "var(--ovs-card)",
+              }}
+            >
+              <label htmlFor={uid + "-crowd-email"} className="sr-only">
+                {isAr ? "البريد الإلكتروني للاشتراك" : "Email address to join"}
+              </label>
+              <span className="ps-3 text-[var(--ovs-ink2)]" aria-hidden="true">
+                <Mail className="size-4" />
+              </span>
+              <input
+                id={uid + "-crowd-email"}
+                type="email"
+                value={emailInput}
+                onChange={(e) => {
+                  setEmailInput(e.target.value);
+                  if (statusMsg) setStatusMsg(null);
+                }}
+                placeholder={isAr ? "أدخل بريدك الإلكتروني..." : "you@company.com"}
+                className="min-w-0 flex-1 bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-[var(--ovs-ink2)]/70"
+                style={{ color: "var(--ovs-ink)" }}
+              />
+              <button
+                type="submit"
+                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold transition-transform active:scale-95"
+                style={{
+                  backgroundColor: "var(--ovs-soft, #c4dc52)",
+                  color: "#10150d",
+                }}
+              >
+                <span>{isAr ? "اشترك الآن" : "Subscribe"}</span>
+                <ArrowRight className={`size-3.5 ${isAr ? "rotate-180" : ""}`} aria-hidden="true" />
+              </button>
+            </div>
+
+            {statusMsg ? (
+              <p
+                role="status"
+                aria-live="polite"
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
+                style={{
+                  backgroundColor: "var(--ovs-paper)",
+                  border: "1px solid var(--ovs-line)",
+                  color:
+                    statusMsg.kind === "error"
+                      ? "#b91c1c"
+                      : "var(--ovs-accent, #3d6a12)",
+                }}
+              >
+                {statusMsg.kind === "ok" ? <Check className="size-3.5" aria-hidden="true" /> : null}
+                <span>{statusMsg.text}</span>
+              </p>
+            ) : null}
+          </form>
         </div>
 
         {/* Full-screen-width canvas */}
@@ -884,7 +945,6 @@ const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
             cols={7}
             count={crowdCount}
             stageRef={stageRef}
-            onSpawnWalker={() => updateCount((prev) => prev + 1)}
           />
         </div>
       </div>

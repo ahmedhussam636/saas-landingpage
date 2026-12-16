@@ -62,8 +62,7 @@ function getCookieClauses(brand: string): CookieClause[] {
         "When enabled, preference storage keeps playful and ergonomic touches consistent across reloads without sending personal identifiers to a server.",
       ],
       bullets: [
-        "codly_crowd_count — saves how many community members are currently walking in the Join our community stage.",
-        "codly_crowd_joined — prevents automatically re-incrementing the counter after your first visit.",
+        "codly_community_subscribers_v1 — stores community email subscriptions and generated member avatars starting from 11 members.",
         "Light / dark scheme state — honors your chosen palette or your device prefers-color-scheme setting.",
       ],
     },
@@ -123,8 +122,7 @@ function getArCookieClauses(brand: string): CookieClause[] {
         "عند تفعيلها، تحافظ تفضيلات التخزين على سلاسة العناصر التفاعلية بين الزيارات دون إرسال أي معرّفات شخصية إلى أي خادم.",
       ],
       bullets: [
-        "codly_crowd_count — يحفظ عدد الأعضاء المتفاعلين في قسم انضم لمجتمعنا.",
-        "codly_crowd_joined — يمنع الزيادة التلقائية للعداد بعد زيارتك الأولى.",
+        "codly_community_subscribers_v1 — يحفظ اشتراكات البريد الإلكتروني وأفاتارات أعضاء المجتمع بدءاً من 11 عضواً.",
         "حالة الوضع الفاتح والداكن — تحترم اختيارك أو إعداد جهازك التلقائي.",
       ],
     },
@@ -244,8 +242,14 @@ export function CookiePolicyPage({
               <a href="#/terms" onClick={go("/terms")}>
                 {isAr ? "الشروط" : "Terms"}
               </a>
+              <a href="#/fair-use" onClick={go("/fair-use")}>
+                {isAr ? "الاستخدام العادل" : "Fair Use"}
+              </a>
               <a href="#/privacy" onClick={go("/privacy")}>
                 {isAr ? "الخصوصية" : "Privacy"}
+              </a>
+              <a href="#/subprocessors" onClick={go("/subprocessors")}>
+                {isAr ? "المعالجون" : "Subprocessors"}
               </a>
               <a
                 href="#/cookie-policy"

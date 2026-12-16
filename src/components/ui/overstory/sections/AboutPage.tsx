@@ -1,8 +1,8 @@
 import * as React from "react"
-import { ArrowLeft } from "lucide-react"
 import type { OvsStat } from "../types"
 import { formatNumber, manifestoParts } from "../canopy"
-import { Arrow, BrandMark, Kicker, Magnet, Split, WordMorph } from "../marks"
+import { Arrow, BrandMark, Kicker, Split } from "../marks"
+import AboutHero from "@/components/ui/about-hero"
 import DuotoneTeamRoster, {
   DEFAULT_MEMBERS,
   type RosterMember,
@@ -88,8 +88,8 @@ const ABOUT_MILESTONES = [
   {
     year: "Oct 2026",
     stage: "Canopy",
-    title: "$410M+ raised by partner startups",
-    text: "48+ startups that launched with Codly have gone on to raise seed through Series B rounds.",
+    title: "48+ partner products shipped",
+    text: "Startups that launched with Codly have gone on to win users, close funding rounds, and scale smoothly.",
   },
 ]
 
@@ -151,43 +151,43 @@ const ABOUT_CREW: RosterMember[] = [
 ]
 
 const AR_ABOUT_STORY =
-  "انطلقت كودلي من مصر بقاعدة واحدة: [team] لا تسلم ملف Figma من خلف جدار وتختفي. [chart] نجمع مصممي المنتجات السينيور ومهندسي البرمجيات في فريق واحد مركز [leaf] لتتحول الفكرة الأولية إلى برمجيات حية خلال أسابيع."
+  "انطلقت كودلي من مصر بقاعدة واحدة: [team] لا نسلّم ملف Figma خلف جدار ثم نختفي. [chart] بل نجمع مصممي المنتجات ومهندسي البرمجيات ذوي الخبرة في فريق واحد مركّز [leaf] لتتحول الفكرة الأولية إلى منتج فعلي خلال أسابيع."
 
 const AR_STUDIO_FACTS = [
   {
-    title: "فريق سينيور متكامل",
+    title: "فريق خبراء متكامل",
     detail:
-      "تعمل مباشرة مع مصممين رئيسيين ومهندسي برمجيات متفرغين، في مصر أو عن بُعد، بدون مديري حسابات وسطاء.",
+      "تعمل مباشرة مع مصممين رئيسيين ومهندسي برمجيات متفرغين، في مصر أو عن بُعد، بدون وسطاء أو مديري حسابات.",
   },
   {
     title: "الهوية والواجهة والكود معاً",
     detail:
-      "تُبنى أنظمة التصميم والحركة وكود TypeScript الإنتاجي في نفس السبرينت الأسبوعي وعلى يد نفس الأشخاص.",
+      "تُبنى أنظمة التصميم والحركة وكود TypeScript الإنتاجي في السبرينت نفسه وعلى يد الفريق ذاته.",
   },
   {
-    title: "معاينات يومية، عروض الجمعة",
+    title: "معاينات يومية، وعروض كل جمعة",
     detail:
-      "رابط معاينة حي كل يوم، عرض مسجّل كل جمعة، ومستودع الكود ملكك منذ أول Commit.",
+      "رابط معاينة حي كل يوم، وعرض مسجّل كل جمعة، ومستودع الكود ملكك بالكامل منذ أول Commit.",
   },
 ]
 
 const AR_ABOUT_PRINCIPLES = [
   {
-    title: "بلا ضريبة تسليم بين الفرق",
+    title: "لا ضياع للتفاصيل عند التسليم",
     tag: "تصميم وكود",
-    text: "المصمم الذي يضبط الخطوط وحالات التفاعل يجلس في نفس الحلقة اليومية مع المهندس الذي يبني React والـ APIs. لا يضيع أي تفصيل.",
+    text: "المصمم الذي يضبط الخطوط وحالات التفاعل يعمل يومياً جنباً إلى جنب مع المهندس الذي يبني React وواجهات البرمجة، فلا يُفقد أي تفصيل.",
     chips: ["لقاءات يومية مشتركة", "من Figma إلى TypeScript", "توصيف الحركة بالكود"],
   },
   {
     title: "أربع شركات ناشئة كل ربع سنة",
-    tag: "خبراء سينيور فقط",
-    text: "نحدّ عدد مشاريعنا حتى يعمل كل فريق مؤسس مباشرة مع خبراء بنوا وأطلقوا منتجات ناجحة من قبل. لا يُحوّل العمل أبداً لمبتدئين.",
+    tag: "كفاءات متمرسة فقط",
+    text: "نحدّ عدد مشاريعنا حتى يعمل كل فريق مؤسس مباشرة مع بناة أطلقوا منتجات حقيقية من قبل، دون إسناد العمل لمبتدئين.",
     chips: ["تواصل مباشر مع المؤسسين", "فرق رئيسية مركزة", "بدون وسطاء"],
   },
   {
     title: "إطلاقات أسبوعية وروابط يومية",
     tag: "إيقاع التنفيذ",
-    text: "بدلاً من الاختفاء لشهرين قبل كشف واحد، تحصل على رابط معاينة حي يومياً وعرض منتج مسجّل كل جمعة.",
+    text: "بدلاً من الغياب شهرين قبل تسليم واحد، تحصل على رابط معاينة حي كل يوم وعرض عمل مباشر كل جمعة.",
     chips: ["عروض الجمعة المباشرة", "معاينات يومية حية", "إيقاع أسبوعي ثابت"],
   },
   {
@@ -203,25 +203,25 @@ const AR_ABOUT_MILESTONES = [
     year: "يناير 2026",
     stage: "البذرة",
     title: "التأسيس في مصر",
-    text: "ترك مصممان ومهندسان عقود الوكالات التقليدية لبناء فريق منتج سريع وشفاف يخدم مؤسسي البرمجيات في مراحلهم الأولى.",
+    text: "انطلق فريق من المصممين والمهندسين بعيداً عن بطء الوكالات التقليدية لبناء استوديو منتج سريع وواضح يخدم مؤسسي التقنية في مراحلهم الأولى.",
   },
   {
     year: "أبريل 2026",
     stage: "الشتلة",
-    title: "نظام الشراكة بلا تسليم معقّد",
-    text: "أطلقنا مسار Product Partner، فريق أسبوعي واحد يحل محل التعاقد المنفصل مع وكالة هوية وشركة برمجة.",
+    title: "شراكة متكاملة بلا تسليم معقّد",
+    text: "أطلقنا مسار Product Partner ليحل فريق أسبوعي واحد محل التعاقد المنفصل مع وكالة هوية وشركة برمجة.",
   },
   {
     year: "يوليو 2026",
     stage: "الفرع",
-    title: "إطلاقات البرمجيات السحابية والذكاء الاصطناعي",
-    text: "قلّصت فرق الذكاء الاصطناعي الطبي والفينتك وأدوات المطورين متوسط الوصول للنسخة الأولى إلى ستة أسابيع مع أنظمة تصميم قابلة للتوسع.",
+    title: "إطلاقات المنصات الرقمية والذكاء الاصطناعي",
+    text: "ساعدنا فرق الذكاء الاصطناعي الطبي والتقنية المالية وأدوات المطورين على إطلاق النسخة الأولى خلال ستة أسابيع بأنظمة تصميم قابلة للتوسع.",
   },
   {
     year: "أكتوبر 2026",
     stage: "القمة",
-    title: "أكثر من 410M$ تمويلات لشركائنا",
-    text: "أكثر من 48 شركة ناشئة انطلقت مع كودلي نجحت في جمع جولات تمويل من Seed حتى Series B.",
+    title: "إطلاق أكثر من 48 منتجاً لشركائنا",
+    text: "أكثر من 48 شركة ناشئة انطلقت مع كودلي نجحت في جذب المستخدمين وإغلاق جولاتها التمويلية بثبات.",
   },
 ]
 
@@ -283,88 +283,13 @@ export function AboutPage({
 
   return (
     <>
-      {/* ---------------------------------------------------------- intro */}
-      <section
-        className="ovs-sec ovs-manifesto"
-        style={{
-          paddingTop: "clamp(120px, 14vw, 168px)",
-          paddingBottom: "clamp(56px, 7vw, 96px)",
-        }}
-        data-sec="about"
-        aria-labelledby={uid + "-about-h"}
-      >
+      {/* ---------------------------------------------------------- hero */}
+      <AboutHero uid={uid} brand={brand} still={still} go={go} book={book} />
+
+      {/* ---------------------------------------------------------- 01 story */}
+      <section id="about-story" className="ovs-sec" style={{ paddingTop: "clamp(48px, 6vw, 88px)" }} data-sec="about-story" aria-label={isAr ? "قصتنا" : "Our story"}>
         <div className="ovs-wrap">
-          <div className="ovs-page-top">
-            <a href="/" onClick={go("/")} className="ovs-back">
-              <ArrowLeft className="rtl:rotate-180" aria-hidden="true" strokeWidth={1.5} />
-              <span>{isAr ? "الرئيسية" : "Home"}</span>
-            </a>
-          </div>
-
-          <Kicker n={brand} text={isAr ? "استوديو في مصر وعن بُعد" : "Studio in Egypt and remote"} />
-
-          <h1
-            id={uid + "-about-h"}
-            className="ovs-h2 ovs-h2-wide"
-            style={{ maxWidth: isAr ? "22ch" : "16ch" }}
-          >
-            {isAr ? (
-              <>
-                يبنيه{" "}
-                <span className="ovs-sr">صنّاعاً </span>
-                <span aria-hidden="true">
-                  <WordMorph
-                    words={["صنّاع", "مهندسون", "مصممون", "شركاء"]}
-                    still={still}
-                  />
-                </span>{" "}
-                سينيور يطلقون بجانب المؤسسين
-              </>
-            ) : (
-              <>
-                Built by senior{" "}
-                <span className="ovs-sr">Crafters </span>
-                <span aria-hidden="true">
-                  <WordMorph
-                    words={["Crafters", "Engineers", "Designers", "Partners"]}
-                    still={still}
-                  />
-                </span>{" "}
-                who ship beside founders
-              </>
-            )}
-          </h1>
-
-          <div
-            className="mt-8 flex flex-col items-start justify-between gap-6 md:flex-row md:items-end"
-            data-rv
-          >
-            <p className="ovs-lede" style={{ maxWidth: "46ch", margin: 0 }}>
-              {isAr
-                ? "استوديو مركز واحد للهوية البصرية وتصميم المنتجات وهندسة الإنتاج، لتنطلق برمجيات المراحل الأولى في أسابيع بدلاً من أرباع سنة."
-                : "One compact studio for brand identity, product design and production engineering, so early-stage software ships in weeks instead of quarters."}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <Magnet
-                className="ovs-btn ovs-btn-dark"
-                href="#contact"
-                onClick={book("about-intro")}
-              >
-                <span>{isAr ? "اعمل معنا" : "Work with us"}</span>
-                <Arrow />
-              </Magnet>
-              <a
-                className="ovs-btn ovs-btn-line"
-                href="#about-story"
-                onClick={go("#about-story")}
-              >
-                {isAr ? "اقرأ قصتنا" : "Read our story"}
-              </a>
-            </div>
-          </div>
-
-          <dl className="ovs-about-facts">
+          <dl className="ovs-about-facts" style={{ marginTop: 0, marginBottom: "clamp(56px, 7vw, 96px)" }}>
             {facts.map((f) => (
               <div key={f.title}>
                 <dt>{f.title}</dt>
@@ -372,12 +297,7 @@ export function AboutPage({
               </div>
             ))}
           </dl>
-        </div>
-      </section>
 
-      {/* ---------------------------------------------------------- 01 story */}
-      <section className="ovs-sec" data-sec="about-story" aria-label={isAr ? "قصتنا" : "Our story"}>
-        <div className="ovs-wrap">
           <Kicker n="01" text={isAr ? "لماذا بدأنا" : "Why we exist"} />
           <p className="ovs-man" data-manifesto>
             {manifestoParts(storyText).map((p, i) =>
@@ -563,7 +483,7 @@ export function AboutPage({
                   </figcaption>
                   <blockquote>
                     {isAr
-                      ? "«الفرق الصغيرة من الخبراء السينيور تنجز أسرع وأدق من الوكالات الضخمة، أسبوعاً بعد أسبوع.»"
+                      ? "«الفرق الصغيرة من أصحاب الخبرة تنجز أسرع وأدق من الوكالات الضخمة، أسبوعاً بعد أسبوع.»"
                       : "“Small senior crews out-ship large agencies, week after week.”"}
                   </blockquote>
                   <p>
@@ -612,7 +532,7 @@ export function AboutPage({
           title={isAr ? "فريق\nكودلي" : "The\ncrew"}
           intro={
             isAr
-              ? "مصممو منتجات ومهندسو واجهات وتطبيقات سينيور يعملون معك في فريق واحد مركز من التصميم حتى الإطلاق."
+              ? "مصممو منتجات ومهندسو واجهات وتطبيقات متمرّسون يعملون معك في فريق واحد متكامل من التصميم حتى الإطلاق."
               : undefined
           }
           cta={isAr ? { label: "ابدأ مشروعاً", href: "#contact" } : undefined}

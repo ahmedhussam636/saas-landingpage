@@ -44,7 +44,7 @@ export function QuotesSection({
     <section
       className="ovs-shade"
       data-sec="quotes"
-      aria-label={isAr ? "ماذا يقول المؤسسون" : "What founders say"}
+      aria-label={isAr ? "في الظل، مع المؤسسين وفريق كودلي" : "In the shade, with Codly founders & team"}
       onPointerEnter={() => setQuotePaused(true)}
       onPointerLeave={() => setQuotePaused(false)}
       onFocus={() => setQuotePaused(true)}
@@ -83,7 +83,17 @@ export function QuotesSection({
                     viewport={OVS_VIEWPORT}
                     transition={{ duration: 0.45, ease: OVS_EASE }}
                   >
-                    <span className="ovs-avatar">{curQuote.name.split(" ").map((p) => p[0]).join("").slice(0, 2)}</span>
+                    {curQuote.avatar ? (
+                      <img
+                        src={curQuote.avatar}
+                        alt={curQuote.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="ovs-avatar object-cover object-top"
+                      />
+                    ) : (
+                      <span className="ovs-avatar">{curQuote.name.split(" ").map((p) => p[0]).join("").slice(0, 2)}</span>
+                    )}
                     <span>
                       <b>{curQuote.name}</b>
                       <span>{curQuote.role}</span>

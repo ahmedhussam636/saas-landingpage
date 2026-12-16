@@ -176,10 +176,10 @@ export const OVS_CSS = `
 .ovs-pic-chart .ovs-svg{width:100%;height:100%}
 .ovs-pic-leaf{width:.92em;background:var(--ovs-ink)}
 .ovs-pic-leaf .ovs-svg{width:62%;height:62%;color:var(--ovs-soft)}
-.ovs-stats{margin-top:clamp(70px,9vw,120px);display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
-.ovs-stat{position:relative;padding-top:22px;display:flex;flex-direction:column;gap:6px}
+.ovs-stats{margin-top:clamp(70px,9vw,120px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.ovs-stat{position:relative;padding-top:22px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .ovs-stat-rule{position:absolute;left:0;right:0;top:0;height:1px;background:var(--ovs-ink);opacity:.2;transform-origin:0 50%}
-.ovs-stat dd{font-size:clamp(40px,4.6vw,66px);letter-spacing:-.05em;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
+.ovs-stat dd{font-size:clamp(28px,3.1vw,48px);letter-spacing:-.04em;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ovs-stat dt{font-size:14px;color:var(--ovs-ink2);max-width:15em}
 
 /* services */
@@ -383,7 +383,7 @@ export const OVS_CSS = `
 .ovs-acc-item p{padding:0 50px 28px 0;color:var(--ovs-ink2);font-size:16px;max-width:36em}
 
 /* finale */
-.ovs-fin{position:relative;height:calc(var(--ovs-h) * 1.9);background:var(--ovs-paper)}
+.ovs-fin{position:relative;height:calc(var(--ovs-h) * 1.9);padding-bottom:clamp(64px,7vw,112px);background:var(--ovs-paper)}
 .ovs-root[data-still] .ovs-fin{height:auto}
 .ovs-fin-stage{position:sticky;top:0;height:var(--ovs-h);min-height:600px;display:grid;place-items:center}
 .ovs-window{--ovs-wi:0%;--ovs-wr:0px;position:absolute;inset:0;clip-path:inset(var(--ovs-wi) round var(--ovs-wr));overflow:hidden;display:grid;place-items:center;color:var(--ovs-hero-ink)}
@@ -421,9 +421,9 @@ export const OVS_CSS = `
 .ovs-top:hover .ovs-svg{transform:translateY(-4px)}
 
 /* responsive */
-@media (max-width:1020px){.ovs-links{display:none}.ovs-burger{display:flex}.ovs-nav-in{justify-content:space-between}.ovs-plans{grid-template-columns:1fr;max-width:520px}.ovs-stats{grid-template-columns:repeat(2,1fr);row-gap:40px}.ovs-foot-top{grid-template-columns:1fr}.ovs-svc-time{display:none}.ovs-svc-h button{grid-template-columns:44px 1fr 40px}.ovs-svc-body{grid-template-columns:44px 1fr}}
+@media (max-width:1020px){.ovs-links{display:none}.ovs-burger{display:flex}.ovs-nav-in{justify-content:space-between}.ovs-plans{grid-template-columns:1fr;max-width:520px}.ovs-stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:40px}.ovs-foot-top{grid-template-columns:1fr}.ovs-svc-time{display:none}.ovs-svc-h button{grid-template-columns:44px 1fr 40px}.ovs-svc-body{grid-template-columns:44px 1fr}}
 @media (max-width:820px){.ovs-proc-grid{grid-template-columns:1fr}.ovs-tree-col{display:none}.ovs-step{opacity:1;min-height:0}.ovs-faq-grid{grid-template-columns:1fr}.ovs-foot-cols{grid-template-columns:repeat(2,1fr);row-gap:36px}.ovs-card-meta{grid-template-columns:1fr}.ovs-card-metric{text-align:left;align-items:flex-start}.ovs-svc-prev{display:none}}
-@media (max-width:560px){.ovs-root[data-photo] .ovs-copy::before{left:-4%;right:-4%;top:-14%;bottom:-14%}.ovs-nav-cta{display:none}.ovs-logo-row{column-gap:20px}.ovs-h1{font-size:clamp(36px,10.4vw,56px)}.ovs-quote figcaption{flex-wrap:wrap}.ovs-mock-phone{width:190px}.ovs-mk-kpis b{font-size:14px}.ovs-acc-item p{padding-right:0}.ovs-wordmark-box{margin-top:36px}.ovs-wordmark{padding:.06em 0 .12em}.ovs-foot-bottom{font-size:13px;padding-top:18px;padding-bottom:22px}}
+@media (max-width:560px){.ovs-root[data-photo] .ovs-copy::before{left:-4%;right:-4%;top:-14%;bottom:-14%}.ovs-nav-cta{display:none}.ovs-logo-row{column-gap:20px}.ovs-h1{font-size:clamp(36px,10.4vw,56px)}.ovs-stats{gap:20px}.ovs-stat dd{font-size:clamp(22px,6vw,32px)}.ovs-quote figcaption{flex-wrap:wrap}.ovs-mock-phone{width:190px}.ovs-mk-kpis b{font-size:14px}.ovs-acc-item p{padding-right:0}.ovs-wordmark-box{margin-top:36px}.ovs-wordmark{padding:.06em 0 .12em}.ovs-foot-bottom{font-size:13px;padding-top:18px;padding-bottom:22px}}
 .ovs-page-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:48px}
 .ovs-back{display:inline-flex;align-items:center;gap:8px;height:36px;font-size:14px;color:var(--ovs-ink2);transition:color .2s cubic-bezier(.2,.8,.2,1)}
 .ovs-back:hover{color:var(--ovs-ink)}

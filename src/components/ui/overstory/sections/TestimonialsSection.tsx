@@ -17,7 +17,7 @@ export function TestimonialsSection({
   book,
   kickerNumber = "06",
 }: TestimonialsSectionProps) {
-  const { isAr, dir } = useLanguage();
+  const { isAr } = useLanguage();
 
   return (
     <section
@@ -54,15 +54,14 @@ export function TestimonialsSection({
             </div>
           </div>
         </div>
-
-        <ScrollReveal y={28} duration={0.75}>
-          <Testimonials3D
-            still={still}
-            dir={dir}
-            items={isAr ? AR_TESTIMONIALS_META.items : SAAS_FOUNDER_TESTIMONIALS}
-          />
-        </ScrollReveal>
       </div>
+
+      <ScrollReveal className="w-full" y={28} duration={0.75}>
+        <Testimonials3D
+          still={still}
+          items={SAAS_FOUNDER_TESTIMONIALS}
+        />
+      </ScrollReveal>
     </section>
   );
 }

@@ -2,7 +2,7 @@ import * as React from "react"
 import { motion } from "framer-motion"
 import type { OvsFaq } from "../types"
 import { OVS_EASE, ScrollParallax } from "../motion"
-import { Kicker, Split } from "../marks"
+import { Arrow, Kicker, Split } from "../marks"
 import { AR_FAQ_META, useLanguage } from "../i18n"
 
 interface FaqSectionProps {
@@ -13,6 +13,7 @@ interface FaqSectionProps {
   copied: boolean
   email: string
   copyEmail: () => void
+  book?: (from: string) => (e: React.MouseEvent) => void
 }
 
 export function FaqSection({
@@ -23,6 +24,7 @@ export function FaqSection({
   copied,
   email,
   copyEmail,
+  book,
 }: FaqSectionProps) {
   const { isAr } = useLanguage()
   if (!fq) return null
@@ -37,9 +39,17 @@ export function FaqSection({
                 </span>
                 <div className="ovs-faq-card" data-rv>
                   <p>{fq.text}</p>
-                  <button type="button" className="ovs-btn ovs-btn-line" onClick={copyEmail}>
-                    <span aria-live="polite">{copied ? (isAr ? AR_FAQ_META.copied : "Copied to clipboard") : email}</span>
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {book ? (
+                      <button type="button" className="ovs-btn ovs-btn-dark" onClick={book("faq")}>
+                        <span>{isAr ? "اسألنا مباشرة" : "Ask us directly"}</span>
+                        <Arrow />
+                      </button>
+                    ) : null}
+                    <button type="button" className="ovs-btn ovs-btn-line" onClick={copyEmail}>
+                      <span aria-live="polite">{copied ? (isAr ? AR_FAQ_META.copied : "Copied to clipboard") : email}</span>
+                    </button>
+                  </div>
                 </div>
               </ScrollParallax>
               <div className="ovs-acc">

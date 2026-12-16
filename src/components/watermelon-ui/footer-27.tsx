@@ -25,45 +25,45 @@ const footerColumns = [
     links: [
       { label: "About Us", href: "/about" },
       { label: "Selected Work", href: "/work" },
-      { label: "Services", href: "#services" },
-      { label: "How We Work", href: "#process" },
-      { label: "Contact", href: "#contact" },
+      { label: "Services", href: "/services" },
+      { label: "How We Work", href: "/process" },
+      { label: "Contact", href: "/contact" },
     ],
   },
   {
     title: "CAPABILITIES",
     links: [
-      { label: "Brand & Identity", href: "#services" },
-      { label: "Product Design", href: "#services" },
-      { label: "Design Systems", href: "#services" },
-      { label: "Full-Stack Eng", href: "#services" },
+      { label: "Brand & Identity", href: "/brand-identity" },
+      { label: "Product Design", href: "/product-design" },
+      { label: "Design Systems", href: "/design-systems" },
+      { label: "Full-Stack Eng", href: "/engineering" },
     ],
   },
   {
     title: "COMMUNITY",
     links: [
-      { label: "The Crew", href: "#team" },
-      { label: "Join the Walk", href: "#crowd" },
-      { label: "Client Stories", href: "#quotes" },
-      { label: "FAQ", href: "#faq" },
+      { label: "The Crew", href: "/team" },
+      { label: "Join the Walk", href: "/community" },
+      { label: "Client Stories", href: "/testimonials" },
+      { label: "FAQ", href: "/faq" },
     ],
   },
   {
     title: "LEGAL",
     links: [
-      { label: "Fair Use", href: "/terms" },
+      { label: "Fair Use", href: "/fair-use" },
       { label: "Terms & Conditions", href: "/terms" },
-      { label: "Subprocessors", href: "/privacy" },
+      { label: "Subprocessors", href: "/subprocessors" },
       { label: "Privacy Policy", href: "/privacy" },
     ],
   },
 ];
 
 const socialIcons = [
-  { icon: Facebook01Icon, label: "Facebook", href: "#contact" },
-  { icon: NewTwitterIcon, label: "Twitter", href: "#contact" },
-  { icon: InstagramIcon, label: "Instagram", href: "#contact" },
-  { icon: Linkedin01Icon, label: "LinkedIn", href: "#contact" },
+  { icon: Facebook01Icon, label: "Facebook", href: "/contact" },
+  { icon: NewTwitterIcon, label: "Twitter", href: "/contact" },
+  { icon: InstagramIcon, label: "Instagram", href: "/contact" },
+  { icon: Linkedin01Icon, label: "LinkedIn", href: "/contact" },
 ];
 
 const imageReveal: Variants = {

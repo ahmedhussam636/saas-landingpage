@@ -144,7 +144,7 @@ const PrismaHero = ({ onMessageClick }: PrismaHeroProps = {}) => {
                 }}
               >
                 {isAr
-                  ? "كودلي شبكة تجمع المصممين ومهندسي البرمجيات الشغوفين ببناء منتجات سحابية مبتكرة، يجمعنا الشغف لإطلاق أفكار تبدو واضحة، سريعة ومصممة لتدوم."
+                  ? "كودلي استوديو يجمع المصممين ومهندسي البرمجيات لبناء منتجات رقمية متقنة، تنطلق بسرعة وتجمع بين وضوح التجربة وقوة الأداء."
                   : "Codly is a worldwide network of visual artists, filmmakers and storytellers bound not by place, status or labels but by passion and hunger to unlock potential through our unique perspectives."}
               </motion.p>
 

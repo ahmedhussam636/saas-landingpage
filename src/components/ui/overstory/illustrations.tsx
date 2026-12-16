@@ -95,7 +95,7 @@ export function CaseMock({ mock, name }: { mock?: OvsMock; name: string }) {
       <div className="ovs-mock ovs-mock-phone" data-mock>
         <div className="ovs-phone-notch" />
         <p className="ovs-mk-sm">Shared balance</p>
-        <p className="ovs-mk-big">$8,240.12</p>
+        <p className="ovs-mk-big">138,400 EGP</p>
         <div className="ovs-phone-split">
           <span style={{ width: "58%" }} />
           <span style={{ width: "42%" }} />
@@ -104,7 +104,7 @@ export function CaseMock({ mock, name }: { mock?: OvsMock; name: string }) {
           <div className="ovs-mk-row" key={t}>
             <i style={{ background: ["var(--ovs-accent)", "#7d9cc4", "#c9a865"][i] }} />
             <span>{t}</span>
-            <b>{["$184", "$1,450", "$620"][i]}</b>
+            <b>{["4,200 EGP", "18,500 EGP", "12,400 EGP"][i]}</b>
           </div>
         ))}
       </div>

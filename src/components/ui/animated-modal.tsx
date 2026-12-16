@@ -97,12 +97,14 @@ export const ModalBody = ({
   children,
   className,
   still = false,
+  hideClose = false,
   dialogRef: externalRef,
   ...rest
 }: {
   children: ReactNode
   className?: string
   still?: boolean
+  hideClose?: boolean
   dialogRef?: React.RefObject<HTMLDivElement | null>
 } & React.HTMLAttributes<HTMLDivElement>) => {
   const { open, setOpen } = useModal()
@@ -114,7 +116,7 @@ export const ModalBody = ({
   const setOpenRef = useRef(setOpen)
   setOpenRef.current = setOpen
 
-  // Lock body scroll & Escape handling strictly on `open` change so scroll inside modal never jumps
+  // Lock body scroll & Escape handling strictly on `open` change
   useEffect(() => {
     if (!open) return
     const prevOverflow = document.body.style.overflow
@@ -145,10 +147,10 @@ export const ModalBody = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: still ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: still ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
           onWheel={(e) => e.stopPropagation()}
           onTouchMove={(e) => e.stopPropagation()}
-          className="fixed [perspective:1100px] [transform-style:preserve-3d] inset-0 h-full w-full flex items-center justify-center z-[120] p-3 sm:p-6"
+          className="fixed inset-0 h-full w-full flex items-center justify-center z-[120] p-3 sm:p-6"
         >
           <Overlay still={still} onClick={() => setOpenRef.current(false)} />
 
@@ -158,32 +160,29 @@ export const ModalBody = ({
             role="dialog"
             aria-modal="true"
             className={cn(
-              "relative z-50 flex flex-col w-full overflow-hidden bg-[var(--ovs-card)] text-[var(--ovs-ink)] border border-[var(--ovs-line)] rounded-[26px]",
+              "relative z-50 flex flex-col w-full max-h-[92dvh] overflow-hidden bg-[var(--ovs-card)] text-[var(--ovs-ink)] border border-[var(--ovs-line)] dark:border-white/14 rounded-[24px] shadow-[0_32px_90px_-22px_rgba(0,0,0,0.58)]",
               className,
             )}
-            style={{ transformOrigin: "50% 42%" }}
             initial={
               still
                 ? { opacity: 1 }
                 : {
                     opacity: 0,
-                    scale: 0.9,
-                    rotateX: 14,
-                    y: 36,
+                    scale: 0.965,
+                    y: 14,
                   }
             }
             animate={{
               opacity: 1,
               scale: 1,
-              rotateX: 0,
               y: 0,
               transition: still
                 ? { duration: 0 }
                 : {
                     type: "spring",
-                    stiffness: 300,
-                    damping: 26,
-                    mass: 0.85,
+                    stiffness: 340,
+                    damping: 30,
+                    mass: 0.8,
                   },
             }}
             exit={
@@ -191,22 +190,21 @@ export const ModalBody = ({
                 ? { opacity: 0, transition: { duration: 0 } }
                 : {
                     opacity: 0,
-                    scale: 0.92,
-                    rotateX: -10,
-                    y: 28,
+                    scale: 0.97,
+                    y: 10,
                     transition: {
-                      duration: 0.22,
+                      duration: 0.18,
                       ease: [0.32, 0, 0.67, 0],
                     },
                   }
             }
             {...(rest as Record<string, unknown>)}
           >
-            <CloseIcon />
+            {!hideClose ? <CloseIcon /> : null}
             <div
               ref={scrollRef}
               style={{ overscrollBehavior: "contain" }}
-              className="flex-1 overflow-y-auto overscroll-contain"
+              className="flex flex-col flex-1 min-h-0 overflow-y-auto overscroll-contain"
             >
               {children}
             </div>
@@ -225,7 +223,7 @@ export const ModalContent = ({
   className?: string
 }) => {
   return (
-    <div className={cn("flex flex-col flex-1", className)}>
+    <div className={cn("flex flex-col flex-1 min-h-0", className)}>
       {children}
     </div>
   )
@@ -263,19 +261,17 @@ const Overlay = ({
     <motion.div
       aria-hidden="true"
       onClick={onClick}
-      initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
+      initial={{ opacity: 0 }}
       animate={{
         opacity: 1,
-        backdropFilter: "blur(12px)",
-        transition: { duration: still ? 0 : 0.26, ease: [0.22, 1, 0.36, 1] },
+        transition: { duration: still ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] },
       }}
       exit={{
         opacity: 0,
-        backdropFilter: "blur(0px)",
-        transition: { duration: still ? 0 : 0.24, ease: [0.32, 0, 0.67, 0] },
+        transition: { duration: still ? 0 : 0.18, ease: [0.32, 0, 0.67, 0] },
       }}
       className={cn(
-        "fixed inset-0 h-full w-full bg-black/58 z-40",
+        "fixed inset-0 h-full w-full bg-black/62 backdrop-blur-md z-40",
         className,
       )}
     />
@@ -290,19 +286,19 @@ const CloseIcon = () => {
       type="button"
       onClick={() => setOpen(false)}
       aria-label={isAr ? "إغلاق النافذة" : "Close modal"}
-      className="absolute top-3.5 end-3.5 z-40 group flex h-10 w-10 items-center justify-center rounded-full border border-[var(--ovs-line)] bg-[var(--ovs-card)] text-[var(--ovs-ink)] shadow-[0_6px_18px_-6px_rgba(0,0,0,0.35)] transition-all duration-200 hover:bg-[var(--ovs-ink)] hover:text-[var(--ovs-paper)] hover:border-transparent lg:border-[rgba(237,241,230,0.28)] lg:bg-[rgba(12,24,14,0.88)] lg:text-[#edf1e6] lg:backdrop-blur-md lg:hover:bg-[var(--ovs-soft)] lg:hover:text-[#10150d]"
+      className="absolute top-3.5 end-3.5 z-40 group flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ovs-line)] bg-[var(--ovs-card2)] text-[var(--ovs-ink)] transition-colors duration-150 hover:border-transparent hover:bg-[var(--ovs-ink)] hover:text-[var(--ovs-paper)]"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        width="24"
-        height="24"
+        width="20"
+        height="20"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2.2"
+        strokeWidth="2.1"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="h-4.5 w-4.5 group-hover:scale-110 group-hover:rotate-90 transition-transform duration-200"
+        className="h-4 w-4 group-hover:rotate-90 transition-transform duration-200"
       >
         <path stroke="none" d="M0 0h24v24H0z" fill="none" />
         <path d="M18 6l-12 12" />

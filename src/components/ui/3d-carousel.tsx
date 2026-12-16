@@ -99,8 +99,13 @@ const Carousel = memo(function Carousel({
     : isScreenSizeSm
       ? 1100
       : 1800
-  const faceWidth = cylinderWidth / faceCount
-  const radius = cylinderWidth / (2 * Math.PI)
+  const visualDivisor = Math.max(faceCount, 6)
+  const faceWidth = cylinderWidth / visualDivisor
+  const radius = compact
+    ? isScreenSizeSm
+      ? 132
+      : 152
+    : cylinderWidth / (2 * Math.PI)
 
   const transform = useTransform(
     rotation,
@@ -221,12 +226,12 @@ export function ThreeDPhotoCarousel({
         ? items
         : DEMO_PROJECTS.map((proj, idx) => ({
             id: `${proj.name}-${idx}`,
-            name: proj.name,
-            summary: proj.summary,
+            name: isAr && proj.nameAr ? proj.nameAr : proj.name,
+            summary: isAr && proj.summaryAr ? proj.summaryAr : proj.summary,
             image: proj.image,
             url: proj.url,
           })),
-    [items],
+    [items, isAr],
   )
 
   const [internalIndex, setInternalIndex] = useState(0)

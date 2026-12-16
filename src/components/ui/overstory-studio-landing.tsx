@@ -68,10 +68,21 @@ import { FaqSection } from "./overstory/sections/FaqSection"
 import { BentoSection } from "./overstory/sections/BentoSection"
 import { FinaleSection } from "./overstory/sections/FinaleSection"
 import { BookingModal } from "./overstory/sections/BookingModal"
+import { QuickMessageModal } from "./overstory/sections/QuickMessageModal"
 import { AboutPage } from "./overstory/sections/AboutPage"
 import { OurWorkPage } from "./overstory/sections/OurWorkPage"
 import { LegalPage } from "./overstory/sections/LegalPage"
 import { CookiePolicyPage } from "./overstory/sections/CookiePolicyPage"
+import {
+  CapabilityDetailPage,
+  StudioCommunityPage,
+  StudioContactPage,
+  StudioFaqPage,
+  StudioProcessPage,
+  StudioServicesPage,
+  StudioTeamPage,
+  StudioTestimonialsPage,
+} from "./overstory/sections/FooterDedicatedPages"
 import AlertCookieNotice from "@/components/ui/cookie-notice"
 import Skiper39 from "@/components/ui/skiper39"
 import Footer27 from "@/components/watermelon-ui/footer-27"
@@ -115,7 +126,7 @@ export default function OverstoryStudioLanding({
   cta = DEFAULT_CTA,
   footer = DEFAULT_FOOTER,
   email = "hello@codly.studio",
-  currency = "$",
+  currency = "EGP",
   season = "summer",
   photo = OVS_PHOTO,
   seed = 7,
@@ -188,14 +199,47 @@ export default function OverstoryStudioLanding({
   const [mailState, setMailState] = React.useState("idle" as "idle" | "sending" | "done" | "error" | "invalid")
   const [caseIdx, setCaseIdx] = React.useState(0)
   const [bookingFrom, setBookingFrom] = React.useState<string | null>(null)
-  type PageKey = "home" | "about" | "work" | "terms" | "privacy" | "cookies"
+  const [quickMessageFrom, setQuickMessageFrom] = React.useState<string | null>(null)
+  type PageKey =
+    | "home"
+    | "about"
+    | "work"
+    | "services"
+    | "process"
+    | "contact"
+    | "brand-identity"
+    | "product-design"
+    | "design-systems"
+    | "engineering"
+    | "team"
+    | "community"
+    | "testimonials"
+    | "faq"
+    | "fair-use"
+    | "terms"
+    | "subprocessors"
+    | "privacy"
+    | "cookies"
   const location = useLocation()
   const navigate = useNavigate()
   const page: PageKey = React.useMemo(() => {
     const p = location.pathname
     if (p === "/about") return "about"
     if (p === "/work" || p === "/our-work") return "work"
+    if (p === "/services") return "services"
+    if (p === "/process") return "process"
+    if (p === "/contact") return "contact"
+    if (p === "/brand-identity") return "brand-identity"
+    if (p === "/product-design") return "product-design"
+    if (p === "/design-systems") return "design-systems"
+    if (p === "/engineering") return "engineering"
+    if (p === "/team") return "team"
+    if (p === "/community") return "community"
+    if (p === "/testimonials") return "testimonials"
+    if (p === "/faq") return "faq"
+    if (p === "/fair-use") return "fair-use"
     if (p === "/terms") return "terms"
+    if (p === "/subprocessors") return "subprocessors"
     if (p === "/privacy") return "privacy"
     if (p === "/cookie-policy" || p === "/cookies") return "cookies"
     return "home"
@@ -216,21 +260,73 @@ export default function OverstoryStudioLanding({
           home: {
             title: `${brand} — تصميم وهندسة لمشاريع البرمجيات السحابية الناشئة`,
             description:
-              "فريق سينيور للتصميم والهندسة لمشاريع البرمجيات السحابية والذكاء الاصطناعي. نطلق الهوية وواجهة المنتج والكود الإنتاجي في أسابيع.",
+              "فريق متمرّس للتصميم والهندسة لمشاريع البرمجيات السحابية والذكاء الاصطناعي. نطلق الهوية وواجهة المنتج والكود الإنتاجي في أسابيع.",
           },
           about: {
             title: `من نحن — ${brand} استوديو تصميم وهندسة البرمجيات السحابية`,
             description:
-              "تعرّف على الفريق السينيور في مصر وعن بُعد الذي يجمع الهوية وتصميم المنتجات وتطوير TypeScript لمؤسسي البرمجيات السحابية.",
+              "تعرّف على الفريق المتكامل في مصر وعن بُعد الذي يجمع الهوية وتصميم المنتجات وتطوير TypeScript لمؤسسي البرمجيات السحابية.",
           },
           work: {
             title: `أعمالنا — استوديو ${brand}`,
             description:
-              "استكشف إطلاقات مختارة في البرمجيات السحابية والذكاء الاصطناعي والفينتك من تصميم وهندسة كودلي.",
+              "استكشف إطلاقات مختارة في البرمجيات السحابية والذكاء الاصطناعي والتقنية المالية من تصميم وهندسة كودلي.",
+          },
+          services: {
+            title: `الخدمات — ${brand}`,
+            description: `باقات الهوية وتصميم المنتجات وهندسة البرمجيات المتكاملة من استوديو ${brand}.`,
+          },
+          process: {
+            title: `كيف نعمل — ${brand}`,
+            description: `منهجية التنفيذ السريع في ${brand} من الفكرة إلى الإطلاق خلال 8 أسابيع.`,
+          },
+          contact: {
+            title: `تواصل معنا — ${brand}`,
+            description: `تواصل مباشرة مع فريق ومؤسسي ${brand} لبدء مشروعك الرقمي.`,
+          },
+          "brand-identity": {
+            title: `الهوية والعلامة التجارية — ${brand}`,
+            description: `تصميم الهوية البصرية ونظام الألوان والخطوط لمنتجك في ${brand}.`,
+          },
+          "product-design": {
+            title: `تصميم المنتجات (UI/UX) — ${brand}`,
+            description: `تصميم تجارب الاستخدام وواجهات التطبيقات والويب في ${brand}.`,
+          },
+          "design-systems": {
+            title: `أنظمة التصميم — ${brand}`,
+            description: `مكتبات مكونات Figma و TypeScript متكاملة من ${brand}.`,
+          },
+          engineering: {
+            title: `هندسة متكاملة — ${brand}`,
+            description: `تطوير الويب وتطبيقات الجوال Flutter وخوادم .NET في ${brand}.`,
+          },
+          team: {
+            title: `الفريق — ${brand}`,
+            description: `تعرّف على المصممين والمهندسين في استوديو ${brand}.`,
+          },
+          community: {
+            title: `مجتمع ${brand} — انضم إلينا`,
+            description: `اشترك ببريدك الإلكتروني للانضمام لمجتمع المؤسسين في ${brand}.`,
+          },
+          testimonials: {
+            title: `قصص العملاء — ${brand}`,
+            description: `آراء وتجارب المؤسسين مع فريق ${brand}.`,
+          },
+          faq: {
+            title: `الأسئلة الشائعة — ${brand}`,
+            description: `إجابات مباشرة حول الأسعار وملكية الكود والعمل مع ${brand}.`,
+          },
+          "fair-use": {
+            title: `الاستخدام العادل — ${brand}`,
+            description: `سياسة الاستخدام العادل وإيقاع العمل في استوديو ${brand}.`,
           },
           terms: {
             title: `الشروط والأحكام — ${brand}`,
-            description: `الشروط الواضحة التي تحكم سبرينتات ${brand} وباقات الشراكة وحقوق الملكية الفكرية والسرية.`,
+            description: `الشروط الواضحة التي تحكم باقات العمل في ${brand} وحقوق الملكية الفكرية والسرية.`,
+          },
+          subprocessors: {
+            title: `المعالجون الفرعيون — ${brand}`,
+            description: `الأدوات ومزودو البنية التحتية المعتمدون لدى استوديو ${brand}.`,
           },
           privacy: {
             title: `سياسة الخصوصية — ${brand}`,
@@ -257,9 +353,61 @@ export default function OverstoryStudioLanding({
             description:
               "Explore selected SaaS, AI, and fintech launches crafted end-to-end by Codly Studio.",
           },
+          services: {
+            title: `Services — ${brand} Studio`,
+            description: `Full-stack product design, branding, and engineering sprints by ${brand}.`,
+          },
+          process: {
+            title: `How We Work — ${brand} Studio`,
+            description: `See how ${brand} ships from napkin sketch to production launch in eight weeks.`,
+          },
+          contact: {
+            title: `Contact — ${brand} Studio`,
+            description: `Reach the ${brand} engineering and design team directly to scope your product.`,
+          },
+          "brand-identity": {
+            title: `Brand & Identity — ${brand} Studio`,
+            description: `Visual identity, marks, and launch direction crafted for software startups by ${brand}.`,
+          },
+          "product-design": {
+            title: `Product Design — ${brand} Studio`,
+            description: `UI/UX workflows, high-craft interfaces, and prototypes built by ${brand}.`,
+          },
+          "design-systems": {
+            title: `Design Systems — ${brand} Studio`,
+            description: `Token-driven Figma & TypeScript component systems built by ${brand}.`,
+          },
+          engineering: {
+            title: `Full-Stack Engineering — ${brand} Studio`,
+            description: `Production React, Next.js, Flutter mobile & .NET APIs engineered by ${brand}.`,
+          },
+          team: {
+            title: `The Crew — ${brand} Studio`,
+            description: `Meet the designers and engineers behind ${brand} Studio.`,
+          },
+          community: {
+            title: `Join the Walk — ${brand} Community`,
+            description: `Subscribe with your email to join the ${brand} community crowd.`,
+          },
+          testimonials: {
+            title: `Client Stories — ${brand} Studio`,
+            description: `Verified founder testimonials and outcomes from shipping with ${brand}.`,
+          },
+          faq: {
+            title: `FAQ — ${brand} Studio`,
+            description: `Answers on ${brand} Studio pricing, sprints, and full IP ownership.`,
+          },
+          "fair-use": {
+            title: `Fair Use Policy — ${brand}`,
+            description: `Sprint cadence, revision fairness, and acceptable use rules at ${brand} Studio.`,
+          },
           terms: {
             title: `Terms & Conditions — ${brand}`,
             description: `Plain-English terms governing ${brand} Studio sprints, Product Partner subscriptions, IP ownership, billing, and confidentiality.`,
+          },
+          subprocessors: {
+            title: `Subprocessors — ${brand}`,
+            description: `Verified design, code, hosting, and billing vendors used by ${brand} Studio.`,
           },
           privacy: {
             title: `Privacy Policy — ${brand}`,
@@ -318,8 +466,21 @@ export default function OverstoryStudioLanding({
       "#about-page": { page: "about", path: "/about" },
       "/work": { page: "work", path: "/work" },
       "/our-work": { page: "work", path: "/work" },
+      "/services": { page: "services", path: "/services" },
+      "/process": { page: "process", path: "/process" },
+      "/contact": { page: "contact", path: "/contact" },
+      "/brand-identity": { page: "brand-identity", path: "/brand-identity" },
+      "/product-design": { page: "product-design", path: "/product-design" },
+      "/design-systems": { page: "design-systems", path: "/design-systems" },
+      "/engineering": { page: "engineering", path: "/engineering" },
+      "/team": { page: "team", path: "/team" },
+      "/community": { page: "community", path: "/community" },
+      "/testimonials": { page: "testimonials", path: "/testimonials" },
+      "/faq": { page: "faq", path: "/faq" },
+      "/fair-use": { page: "fair-use", path: "/fair-use" },
       "/terms": { page: "terms", path: "/terms" },
       "#terms": { page: "terms", path: "/terms" },
+      "/subprocessors": { page: "subprocessors", path: "/subprocessors" },
       "/privacy": { page: "privacy", path: "/privacy" },
       "#privacy": { page: "privacy", path: "/privacy" },
       "/cookie-policy": { page: "cookies", path: "/cookie-policy" },
@@ -383,6 +544,7 @@ export default function OverstoryStudioLanding({
   }, [page, still])
 
   const closeBooking = React.useCallback(() => setBookingFrom(null), [])
+  const closeQuickMessage = React.useCallback(() => setQuickMessageFrom(null), [])
 
   const book = React.useCallback((from: string) => (e: React.MouseEvent) => {
     e.preventDefault()
@@ -391,7 +553,20 @@ export default function OverstoryStudioLanding({
       onBook(from)
       return
     }
-    setBookingFrom(from)
+    const quickMessageTriggers = new Set([
+      "faq",
+      "legal-privacy",
+      "legal-terms",
+      "legal-cookies",
+      "contact-page",
+    ])
+    if (quickMessageTriggers.has(from)) {
+      setBookingFrom(null)
+      setQuickMessageFrom(from)
+    } else {
+      setQuickMessageFrom(null)
+      setBookingFrom(from)
+    }
   }, [onBook])
 
   // nav: crisp canopy -> scrolled glass -> solid pill, hysteresis hide/show, accurate scroll-spy across lazy sections
@@ -691,10 +866,279 @@ export default function OverstoryStudioLanding({
             }
           />
           <Route
+            path="/services"
+            element={
+              <>
+                <StudioServicesPage
+                  uid={uid}
+                  brand={brand}
+                  scheme={scheme}
+                  setOverride={setOverride}
+                  cases={wk?.items}
+                  stats={effectiveStats}
+                  steps={pr?.steps}
+                  svc={svc}
+                  svcItems={svcItems}
+                  svcOpen={svcOpen}
+                  setSvcOpen={setSvcOpen}
+                  svcHover={svcHover}
+                  setSvcHover={setSvcHover}
+                  go={go}
+                  book={book}
+                />
+                <FinaleSection
+                  uid={uid + "svc"}
+                  cta={effectiveCta}
+                  usePhoto={usePhoto}
+                  photo={photo}
+                  season={season}
+                  scheme={scheme}
+                  seed={seed}
+                  pal={pal}
+                  email={email}
+                  copied={copied}
+                  copyEmail={copyEmail}
+                  book={book}
+                  onBook={onBook}
+                />
+              </>
+            }
+          />
+          <Route
+            path="/process"
+            element={
+              <>
+                <StudioProcessPage
+                  uid={uid}
+                  pr={pr}
+                  seed={seed}
+                  qs={qs}
+                  curQuote={curQuote}
+                  quote={quote}
+                  setQuote={setQuote}
+                  quotePaused={quotePaused}
+                  setQuotePaused={setQuotePaused}
+                  still={still}
+                  usePhoto={usePhoto}
+                  photo={photo}
+                  season={season}
+                  pal={pal}
+                  setPhotoFail={setPhotoFail}
+                  go={go}
+                  book={book}
+                />
+                <FinaleSection
+                  uid={uid + "pr"}
+                  cta={effectiveCta}
+                  usePhoto={usePhoto}
+                  photo={photo}
+                  season={season}
+                  scheme={scheme}
+                  seed={seed}
+                  pal={pal}
+                  email={email}
+                  copied={copied}
+                  copyEmail={copyEmail}
+                  book={book}
+                  onBook={onBook}
+                />
+              </>
+            }
+          />
+          <Route
+            path="/contact"
+            element={
+              <StudioContactPage
+                uid={uid}
+                brand={brand}
+                email={email}
+                copied={copied}
+                copyEmail={copyEmail}
+                go={go}
+                book={book}
+              />
+            }
+          />
+          {(["brand-identity", "product-design", "design-systems", "engineering"] as const).map((cap) => (
+            <Route
+              key={cap}
+              path={"/" + cap}
+              element={
+                <>
+                  <CapabilityDetailPage capability={cap} uid={uid} go={go} book={book} />
+                  <FinaleSection
+                    uid={uid + cap}
+                    cta={effectiveCta}
+                    usePhoto={usePhoto}
+                    photo={photo}
+                    season={season}
+                    scheme={scheme}
+                    seed={seed}
+                    pal={pal}
+                    email={email}
+                    copied={copied}
+                    copyEmail={copyEmail}
+                    book={book}
+                    onBook={onBook}
+                  />
+                </>
+              }
+            />
+          ))}
+          <Route
+            path="/team"
+            element={
+              <>
+                <StudioTeamPage uid={uid} brand={brand} still={still} go={go} book={book} />
+                <FinaleSection
+                  uid={uid + "tm"}
+                  cta={effectiveCta}
+                  usePhoto={usePhoto}
+                  photo={photo}
+                  season={season}
+                  scheme={scheme}
+                  seed={seed}
+                  pal={pal}
+                  email={email}
+                  copied={copied}
+                  copyEmail={copyEmail}
+                  book={book}
+                  onBook={onBook}
+                />
+              </>
+            }
+          />
+          <Route
+            path="/community"
+            element={
+              <>
+                <StudioCommunityPage
+                  uid={uid}
+                  qs={qs}
+                  curQuote={curQuote}
+                  quote={quote}
+                  setQuote={setQuote}
+                  quotePaused={quotePaused}
+                  setQuotePaused={setQuotePaused}
+                  still={still}
+                  usePhoto={usePhoto}
+                  photo={photo}
+                  season={season}
+                  seed={seed}
+                  pal={pal}
+                  setPhotoFail={setPhotoFail}
+                  go={go}
+                  book={book}
+                />
+                <FinaleSection
+                  uid={uid + "cm"}
+                  cta={effectiveCta}
+                  usePhoto={usePhoto}
+                  photo={photo}
+                  season={season}
+                  scheme={scheme}
+                  seed={seed}
+                  pal={pal}
+                  email={email}
+                  copied={copied}
+                  copyEmail={copyEmail}
+                  book={book}
+                  onBook={onBook}
+                />
+              </>
+            }
+          />
+          <Route
+            path="/testimonials"
+            element={
+              <>
+                <StudioTestimonialsPage uid={uid} still={still} go={go} book={book} />
+                <FinaleSection
+                  uid={uid + "tsm"}
+                  cta={effectiveCta}
+                  usePhoto={usePhoto}
+                  photo={photo}
+                  season={season}
+                  scheme={scheme}
+                  seed={seed}
+                  pal={pal}
+                  email={email}
+                  copied={copied}
+                  copyEmail={copyEmail}
+                  book={book}
+                  onBook={onBook}
+                />
+              </>
+            }
+          />
+          <Route
+            path="/faq"
+            element={
+              <>
+                <StudioFaqPage
+                  uid={uid}
+                  fq={fq}
+                  faqOpen={faqOpen}
+                  setFaqOpen={setFaqOpen}
+                  copied={copied}
+                  email={email}
+                  copyEmail={copyEmail}
+                  go={go}
+                  book={book}
+                />
+                <FinaleSection
+                  uid={uid + "fq"}
+                  cta={effectiveCta}
+                  usePhoto={usePhoto}
+                  photo={photo}
+                  season={season}
+                  scheme={scheme}
+                  seed={seed}
+                  pal={pal}
+                  email={email}
+                  copied={copied}
+                  copyEmail={copyEmail}
+                  book={book}
+                  onBook={onBook}
+                />
+              </>
+            }
+          />
+          <Route
+            path="/fair-use"
+            element={
+              <LegalPage
+                mode="fair-use"
+                uid={uid}
+                brand={brand}
+                email={email}
+                copied={copied}
+                copyEmail={copyEmail}
+                go={go}
+                book={book}
+              />
+            }
+          />
+          <Route
             path="/terms"
             element={
               <LegalPage
                 mode="terms"
+                uid={uid}
+                brand={brand}
+                email={email}
+                copied={copied}
+                copyEmail={copyEmail}
+                go={go}
+                book={book}
+              />
+            }
+          />
+          <Route
+            path="/subprocessors"
+            element={
+              <LegalPage
+                mode="subprocessors"
                 uid={uid}
                 brand={brand}
                 email={email}
@@ -815,6 +1259,7 @@ export default function OverstoryStudioLanding({
                   copied={copied}
                   email={email}
                   copyEmail={copyEmail}
+                  book={book}
                 />
                 <BentoSection
                   uid={uid}
@@ -859,6 +1304,22 @@ export default function OverstoryStudioLanding({
         currency={currency}
         still={still}
         onClose={closeBooking}
+        onSwitchToMessage={() => {
+          setBookingFrom(null)
+          setQuickMessageFrom("switched")
+        }}
+      />
+      <QuickMessageModal
+        open={quickMessageFrom !== null}
+        triggerFrom={quickMessageFrom}
+        brand={brand}
+        email={email}
+        still={still}
+        onClose={closeQuickMessage}
+        onSwitchToProject={() => {
+          setQuickMessageFrom(null)
+          setBookingFrom("project-scope")
+        }}
       />
       </div>
       {ft ? (

@@ -31,7 +31,7 @@ export type OvsCase = {
 
 export type OvsStep = { name: string; when: string; title: string; text: string }
 
-export type OvsQuote = { quote: string; name: string; role: string; mark?: OvsMark }
+export type OvsQuote = { quote: string; name: string; role: string; mark?: OvsMark; avatar?: string }
 
 export type OvsPlan = {
   name: string

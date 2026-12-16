@@ -212,22 +212,23 @@ export function Magnet({ children, className, onClick, href, label, style }: { c
 export function Price({ value, currency, still }: { value: number; currency: string; still: boolean }) {
   const ref = React.useRef(null as HTMLSpanElement | null)
   const last = React.useRef(value)
+  const prefix = /[a-zA-Z]$/.test(currency.trim()) ? `${currency.trim()} ` : currency
   React.useEffect(() => {
     const el = ref.current
     if (!el) return
     const from = last.current
     last.current = value
     if (still || from === value) {
-      el.textContent = currency + formatNumber(value)
+      el.textContent = prefix + formatNumber(value)
       return
     }
     const o = { v: from }
-    const t = gsap.to(o, { v: value, duration: 0.7, ease: "expo.out", onUpdate: () => (el.textContent = currency + formatNumber(Math.round(o.v))) })
+    const t = gsap.to(o, { v: value, duration: 0.7, ease: "expo.out", onUpdate: () => (el.textContent = prefix + formatNumber(Math.round(o.v))) })
     return () => {
       t.kill()
     }
-  }, [value, currency, still])
-  return <span ref={ref}>{currency + formatNumber(value)}</span>
+  }, [value, prefix, still])
+  return <span ref={ref}>{prefix + formatNumber(value)}</span>
 }
 
 export function Clock({ timeZone }: { timeZone: string }) {

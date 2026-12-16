@@ -12,7 +12,7 @@ interface LegalClause {
   bullets?: string[]
 }
 
-export type LegalMode = "terms" | "privacy"
+export type LegalMode = "terms" | "privacy" | "fair-use" | "subprocessors"
 
 interface LegalPageProps {
   mode: LegalMode
@@ -190,7 +190,7 @@ function getArTermsClauses(brand: string, email: string): LegalClause[] {
       ],
       bullets: [
         "إيقاف أو إلغاء أي اشتراك شهري قبل موعد التجديد دون أي غرامة.",
-        "تُفوتر سباقات الإطلاق الثابتة بنسبة 50% عند البدء و50% عند التسليم النهائي للكود والتصميم.",
+        "تُفوتر باقات الإطلاق الثابتة بنسبة 50% عند البدء و50% عند التسليم النهائي للكود والتصميم.",
       ],
     },
     {
@@ -200,7 +200,7 @@ function getArTermsClauses(brand: string, email: string): LegalClause[] {
       summary: "خارطة طريقك وكودك وأبحاثك تبقى سرية لدى الطرفين",
       paragraphs: [
         `يلتزم كل من ${brand} والعميل بحماية الخطط غير المعلنة وخارطة المنتج والكود المصدري وبيانات الدخول وأبحاث المستخدمين المتبادلة خلال الاستكشاف والتنفيذ.`,
-        "يقتصر الوصول إلى مستودعاتك وتحليلاتك ومساحات التصميم حصراً على المهندسين والمصممين السينيور المخصصين لفريقك.",
+        "يقتصر الوصول إلى مستودعاتك وتحليلاتك ومساحات التصميم حصراً على المهندسين والمصممين المتخصصين المخصصين لفريقك.",
       ],
     },
     {
@@ -278,6 +278,178 @@ function getArPrivacyClauses(brand: string, email: string): LegalClause[] {
   ]
 }
 
+function getFairUseClauses(brand: string, email: string): LegalClause[] {
+  return [
+    {
+      id: "sprint-cadence",
+      num: "01",
+      title: "Active requests & daily cadence",
+      summary: "One focused stream per sprint pod so quality never drops",
+      paragraphs: [
+        `Our Product Partner and Sprint engagements are designed around sustainable, deep-focus execution. Depending on your selected tier, ${brand} actively advances one or two priority workstreams at a time with daily staging updates and Friday demos.`,
+        "You can queue as many upcoming ideas or backlog tickets as you like; as soon as an active deliverable ships or moves to review, we pull the next highest-priority ticket straight into motion.",
+      ],
+      bullets: [
+        "Focused Launch Package: 1 active stream, rapid 2–3 week fixed-scope execution.",
+        "Design + Engineering Duo: 2 parallel tracks across Figma UI and production code.",
+        "Dedicated Full-Stack Team: full web, mobile, and API cadence with shared Slack.",
+      ],
+    },
+    {
+      id: "revisions",
+      num: "02",
+      title: "Reasonable revisions & scope changes",
+      summary: "Iterate freely inside your brief—major pivots get re-scoped transparently",
+      paragraphs: [
+        "Feedback and polish loops within the agreed milestone are always included at no extra cost. If product strategy shifts mid-sprint into an entirely new feature set or architecture, we pause, write an updated sprint estimate together, and proceed only with your sign-off.",
+      ],
+    },
+    {
+      id: "acceptable-use",
+      num: "03",
+      title: "Acceptable site & sandbox use",
+      summary: "No automated scraping, abuse of contact forms, or unauthorized copying",
+      paragraphs: [
+        `When browsing the ${brand} website, testing interactive demos, or submitting briefs through our project inquiry modal, you agree not to send automated spam, probe endpoints for vulnerabilities without written permission, or republish studio illustrations as stock assets.`,
+      ],
+    },
+    {
+      id: "fair-questions",
+      num: "04",
+      title: "Questions & procurement reviews",
+      summary: "Need tailored terms? Email us directly anytime",
+      paragraphs: [
+        `If your team needs custom SLA clauses or procurement clarifications alongside this Fair Use policy, reach out to ${email} and a founder will review it with you directly.`,
+      ],
+    },
+  ]
+}
+
+function getArFairUseClauses(brand: string, email: string): LegalClause[] {
+  return [
+    {
+      id: "sprint-cadence",
+      num: "01",
+      title: "إيقاع العمل والطلبات النشطة",
+      summary: "مسار عمل مركّز في كل مرحلة لضمان أعلى جودة تنفيذ",
+      paragraphs: [
+        `تعتمد باقات العمل في ${brand} على تنفيذ مركز وعالي الجودة. وفق الخطة المختارة، يعمل فريقنا على مسار أو مسارين نشطين في الوقت ذاته مع معاينات يومية وعرض أسبوعي كل جمعة.`,
+        "يمكنك إضافة ما تشاء من المهام والأفكار في قائمة الانتظار، وبمجرد تسليم المهمة الحالية ننتقل مباشرة إلى الأولوية التالية دون توقف.",
+      ],
+      bullets: [
+        "حزمة الإطلاق المركّزة: مسار عمل واحد متسارع خلال 2–3 أسابيع.",
+        "ثنائي التصميم والهندسة: مساران متوازيان بين واجهات Figma والكود الإنتاجي.",
+        "الفريق المتكامل المتفرغ: تطوير ويب وموبايل وواجهات برمجية بتواصل يومي.",
+      ],
+    },
+    {
+      id: "revisions",
+      num: "02",
+      title: "التعديلات وتغيير النطاق",
+      summary: "تحسينات حرة ضمن النطاق المتفق عليه، وتقدير واضح لأي توسّع جديد",
+      paragraphs: [
+        "جميع جولات المراجعة وتحسين التفاصيل ضمن المخرج المتفق عليه مشمولة بالكامل. وإذا تغيّر مسار المنتج جذرياً في منتصف المرحلة، نتفق معك بشفافية على خطة سبرينت محدثة قبل التنفيذ.",
+      ],
+    },
+    {
+      id: "acceptable-use",
+      num: "03",
+      title: "الاستخدام العادل للموقع والنماذج",
+      summary: "عدم إساءة استخدام نماذج التواصل أو نسخ الأصول البصرية",
+      paragraphs: [
+        `عند تصفح موقع ${brand} أو تجربة العروض التفاعلية أو إرسال طلب مشروع، يُمنع إرسال رسائل آلية مزعجة أو محاولة اختبار ثغرات الموقع دون إذن مكتوب أو إعادة بيع الرسوم التوضيحية الخاصة بالاستوديو.`,
+      ],
+    },
+    {
+      id: "fair-questions",
+      num: "04",
+      title: "الاستفسارات والمراجعات التعاقدية",
+      summary: "هل تحتاج إلى شروط مستوى خدمة مخصصة؟ تواصل معنا مباشرة",
+      paragraphs: [
+        `إذا كان فريقك يحتاج إلى بنود مستوى خدمة مخصصة (SLA)، راسلنا عبر ${email} وسيرد عليك أحد المؤسسين مباشرة.`,
+      ],
+    },
+  ]
+}
+
+function getSubprocessorsClauses(brand: string, email: string): LegalClause[] {
+  return [
+    {
+      id: "core-philosophy",
+      num: "01",
+      title: "Client-owned infrastructure first",
+      summary: "Your code, designs and production databases stay in your own accounts",
+      paragraphs: [
+        `${brand} builds directly inside your own GitHub organization, Figma workspace, cloud hosting, and database providers whenever possible. Subprocessors listed here are strictly used for internal studio coordination, staging previews, and billing.`,
+      ],
+    },
+    {
+      id: "engineering-design-vendors",
+      num: "02",
+      title: "Verified design, code & hosting partners",
+      summary: "Enterprise encryption in transit and at rest across every tool",
+      paragraphs: [
+        "When temporary studio workspaces or staging previews are needed prior to handover, we rely exclusively on vetted SaaS infrastructure providers:",
+      ],
+      bullets: [
+        "GitHub (Microsoft) — Source code repositories & CI/CD workflows (USA / Global EU-SCCs).",
+        "Vercel — Edge staging previews and frontend web deployment (Global Edge Network).",
+        "Figma — Collaborative UI design systems, prototypes & asset inspection (USA).",
+        "Google Workspace — Founder email correspondence and scheduled calls (Global).",
+        "Stripe — Encrypted invoice processing and recurring partner billing (Global).",
+      ],
+    },
+    {
+      id: "vendor-changes",
+      num: "03",
+      title: "Notifications & custom security agreements",
+      summary: "Request a signed DPA or restrict tools for your workspace anytime",
+      paragraphs: [
+        `If your compliance team requires zero external staging previews or a dedicated regional cloud setup, we adapt immediately at kickoff. Write to ${email} for our latest compliance summary or DPA signature.`,
+      ],
+    },
+  ]
+}
+
+function getArSubprocessorsClauses(brand: string, email: string): LegalClause[] {
+  return [
+    {
+      id: "core-philosophy",
+      num: "01",
+      title: "البنية التحتية المملوكة للعميل أولاً",
+      summary: "كودك وتصميماتك وقواعد بياناتك تعيش داخل حساباتك الخاصة",
+      paragraphs: [
+        `يعمل فريق ${brand} مباشرة داخل حساباتك في GitHub و Figma والاستضافة السحابية كلما أمكن ذلك. تُستخدم الأدوات المدرجة أدناه فقط للتنسيق الداخلي ومعاينات التشغيل المؤقتة والفوترة.`,
+      ],
+    },
+    {
+      id: "engineering-design-vendors",
+      num: "02",
+      title: "شركاء الهندسة والتصميم والاستضافة المعتمدون",
+      summary: "تشفير كامل أثناء النقل والتخزين عبر جميع الأدوات",
+      paragraphs: [
+        "عند الحاجة لبيئات معاينة أو تواصل مؤقتة قبل التسليم الكامل، نعتمد حصراً على مزودي خدمات موثوقين:",
+      ],
+      bullets: [
+        "GitHub — إدارة الشيفرة البرمجية ومسارات النشر التلقائي (CI/CD).",
+        "Vercel — استضافة معاينات الواجهات الأمامية وبيئات الاختبار.",
+        "Figma — تصميم واجهات المستخدم وأنظمة التصميم التفاعلية.",
+        "Google Workspace — المراسلات الرسمية وجدولة مكالمات المؤسسين.",
+        "Stripe — معالجة الفواتير والمدفوعات المشفرة بأمان عالٍ.",
+      ],
+    },
+    {
+      id: "vendor-changes",
+      num: "03",
+      title: "اتفاقيات الخصوصية وتخصيص بيئة العمل",
+      summary: "اطلب اتفاقية معالجة بيانات (DPA) أو تقييد أدوات معينة في أي وقت",
+      paragraphs: [
+        `إذا كانت سياسة الأمان في شركتك تتطلب استضافة إقليمية محددة أو العمل حصراً عبر بيئتكم المغلقة، نلتزم بذلك منذ اليوم الأول. راسلنا على ${email} لأي طلبات امتثال.`,
+      ],
+    },
+  ]
+}
+
 export function LegalPage({
   mode,
   uid,
@@ -291,6 +463,8 @@ export function LegalPage({
   const { isAr } = useLanguage()
   const clauses = React.useMemo(() => {
     if (mode === "terms") return isAr ? getArTermsClauses(brand, email) : getTermsClauses(brand, email)
+    if (mode === "fair-use") return isAr ? getArFairUseClauses(brand, email) : getFairUseClauses(brand, email)
+    if (mode === "subprocessors") return isAr ? getArSubprocessorsClauses(brand, email) : getSubprocessorsClauses(brand, email)
     return isAr ? getArPrivacyClauses(brand, email) : getPrivacyClauses(brand, email)
   }, [mode, brand, email, isAr])
 
@@ -328,18 +502,34 @@ export function LegalPage({
   const kickerText = isAr
     ? mode === "terms"
       ? "التعاقدات واستخدام الموقع"
-      : "البيانات والتخزين المحلي"
+      : mode === "fair-use"
+        ? "إيقاع العمل والاستخدام العادل"
+        : mode === "subprocessors"
+          ? "البنية التحتية وشركاء البيانات"
+          : "البيانات والتخزين المحلي"
     : mode === "terms"
       ? "Engagements and site use"
-      : "Data and browser storage"
+      : mode === "fair-use"
+        ? "Sprint cadence and acceptable use"
+        : mode === "subprocessors"
+          ? "Infrastructure & vetted vendors"
+          : "Data and browser storage"
 
   const headingText = isAr
     ? mode === "terms"
       ? "الشروط والأحكام"
-      : "ما الذي نجمعه ولماذا وكيف تزيله"
+      : mode === "fair-use"
+        ? "سياسة الاستخدام العادل"
+        : mode === "subprocessors"
+          ? "المعالجون الفرعيون وأمان الأدوات"
+          : "ما الذي نجمعه ولماذا وكيف تزيله"
     : mode === "terms"
       ? "Terms and conditions"
-      : "What we collect, why, and how to remove it"
+      : mode === "fair-use"
+        ? "Fair use policy"
+        : mode === "subprocessors"
+          ? "Subprocessors & infrastructure"
+          : "What we collect, why, and how to remove it"
 
   return (
     <>
@@ -369,11 +559,25 @@ export function LegalPage({
                 {isAr ? "الشروط" : "Terms"}
               </a>
               <a
+                href="#/fair-use"
+                onClick={go("/fair-use")}
+                aria-current={mode === "fair-use" ? "page" : undefined}
+              >
+                {isAr ? "الاستخدام العادل" : "Fair Use"}
+              </a>
+              <a
                 href="#/privacy"
                 onClick={go("/privacy")}
                 aria-current={mode === "privacy" ? "page" : undefined}
               >
                 {isAr ? "الخصوصية" : "Privacy"}
+              </a>
+              <a
+                href="#/subprocessors"
+                onClick={go("/subprocessors")}
+                aria-current={mode === "subprocessors" ? "page" : undefined}
+              >
+                {isAr ? "المعالجون" : "Subprocessors"}
               </a>
               <a
                 href="#/cookie-policy"
