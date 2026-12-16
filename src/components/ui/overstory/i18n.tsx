@@ -36,23 +36,27 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = React.useState<Language>(readInitialLang)
 
   const setLang = React.useCallback((next: Language) => {
-    setLangState(next)
     try {
       window.localStorage.setItem(LANG_STORAGE_KEY, next)
     } catch {
       // ignore storage errors
     }
+    React.startTransition(() => {
+      setLangState(next)
+    })
   }, [])
 
   const toggleLang = React.useCallback(() => {
-    setLangState((prev) => {
-      const next = prev === "en" ? "ar" : "en"
-      try {
-        window.localStorage.setItem(LANG_STORAGE_KEY, next)
-      } catch {
-        // ignore storage errors
-      }
-      return next
+    React.startTransition(() => {
+      setLangState((prev) => {
+        const next = prev === "en" ? "ar" : "en"
+        try {
+          window.localStorage.setItem(LANG_STORAGE_KEY, next)
+        } catch {
+          // ignore storage errors
+        }
+        return next
+      })
     })
   }, [])
 
@@ -535,15 +539,6 @@ export const AR_FOOTER = {
         { label: "تصميم المنتجات", href: "/product-design" },
         { label: "أنظمة التصميم", href: "/design-systems" },
         { label: "هندسة متكاملة", href: "/engineering" },
-      ],
-    },
-    {
-      title: "المجتمع",
-      links: [
-        { label: "الفريق", href: "/team" },
-        { label: "انضم لمجتمعنا", href: "/community" },
-        { label: "قصص العملاء", href: "/testimonials" },
-        { label: "الأسئلة الشائعة", href: "/faq" },
       ],
     },
     {

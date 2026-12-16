@@ -63,32 +63,30 @@ import { ServicesSection } from "./overstory/sections/ServicesSection"
 import { WorkSection } from "./overstory/sections/WorkSection"
 import { ProcessSection } from "./overstory/sections/ProcessSection"
 import { QuotesSection } from "./overstory/sections/QuotesSection"
-import { TestimonialsSection } from "./overstory/sections/TestimonialsSection"
 import { FaqSection } from "./overstory/sections/FaqSection"
 import { BentoSection } from "./overstory/sections/BentoSection"
 import { FinaleSection } from "./overstory/sections/FinaleSection"
-import { BookingModal } from "./overstory/sections/BookingModal"
-import { QuickMessageModal } from "./overstory/sections/QuickMessageModal"
-import { AboutPage } from "./overstory/sections/AboutPage"
-import { OurWorkPage } from "./overstory/sections/OurWorkPage"
-import { LegalPage } from "./overstory/sections/LegalPage"
-import { CookiePolicyPage } from "./overstory/sections/CookiePolicyPage"
-import {
-  CapabilityDetailPage,
-  StudioCommunityPage,
-  StudioContactPage,
-  StudioFaqPage,
-  StudioProcessPage,
-  StudioServicesPage,
-  StudioTeamPage,
-  StudioTestimonialsPage,
-} from "./overstory/sections/FooterDedicatedPages"
 import AlertCookieNotice from "@/components/ui/cookie-notice"
-import Skiper39 from "@/components/ui/skiper39"
-import Footer27 from "@/components/watermelon-ui/footer-27"
 
+const TestimonialsSection = React.lazy(() => import("./overstory/sections/TestimonialsSection").then((m) => ({ default: m.TestimonialsSection })))
+const BookingModal = React.lazy(() => import("./overstory/sections/BookingModal").then((m) => ({ default: m.BookingModal })))
+const QuickMessageModal = React.lazy(() => import("./overstory/sections/QuickMessageModal").then((m) => ({ default: m.QuickMessageModal })))
+const AboutPage = React.lazy(() => import("./overstory/sections/AboutPage").then((m) => ({ default: m.AboutPage })))
+const OurWorkPage = React.lazy(() => import("./overstory/sections/OurWorkPage").then((m) => ({ default: m.OurWorkPage })))
+const LegalPage = React.lazy(() => import("./overstory/sections/LegalPage").then((m) => ({ default: m.LegalPage })))
+const CookiePolicyPage = React.lazy(() => import("./overstory/sections/CookiePolicyPage").then((m) => ({ default: m.CookiePolicyPage })))
+const StudioServicesPage = React.lazy(() => import("./overstory/sections/FooterDedicatedPages").then((m) => ({ default: m.StudioServicesPage })))
+const StudioProcessPage = React.lazy(() => import("./overstory/sections/FooterDedicatedPages").then((m) => ({ default: m.StudioProcessPage })))
+const StudioContactPage = React.lazy(() => import("./overstory/sections/FooterDedicatedPages").then((m) => ({ default: m.StudioContactPage })))
+const CapabilityDetailPage = React.lazy(() => import("./overstory/sections/FooterDedicatedPages").then((m) => ({ default: m.CapabilityDetailPage })))
+const Skiper39 = React.lazy(() => import("@/components/ui/skiper39"))
+const Footer27 = React.lazy(() => import("@/components/watermelon-ui/footer-27"))
 const PrismaHero = React.lazy(() => import("@/components/ui/prisma-hero").then((m) => ({ default: m.PrismaHero })))
 const TeamSection = React.lazy(() => import("./overstory/sections/TeamSection").then((m) => ({ default: m.TeamSection })))
+
+const OverstoryStyleSheet = React.memo(function OverstoryStyleSheet() {
+  return <style>{OVS_CSS}</style>
+})
 
 export type {
   OverstoryStudioLandingProps,
@@ -200,6 +198,17 @@ export default function OverstoryStudioLanding({
   const [caseIdx, setCaseIdx] = React.useState(0)
   const [bookingFrom, setBookingFrom] = React.useState<string | null>(null)
   const [quickMessageFrom, setQuickMessageFrom] = React.useState<string | null>(null)
+  const [bookingMounted, setBookingMounted] = React.useState(false)
+  const [quickMessageMounted, setQuickMessageMounted] = React.useState(false)
+
+  // Warm modal chunks on idle so opening them has zero fetch delay
+  React.useEffect(() => {
+    const id = window.setTimeout(() => {
+      void import("./overstory/sections/QuickMessageModal")
+      void import("./overstory/sections/BookingModal")
+    }, 2200)
+    return () => window.clearTimeout(id)
+  }, [])
   type PageKey =
     | "home"
     | "about"
@@ -211,10 +220,6 @@ export default function OverstoryStudioLanding({
     | "product-design"
     | "design-systems"
     | "engineering"
-    | "team"
-    | "community"
-    | "testimonials"
-    | "faq"
     | "fair-use"
     | "terms"
     | "subprocessors"
@@ -233,10 +238,6 @@ export default function OverstoryStudioLanding({
     if (p === "/product-design") return "product-design"
     if (p === "/design-systems") return "design-systems"
     if (p === "/engineering") return "engineering"
-    if (p === "/team") return "team"
-    if (p === "/community") return "community"
-    if (p === "/testimonials") return "testimonials"
-    if (p === "/faq") return "faq"
     if (p === "/fair-use") return "fair-use"
     if (p === "/terms") return "terms"
     if (p === "/subprocessors") return "subprocessors"
@@ -299,22 +300,6 @@ export default function OverstoryStudioLanding({
           engineering: {
             title: `هندسة متكاملة — ${brand}`,
             description: `تطوير الويب وتطبيقات الجوال Flutter وخوادم .NET في ${brand}.`,
-          },
-          team: {
-            title: `الفريق — ${brand}`,
-            description: `تعرّف على المصممين والمهندسين في استوديو ${brand}.`,
-          },
-          community: {
-            title: `مجتمع ${brand} — انضم إلينا`,
-            description: `اشترك ببريدك الإلكتروني للانضمام لمجتمع المؤسسين في ${brand}.`,
-          },
-          testimonials: {
-            title: `قصص العملاء — ${brand}`,
-            description: `آراء وتجارب المؤسسين مع فريق ${brand}.`,
-          },
-          faq: {
-            title: `الأسئلة الشائعة — ${brand}`,
-            description: `إجابات مباشرة حول الأسعار وملكية الكود والعمل مع ${brand}.`,
           },
           "fair-use": {
             title: `الاستخدام العادل — ${brand}`,
@@ -380,22 +365,6 @@ export default function OverstoryStudioLanding({
           engineering: {
             title: `Full-Stack Engineering — ${brand} Studio`,
             description: `Production React, Next.js, Flutter mobile & .NET APIs engineered by ${brand}.`,
-          },
-          team: {
-            title: `The Crew — ${brand} Studio`,
-            description: `Meet the designers and engineers behind ${brand} Studio.`,
-          },
-          community: {
-            title: `Join the Walk — ${brand} Community`,
-            description: `Subscribe with your email to join the ${brand} community crowd.`,
-          },
-          testimonials: {
-            title: `Client Stories — ${brand} Studio`,
-            description: `Verified founder testimonials and outcomes from shipping with ${brand}.`,
-          },
-          faq: {
-            title: `FAQ — ${brand} Studio`,
-            description: `Answers on ${brand} Studio pricing, sprints, and full IP ownership.`,
           },
           "fair-use": {
             title: `Fair Use Policy — ${brand}`,
@@ -473,10 +442,6 @@ export default function OverstoryStudioLanding({
       "/product-design": { page: "product-design", path: "/product-design" },
       "/design-systems": { page: "design-systems", path: "/design-systems" },
       "/engineering": { page: "engineering", path: "/engineering" },
-      "/team": { page: "team", path: "/team" },
-      "/community": { page: "community", path: "/community" },
-      "/testimonials": { page: "testimonials", path: "/testimonials" },
-      "/faq": { page: "faq", path: "/faq" },
       "/fair-use": { page: "fair-use", path: "/fair-use" },
       "/terms": { page: "terms", path: "/terms" },
       "#terms": { page: "terms", path: "/terms" },
@@ -562,9 +527,11 @@ export default function OverstoryStudioLanding({
     ])
     if (quickMessageTriggers.has(from)) {
       setBookingFrom(null)
+      setQuickMessageMounted(true)
       setQuickMessageFrom(from)
     } else {
       setQuickMessageFrom(null)
+      setBookingMounted(true)
       setBookingFrom(from)
     }
   }, [onBook])
@@ -747,7 +714,7 @@ export default function OverstoryStudioLanding({
         data-menu={menu ? "" : undefined}
         style={style}
       >
-        <style>{OVS_CSS}</style>
+        <OverstoryStyleSheet />
         <ScrollProgressBar />
         <a className="ovs-skip" href={"#" + uid + "main"}>
           {isAr ? "تخطي إلى المحتوى" : "Skip to content"}
@@ -772,6 +739,7 @@ export default function OverstoryStudioLanding({
       />
 
       <main id={uid + "main"}>
+        <React.Suspense fallback={<div className="min-h-screen w-full" />}>
         <Routes>
           <Route
             path="/about"
@@ -869,23 +837,7 @@ export default function OverstoryStudioLanding({
             path="/services"
             element={
               <>
-                <StudioServicesPage
-                  uid={uid}
-                  brand={brand}
-                  scheme={scheme}
-                  setOverride={setOverride}
-                  cases={wk?.items}
-                  stats={effectiveStats}
-                  steps={pr?.steps}
-                  svc={svc}
-                  svcItems={svcItems}
-                  svcOpen={svcOpen}
-                  setSvcOpen={setSvcOpen}
-                  svcHover={svcHover}
-                  setSvcHover={setSvcHover}
-                  go={go}
-                  book={book}
-                />
+                <StudioServicesPage uid={uid} go={go} book={book} />
                 <FinaleSection
                   uid={uid + "svc"}
                   cta={effectiveCta}
@@ -908,25 +860,7 @@ export default function OverstoryStudioLanding({
             path="/process"
             element={
               <>
-                <StudioProcessPage
-                  uid={uid}
-                  pr={pr}
-                  seed={seed}
-                  qs={qs}
-                  curQuote={curQuote}
-                  quote={quote}
-                  setQuote={setQuote}
-                  quotePaused={quotePaused}
-                  setQuotePaused={setQuotePaused}
-                  still={still}
-                  usePhoto={usePhoto}
-                  photo={photo}
-                  season={season}
-                  pal={pal}
-                  setPhotoFail={setPhotoFail}
-                  go={go}
-                  book={book}
-                />
+                <StudioProcessPage uid={uid} go={go} book={book} />
                 <FinaleSection
                   uid={uid + "pr"}
                   cta={effectiveCta}
@@ -985,125 +919,6 @@ export default function OverstoryStudioLanding({
               }
             />
           ))}
-          <Route
-            path="/team"
-            element={
-              <>
-                <StudioTeamPage uid={uid} brand={brand} still={still} go={go} book={book} />
-                <FinaleSection
-                  uid={uid + "tm"}
-                  cta={effectiveCta}
-                  usePhoto={usePhoto}
-                  photo={photo}
-                  season={season}
-                  scheme={scheme}
-                  seed={seed}
-                  pal={pal}
-                  email={email}
-                  copied={copied}
-                  copyEmail={copyEmail}
-                  book={book}
-                  onBook={onBook}
-                />
-              </>
-            }
-          />
-          <Route
-            path="/community"
-            element={
-              <>
-                <StudioCommunityPage
-                  uid={uid}
-                  qs={qs}
-                  curQuote={curQuote}
-                  quote={quote}
-                  setQuote={setQuote}
-                  quotePaused={quotePaused}
-                  setQuotePaused={setQuotePaused}
-                  still={still}
-                  usePhoto={usePhoto}
-                  photo={photo}
-                  season={season}
-                  seed={seed}
-                  pal={pal}
-                  setPhotoFail={setPhotoFail}
-                  go={go}
-                  book={book}
-                />
-                <FinaleSection
-                  uid={uid + "cm"}
-                  cta={effectiveCta}
-                  usePhoto={usePhoto}
-                  photo={photo}
-                  season={season}
-                  scheme={scheme}
-                  seed={seed}
-                  pal={pal}
-                  email={email}
-                  copied={copied}
-                  copyEmail={copyEmail}
-                  book={book}
-                  onBook={onBook}
-                />
-              </>
-            }
-          />
-          <Route
-            path="/testimonials"
-            element={
-              <>
-                <StudioTestimonialsPage uid={uid} still={still} go={go} book={book} />
-                <FinaleSection
-                  uid={uid + "tsm"}
-                  cta={effectiveCta}
-                  usePhoto={usePhoto}
-                  photo={photo}
-                  season={season}
-                  scheme={scheme}
-                  seed={seed}
-                  pal={pal}
-                  email={email}
-                  copied={copied}
-                  copyEmail={copyEmail}
-                  book={book}
-                  onBook={onBook}
-                />
-              </>
-            }
-          />
-          <Route
-            path="/faq"
-            element={
-              <>
-                <StudioFaqPage
-                  uid={uid}
-                  fq={fq}
-                  faqOpen={faqOpen}
-                  setFaqOpen={setFaqOpen}
-                  copied={copied}
-                  email={email}
-                  copyEmail={copyEmail}
-                  go={go}
-                  book={book}
-                />
-                <FinaleSection
-                  uid={uid + "fq"}
-                  cta={effectiveCta}
-                  usePhoto={usePhoto}
-                  photo={photo}
-                  season={season}
-                  scheme={scheme}
-                  seed={seed}
-                  pal={pal}
-                  email={email}
-                  copied={copied}
-                  copyEmail={copyEmail}
-                  book={book}
-                  onBook={onBook}
-                />
-              </>
-            }
-          />
           <Route
             path="/fair-use"
             element={
@@ -1243,7 +1058,9 @@ export default function OverstoryStudioLanding({
                   pal={pal}
                   setPhotoFail={setPhotoFail}
                 />
-                <TestimonialsSection uid={uid} still={still} book={book} kickerNumber="05" />
+                <React.Suspense fallback={<div className="min-h-[540px] w-full" />}>
+                  <TestimonialsSection uid={uid} still={still} book={book} kickerNumber="05" />
+                </React.Suspense>
                 {pc ? (
                   <div data-sec="pricing">
                     <React.Suspense fallback={<div className="h-screen w-full" />}>
@@ -1289,47 +1106,62 @@ export default function OverstoryStudioLanding({
                   book={book}
                   onBook={onBook}
                 />
-                <Skiper39 uid={uid} />
+                <React.Suspense fallback={<div className="h-[640px] w-full" />}>
+                  <Skiper39 uid={uid} />
+                </React.Suspense>
               </>
             }
           />
         </Routes>
+        </React.Suspense>
       </main>
       <AlertCookieNotice still={still} onLearnMore={() => setMenu(false)} />
-      <BookingModal
-        open={bookingFrom !== null}
-        triggerFrom={bookingFrom}
-        brand={brand}
-        email={email}
-        currency={currency}
-        still={still}
-        onClose={closeBooking}
-        onSwitchToMessage={() => {
-          setBookingFrom(null)
-          setQuickMessageFrom("switched")
-        }}
-      />
-      <QuickMessageModal
-        open={quickMessageFrom !== null}
-        triggerFrom={quickMessageFrom}
-        brand={brand}
-        email={email}
-        still={still}
-        onClose={closeQuickMessage}
-        onSwitchToProject={() => {
-          setQuickMessageFrom(null)
-          setBookingFrom("project-scope")
-        }}
-      />
+      {bookingMounted ? (
+        <React.Suspense fallback={null}>
+          <BookingModal
+            open={bookingFrom !== null}
+            triggerFrom={bookingFrom}
+            brand={brand}
+            email={email}
+            currency={currency}
+            still={still}
+            onClose={closeBooking}
+            onSwitchToMessage={() => {
+              setBookingFrom(null)
+              setQuickMessageMounted(true)
+              setQuickMessageFrom("switched")
+            }}
+          />
+        </React.Suspense>
+      ) : null}
+      {quickMessageMounted ? (
+        <React.Suspense fallback={null}>
+          <QuickMessageModal
+            open={quickMessageFrom !== null}
+            triggerFrom={quickMessageFrom}
+            brand={brand}
+            email={email}
+            still={still}
+            onClose={closeQuickMessage}
+            onSwitchToProject={() => {
+              setQuickMessageFrom(null)
+              setBookingMounted(true)
+              setBookingFrom("project-scope")
+            }}
+          />
+        </React.Suspense>
+      ) : null}
       </div>
       {ft ? (
         <div dir={dir} lang={lang}>
-          <Footer27
-            brand={brand}
-            email={email}
-            onNavigate={(href, e) => go(href)(e)}
-            onBook={book}
-          />
+          <React.Suspense fallback={<div className="min-h-[560px] w-full bg-black" />}>
+            <Footer27
+              brand={brand}
+              email={email}
+              onNavigate={(href, e) => go(href)(e)}
+              onBook={book}
+            />
+          </React.Suspense>
         </div>
       ) : null}
     </MotionConfig>

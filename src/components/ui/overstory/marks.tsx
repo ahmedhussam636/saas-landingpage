@@ -72,39 +72,35 @@ export function Logo({ logo, uid }: { logo: OvsLogo; uid: string }) {
 
 // a plain space inside an inline-block letter collapses to nothing
 const NBSP = String.fromCharCode(160)
-// the serif word is set condensed, like a compressed Didone; keep in step with .ovs-morph-word
-const CONDENSE = 0.8
 const ARABIC_RE = /[\u0600-\u06FF]/
 
 export function WordMorph({ words, still }: { words: string[]; still: boolean }) {
   const [i, setI] = React.useState(0)
-  const box = React.useRef(null as HTMLSpanElement | null)
   const word = React.useRef(null as HTMLSpanElement | null)
   const paused = React.useRef(false)
   const first = React.useRef(true)
 
   const currentWord = words[i % Math.max(1, words.length)] || ""
   const isArabic = ARABIC_RE.test(currentWord)
-  const condense = isArabic ? 1 : CONDENSE
 
-  useIso(() => {
-    const b = box.current
+  React.useEffect(() => {
     const w = word.current
-    if (!b || !w) return
-    const width = w.offsetWidth * condense
+    if (!w) return
     if (first.current || still) {
       first.current = false
-      b.style.width = width + "px"
       return
     }
     const ctx = gsap.context(() => {
-      gsap.to(b, { width, duration: 0.7, ease: "expo.inOut" })
       if (w.children.length) {
-        gsap.fromTo(w.children, { yPercent: 105, rotateX: -80, opacity: 0, filter: "blur(6px)" }, { yPercent: 0, rotateX: 0, opacity: 1, filter: "blur(0px)", duration: 0.9, stagger: 0.045, ease: "expo.out", delay: 0.12, clearProps: "filter" })
+        gsap.fromTo(
+          w.children,
+          { yPercent: 95, rotateX: -70, opacity: 0 },
+          { yPercent: 0, rotateX: 0, opacity: 1, duration: 0.72, stagger: 0.035, ease: "expo.out" },
+        )
       }
     })
     return () => ctx.revert()
-  }, [i, still, currentWord, condense])
+  }, [i, still, currentWord])
 
   React.useEffect(() => {
     if (still || words.length < 2) return
@@ -112,12 +108,11 @@ export function WordMorph({ words, still }: { words: string[]; still: boolean })
       const w = word.current
       if (paused.current || !w || !w.children.length || document.hidden) return
       gsap.to(w.children, {
-        yPercent: -105,
-        rotateX: 80,
+        yPercent: -95,
+        rotateX: 70,
         opacity: 0,
-        filter: "blur(6px)",
-        duration: 0.45,
-        stagger: 0.03,
+        duration: 0.36,
+        stagger: 0.025,
         ease: "power3.in",
         onComplete: () => setI((v) => (v + 1) % words.length),
       })
@@ -125,21 +120,17 @@ export function WordMorph({ words, still }: { words: string[]; still: boolean })
     return () => window.clearInterval(t)
   }, [still, words.length])
 
-  // resize with the font (it scales with the viewport)
-  React.useEffect(() => {
-    const ro = new ResizeObserver(() => {
-      if (box.current && word.current) box.current.style.width = word.current.offsetWidth * condense + "px"
-    })
-    if (word.current) ro.observe(word.current)
-    return () => ro.disconnect()
-  }, [i, currentWord, condense])
-
   const segments = isArabic
     ? currentWord.split(" ").map((part, idx, arr) => (idx < arr.length - 1 ? part + NBSP : part))
     : Array.from(currentWord).map((ch) => (ch === " " ? NBSP : ch))
 
   return (
-    <span className="ovs-morph" ref={box} onPointerEnter={() => (paused.current = true)} onPointerLeave={() => (paused.current = false)}>
+    <span className="ovs-morph" onPointerEnter={() => (paused.current = true)} onPointerLeave={() => (paused.current = false)}>
+      {words.map((w, idx) => (
+        <span key={"s-" + idx} className="ovs-morph-sizer" aria-hidden="true">
+          {w}
+        </span>
+      ))}
       <span className="ovs-morph-word" data-arabic={isArabic ? "" : undefined} ref={word} key={`${i}-${isArabic ? "ar" : "en"}`}>
         {segments.map((seg, k) => (
           <span key={k} className="ovs-ch">

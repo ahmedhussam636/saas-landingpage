@@ -215,19 +215,19 @@ export function QuickMessageModal({
         still={still}
         hideClose
         aria-labelledby={uid + "-quick-title"}
-        className="w-full max-w-[740px]"
+        className="w-full max-w-[940px]"
       >
         <ModalContent>
-          {/* Compact header bar with secure X close placement */}
-          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--ovs-line)] bg-[var(--ovs-card)] px-4 py-2.5 sm:px-5">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="truncate text-[13px] font-semibold text-[var(--ovs-ink)]">
+          {/* Header bar with secure X close placement */}
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--ovs-line)] bg-[var(--ovs-card)] px-5 py-3.5 sm:px-7">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="truncate text-[14.5px] font-semibold text-[var(--ovs-ink)]">
                 {brand}
               </span>
               <span className="text-[var(--ovs-ink2)]/50" aria-hidden="true">
                 /
               </span>
-              <span className="truncate text-[12.5px] text-[var(--ovs-ink2)]">
+              <span className="truncate text-[13.5px] text-[var(--ovs-ink2)]">
                 {sent
                   ? isAr
                     ? "تم استلام رسالتك"
@@ -242,15 +242,15 @@ export function QuickMessageModal({
               type="button"
               onClick={() => onCloseRef.current()}
               aria-label={isAr ? "إغلاق النافذة" : "Close modal"}
-              className="group flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--ovs-line)] bg-[var(--ovs-card2)] text-[var(--ovs-ink)] transition-colors duration-150 hover:border-transparent hover:bg-[var(--ovs-ink)] hover:text-[var(--ovs-paper)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ovs-accent)]"
+              className="group flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--ovs-line)] bg-[var(--ovs-card2)] text-[var(--ovs-ink)] transition-colors duration-150 hover:border-transparent hover:bg-[var(--ovs-ink)] hover:text-[var(--ovs-paper)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ovs-accent)]"
             >
-              <X className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-90" strokeWidth={2} aria-hidden="true" />
+              <X className="h-4 w-4 transition-transform duration-200 group-hover:rotate-90" strokeWidth={2} aria-hidden="true" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch flex-1 min-h-0">
-            {/* Left Column: Compact Fast Message Form OR Confirmation */}
-            <div className="lg:col-span-7 p-4 sm:p-5 flex flex-col">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch flex-1 min-h-0 lg:min-h-[560px]">
+            {/* Left Column: Fast Message Form OR Confirmation */}
+            <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col">
               {sent ? (
                 <motion.div
                   initial={still ? false : { opacity: 0, y: 10 }}
@@ -339,30 +339,30 @@ export function QuickMessageModal({
                 <form
                   onSubmit={handleSubmit}
                   noValidate
-                  className="flex flex-1 flex-col justify-between gap-3.5"
+                  className="flex flex-1 flex-col justify-between gap-5"
                 >
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-4">
                     <div>
-                      <p className="text-[12px] font-medium text-[var(--ovs-accent)] dark:text-[var(--ovs-soft)]">
+                      <p className="text-[13px] font-medium text-[var(--ovs-accent)] dark:text-[var(--ovs-soft)]">
                         {copy.kicker}
                       </p>
                       <h2
                         id={uid + "-quick-title"}
-                        className={`mt-0.5 text-[clamp(18px,2vw,22px)] font-medium leading-[1.2] text-[var(--ovs-ink)] ${isAr ? "" : "tracking-[-0.025em]"}`}
+                        className={`mt-1 text-[clamp(22px,2.4vw,28px)] font-medium leading-[1.2] text-[var(--ovs-ink)] ${isAr ? "" : "tracking-[-0.025em]"}`}
                       >
                         {copy.title}
                       </h2>
-                      <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--ovs-ink2)]">
+                      <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--ovs-ink2)]">
                         {copy.subtitle}
                       </p>
                     </div>
 
                     {/* Quick Topic Segmented Options */}
-                    <div className="flex flex-col gap-1">
-                      <span className="text-[11.5px] font-medium text-[var(--ovs-ink)]">
+                    <div className="flex flex-col gap-1.5">
+                      <span className="text-[12.5px] font-medium text-[var(--ovs-ink)]">
                         {isAr ? "موضوع الرسالة" : "What is this about?"}
                       </span>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap gap-2">
                         {topics.map((t) => {
                           const active = topic === t.id
                           return (
@@ -372,7 +372,7 @@ export function QuickMessageModal({
                               aria-pressed={active}
                               onClick={() => setTopic(t.id)}
                               className={[
-                                "inline-flex min-h-[32px] items-center rounded-[9px] border px-2.5 py-1 text-[12px] font-medium transition-colors",
+                                "inline-flex min-h-[38px] items-center rounded-[10px] border px-3.5 py-1.5 text-[13px] font-medium transition-colors",
                                 active
                                   ? "border-transparent bg-[var(--ovs-ink)] text-[var(--ovs-paper)]"
                                   : "border-[var(--ovs-line)] bg-[var(--ovs-card2)] text-[var(--ovs-ink)] hover:border-[var(--ovs-ink2)]/60",
@@ -386,9 +386,9 @@ export function QuickMessageModal({
                     </div>
 
                     {/* Name & Email Row */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <div className="flex flex-col gap-1">
-                        <label htmlFor={uid + "-q-name"} className="text-[11.5px] font-medium text-[var(--ovs-ink)]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div className="flex flex-col gap-1.5">
+                        <label htmlFor={uid + "-q-name"} className="text-[12.5px] font-medium text-[var(--ovs-ink)]">
                           {isAr ? "اسمك" : "Your name"} <span aria-hidden="true">*</span>
                         </label>
                         <input
@@ -402,17 +402,17 @@ export function QuickMessageModal({
                             if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }))
                           }}
                           placeholder={isAr ? "أحمد حسام" : "Maya Okafor"}
-                          className="h-9 w-full rounded-[9px] border border-[var(--ovs-line)] bg-[var(--ovs-card2)] px-3 text-[13px] text-[var(--ovs-ink)] placeholder:text-[var(--ovs-ink2)]/55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ovs-accent)] dark:focus-visible:outline-[var(--ovs-soft)]"
+                          className="h-11 w-full rounded-[10px] border border-[var(--ovs-line)] bg-[var(--ovs-card2)] px-3.5 text-[14px] text-[var(--ovs-ink)] placeholder:text-[var(--ovs-ink2)]/55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ovs-accent)] dark:focus-visible:outline-[var(--ovs-soft)]"
                         />
                         {errors.name ? (
-                          <p className="text-[11px] text-red-600 dark:text-[#f3a98f]" role="alert">
+                          <p className="text-[11.5px] text-red-600 dark:text-[#f3a98f]" role="alert">
                             {errors.name}
                           </p>
                         ) : null}
                       </div>
 
-                      <div className="flex flex-col gap-1">
-                        <label htmlFor={uid + "-q-email"} className="text-[11.5px] font-medium text-[var(--ovs-ink)]">
+                      <div className="flex flex-col gap-1.5">
+                        <label htmlFor={uid + "-q-email"} className="text-[12.5px] font-medium text-[var(--ovs-ink)]">
                           {isAr ? "بريدك الإلكتروني" : "Email address"} <span aria-hidden="true">*</span>
                         </label>
                         <input
@@ -426,10 +426,10 @@ export function QuickMessageModal({
                             if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }))
                           }}
                           placeholder={isAr ? "name@company.com" : "maya@company.com"}
-                          className="h-9 w-full rounded-[9px] border border-[var(--ovs-line)] bg-[var(--ovs-card2)] px-3 text-[13px] text-[var(--ovs-ink)] placeholder:text-[var(--ovs-ink2)]/55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ovs-accent)] dark:focus-visible:outline-[var(--ovs-soft)]"
+                          className="h-11 w-full rounded-[10px] border border-[var(--ovs-line)] bg-[var(--ovs-card2)] px-3.5 text-[14px] text-[var(--ovs-ink)] placeholder:text-[var(--ovs-ink2)]/55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ovs-accent)] dark:focus-visible:outline-[var(--ovs-soft)]"
                         />
                         {errors.email ? (
-                          <p className="text-[11px] text-red-600 dark:text-[#f3a98f]" role="alert">
+                          <p className="text-[11.5px] text-red-600 dark:text-[#f3a98f]" role="alert">
                             {errors.email}
                           </p>
                         ) : null}
@@ -437,13 +437,13 @@ export function QuickMessageModal({
                     </div>
 
                     {/* Message Field */}
-                    <div className="flex flex-col gap-1">
-                      <label htmlFor={uid + "-q-msg"} className="text-[11.5px] font-medium text-[var(--ovs-ink)]">
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor={uid + "-q-msg"} className="text-[12.5px] font-medium text-[var(--ovs-ink)]">
                         {isAr ? "رسالتك" : "Your message"} <span aria-hidden="true">*</span>
                       </label>
                       <textarea
                         id={uid + "-q-msg"}
-                        rows={3}
+                        rows={5}
                         required
                         value={message}
                         onChange={(e) => {
@@ -455,10 +455,10 @@ export function QuickMessageModal({
                             ? "اكتب سؤالك أو رسالتك هنا وسنرد عليك مباشرة..."
                             : "Ask anything about our sprints, pricing, timeline, or availability..."
                         }
-                        className="min-h-[82px] w-full resize-none rounded-[10px] border border-[var(--ovs-line)] bg-[var(--ovs-card2)] px-3 py-2 text-[13px] leading-relaxed text-[var(--ovs-ink)] placeholder:text-[var(--ovs-ink2)]/55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ovs-accent)] dark:focus-visible:outline-[var(--ovs-soft)]"
+                        className="min-h-[128px] w-full resize-none rounded-[12px] border border-[var(--ovs-line)] bg-[var(--ovs-card2)] px-3.5 py-3 text-[14px] leading-relaxed text-[var(--ovs-ink)] placeholder:text-[var(--ovs-ink2)]/55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ovs-accent)] dark:focus-visible:outline-[var(--ovs-soft)]"
                       />
                       {errors.message ? (
-                        <p className="text-[11px] text-red-600 dark:text-[#f3a98f]" role="alert">
+                        <p className="text-[11.5px] text-red-600 dark:text-[#f3a98f]" role="alert">
                           {errors.message}
                         </p>
                       ) : null}
@@ -466,13 +466,13 @@ export function QuickMessageModal({
                   </div>
 
                   {/* Submit Footer */}
-                  <div className="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                     <button
                       type="submit"
                       disabled={sending}
-                      className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[var(--ovs-ink)] px-5 text-[13px] font-semibold text-[var(--ovs-paper)] transition-all duration-150 hover:opacity-90 disabled:opacity-60 disabled:cursor-progress"
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[var(--ovs-ink)] px-6 text-[14px] font-semibold text-[var(--ovs-paper)] transition-all duration-150 hover:opacity-90 disabled:opacity-60 disabled:cursor-progress"
                     >
-                      <Send className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden="true" />
+                      <Send className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
                       <span>
                         {sending
                           ? isAr
@@ -486,37 +486,39 @@ export function QuickMessageModal({
 
                     <a
                       href={mailtoHref}
-                      className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--ovs-ink2)] hover:text-[var(--ovs-ink)] transition-colors"
+                      className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--ovs-ink2)] hover:text-[var(--ovs-ink)] transition-colors"
                     >
                       <span>{isAr ? "أو عبر تطبيق البريد" : "Or open email app"}</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden="true" />
+                      <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
                     </a>
                   </div>
                 </form>
               )}
             </div>
 
-            {/* Right Column: Compact Crew Presence & Primary Project Request Switcher */}
-            <div className="lg:col-span-5 bg-[var(--ovs-forest)] text-[#edf1e6] p-4 sm:p-5 flex flex-col justify-between gap-3.5 border-t lg:border-t-0 lg:border-s border-white/10 lg:overflow-hidden">
-              <div className="flex flex-col gap-3">
+            {/* Right Column: Crew Presence & Primary Project Request Switcher */}
+            <div className="lg:col-span-5 bg-[var(--ovs-forest)] text-[#edf1e6] p-6 sm:p-8 flex flex-col justify-between gap-5 border-t lg:border-t-0 lg:border-s border-white/10 lg:overflow-hidden">
+              <div className="flex flex-col gap-5">
                 {/* Overlapping Real Team Avatars */}
                 <div>
-                  <div className="flex items-center -space-x-2 rtl:space-x-reverse">
+                  <div className="flex items-center -space-x-2.5 rtl:space-x-reverse">
                     {CREW_AVATARS.map((member) => (
                       <img
                         key={member.name}
                         src={member.src}
                         alt={member.name}
-                        className="h-8 w-8 rounded-full object-cover object-top ring-2 ring-[var(--ovs-forest)] bg-[#19281c]"
+                        loading="lazy"
+                        decoding="async"
+                        className="h-10 w-10 rounded-full object-cover object-top ring-2 ring-[var(--ovs-forest)] bg-[#19281c]"
                       />
                     ))}
                   </div>
-                  <h3 className={`mt-2.5 text-[16px] font-medium leading-snug text-[#edf1e6] ${isAr ? "" : "tracking-[-0.015em]"}`}>
+                  <h3 className={`mt-3.5 text-[19px] font-medium leading-snug text-[#edf1e6] ${isAr ? "" : "tracking-[-0.015em]"}`}>
                     {isAr
                       ? "تتحدث مباشرة مع فريقنا"
                       : "Replies straight from our crew."}
                   </h3>
-                  <p className="mt-1 text-[12px] leading-relaxed text-white/74">
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/76">
                     {isAr
                       ? "بدون روبوتات. رسالتك تصل مباشرة إلى المؤسسين وقادة التنفيذ."
                       : "No chatbots or sales scripts—direct answers from our designers and engineers."}
@@ -524,38 +526,38 @@ export function QuickMessageModal({
                 </div>
 
                 {/* Response Guarantees */}
-                <ul className="flex flex-col gap-1.5 border-y border-white/12 py-2.5 text-[12px] text-white/86">
-                  <li className="flex items-center gap-2">
-                    <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--ovs-soft,#c4dc52)]" aria-hidden="true" />
+                <ul className="flex flex-col gap-2.5 border-y border-white/12 py-4 text-[13.5px] text-white/88">
+                  <li className="flex items-center gap-2.5">
+                    <Clock className="h-4 w-4 shrink-0 text-[var(--ovs-soft,#c4dc52)]" aria-hidden="true" />
                     <span>{isAr ? "متوسط الرد أقل من 4 ساعات" : "Median reply under 4 hours"}</span>
                   </li>
-                  <li className="flex items-center gap-2">
-                    <MessageCircle className="h-3.5 w-3.5 shrink-0 text-[var(--ovs-soft,#c4dc52)]" aria-hidden="true" />
+                  <li className="flex items-center gap-2.5">
+                    <MessageCircle className="h-4 w-4 shrink-0 text-[var(--ovs-soft,#c4dc52)]" aria-hidden="true" />
                     <span>{isAr ? "استشارة أولية صريحة وبدون التزام" : "Candid feedback, zero obligation"}</span>
                   </li>
                 </ul>
 
                 {/* Direct Copy Studio Email Card */}
-                <div className="flex items-center justify-between gap-2 rounded-[10px] border border-white/14 bg-white/[0.06] px-3 py-2">
+                <div className="flex items-center justify-between gap-2.5 rounded-[12px] border border-white/14 bg-white/[0.06] px-4 py-3">
                   <div className="min-w-0">
-                    <div className="text-[10.5px] text-white/60">
+                    <div className="text-[11.5px] text-white/60">
                       {isAr ? "البريد المباشر" : "Direct email"}
                     </div>
-                    <div className="truncate text-[12px] font-medium text-[#edf1e6]">{email}</div>
+                    <div className="truncate text-[13.5px] font-medium text-[#edf1e6]">{email}</div>
                   </div>
                   <button
                     type="button"
                     onClick={handleCopyStudioEmail}
-                    className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[7px] border border-white/22 px-2 text-[11px] font-medium text-[#edf1e6] hover:bg-white/10 transition-colors"
+                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] border border-white/22 px-3 text-[12px] font-medium text-[#edf1e6] hover:bg-white/10 transition-colors"
                   >
                     {copiedEmail ? (
                       <>
-                        <Check className="h-3 w-3 text-[var(--ovs-soft,#c4dc52)]" />
+                        <Check className="h-3.5 w-3.5 text-[var(--ovs-soft,#c4dc52)]" />
                         <span>{isAr ? "تم النسخ" : "Copied"}</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3 w-3" />
+                        <Copy className="h-3.5 w-3.5" />
                         <span>{isAr ? "نسخ" : "Copy"}</span>
                       </>
                     )}
@@ -571,18 +573,18 @@ export function QuickMessageModal({
                     onCloseRef.current()
                     onSwitchToProject()
                   }}
-                  className="group flex items-center justify-between gap-2.5 rounded-[12px] border border-[rgba(196,220,82,0.3)] bg-[rgba(196,220,82,0.09)] px-3 py-2.5 text-start transition-colors hover:bg-[rgba(196,220,82,0.16)]"
+                  className="group flex items-center justify-between gap-3 rounded-[14px] border border-[rgba(196,220,82,0.3)] bg-[rgba(196,220,82,0.09)] px-4 py-3.5 text-start transition-colors hover:bg-[rgba(196,220,82,0.16)]"
                 >
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--ovs-soft,#c4dc52)]">
-                      <Layers className="h-3 w-3" aria-hidden="true" />
+                    <div className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--ovs-soft,#c4dc52)]">
+                      <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{isAr ? "تحتاج طلب خدمة أو مشروع؟" : "Need to request a service?"}</span>
                     </div>
-                    <div className="mt-0.5 text-[12.5px] font-medium text-[#edf1e6]">
+                    <div className="mt-0.5 text-[14px] font-medium text-[#edf1e6]">
                       {isAr ? "افتح نموذج طلب الخدمة الرئيسي" : "Open main Project Request"}
                     </div>
                   </div>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--ovs-soft,#c4dc52)] transition-transform duration-200 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--ovs-soft,#c4dc52)] transition-transform duration-200 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" aria-hidden="true" />
                 </button>
               ) : null}
             </div>

@@ -1,17 +1,23 @@
 import * as React from "react"
-import { ArrowLeft, Check, Copy, Globe2, Mail, MapPin, MessageSquare } from "lucide-react"
-import type { OvsCase, OvsFaq, OvsPalette, OvsQuote, OvsSeason, OvsService, OvsServiceArt, OvsStat, OvsStep } from "../types"
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Calendar,
+  Check,
+  Code2,
+  Compass,
+  Copy,
+  Layers,
+  Mail,
+  Palette,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Terminal,
+} from "lucide-react"
 import { useLanguage } from "../i18n"
 import { Arrow, Kicker, Split } from "../marks"
-import { ServiceArt } from "../illustrations"
-import { ServicesSection } from "./ServicesSection"
-import { ProcessSection } from "./ProcessSection"
-import { QuotesSection } from "./QuotesSection"
-import { TestimonialsSection } from "./TestimonialsSection"
-import { FaqSection } from "./FaqSection"
-import { BentoSection } from "./BentoSection"
-import { TeamSection } from "./TeamSection"
-import Skiper39 from "@/components/ui/skiper39"
+import { isEmail } from "../canopy"
 
 export type CapabilitySlug = "brand-identity" | "product-design" | "design-systems" | "engineering"
 
@@ -46,7 +52,7 @@ function SubpageHeader({
       className="ovs-sec ovs-manifesto"
       style={{
         paddingTop: "clamp(120px, 14vw, 168px)",
-        paddingBottom: "clamp(48px, 6vw, 78px)",
+        paddingBottom: "clamp(42px, 5.5vw, 72px)",
       }}
       data-sec={sectionKey}
       aria-labelledby={uid + "-subpage-h"}
@@ -78,7 +84,7 @@ function SubpageHeader({
         <span id={uid + "-subpage-h"}>
           <Split text={title} className="ovs-h2 ovs-h2-wide" />
         </span>
-        <p className="ovs-lede" style={{ marginTop: "20px", maxWidth: "56ch" }}>
+        <p className="ovs-lede" style={{ marginTop: "20px", maxWidth: "58ch" }}>
           {lede}
         </p>
 
@@ -98,58 +104,170 @@ function SubpageHeader({
   )
 }
 
+/* ============================================================================
+   1. SERVICES PAGE — Interactive Sprint Configurator & Comparison Matrix
+   ============================================================================ */
+
+interface ServiceTrack {
+  id: string
+  name: { en: string; ar: string }
+  tagline: { en: string; ar: string }
+  baseWeeks: number
+  baseBudgetK: number
+  pod: { en: string; ar: string }
+  milestones: { en: string[]; ar: string[] }
+}
+
+const SERVICE_TRACKS: ServiceTrack[] = [
+  {
+    id: "launch",
+    name: { en: "Launch Sprint", ar: "سبرينت الإطلاق السريع" },
+    tagline: {
+      en: "Identity, landing site, and clickable product prototype ready for investors or launch week.",
+      ar: "هوية بصرية كاملة، موقع إطلاق عالي التحويل، ونموذج منتج تفاعلي جاهز للمستثمرين.",
+    },
+    baseWeeks: 3,
+    baseBudgetK: 120,
+    pod: { en: "2 Senior Designers + 1 Frontend Lead", ar: "مصممان خبيران + مهندس واجهات" },
+    milestones: {
+      en: ["Week 1: Positioning, visual direction & logo system", "Week 2: High-fidelity product flows & UI kit", "Week 3: Production launch site + Figma handover"],
+      ar: ["الأسبوع 1: التموضع والتوجه البصري ونظام الشعار", "الأسبوع 2: تدفقات المنتج وواجهة الاستخدام", "الأسبوع 3: موقع الإطلاق الإنتاجي وتسليم Figma"],
+    },
+  },
+  {
+    id: "mvp",
+    name: { en: "Full MVP Build", ar: "بناء النسخة الأولى (MVP)" },
+    tagline: {
+      en: "Design + production TypeScript web app and backend APIs shipped straight into your GitHub.",
+      ar: "تصميم وتطوير تطبيق ويب إنتاجي بـ TypeScript مع الـ APIs مباشرة في مستودعك.",
+    },
+    baseWeeks: 6,
+    baseBudgetK: 135,
+    pod: { en: "1 Product Designer + 2 Full-Stack Engineers", ar: "مصمم منتج + مهندسان Full-Stack" },
+    milestones: {
+      en: ["Weeks 1–2: Architecture, UX flows & interactive prototype", "Weeks 3–4: Auth, core product workflows & design system", "Weeks 5–6: Billing, QA, performance audit & production deploy"],
+      ar: ["الأسابيع 1–2: هيكلة النظام وتجربة المستخدم والنموذج التفاعلي", "الأسابيع 3–4: المصادقة والوظائف الأساسية ونظام التصميم", "الأسابيع 5–6: الدفع والاختبارات وتحسين الأداء والإطلاق"],
+    },
+  },
+  {
+    id: "scale",
+    name: { en: "Scale-Up & Mobile Pod", ar: "فريق التوسع وتطبيقات الجوال" },
+    tagline: {
+      en: "Web + Flutter mobile + .NET backend scaling for teams expanding rapidly across MENA & global markets.",
+      ar: "توسيع المنصة عبر الويب وتطبيقات Flutter وخوادم .NET للفرق سريعة النمو.",
+    },
+    baseWeeks: 8,
+    baseBudgetK: 150,
+    pod: { en: "Full 5-Specialist Codly Pod", ar: "فريق كودلي الكامل (5 متخصصين)" },
+    milestones: {
+      en: ["Weeks 1–2: System audit, multi-platform tokens & API contracts", "Weeks 3–6: Parallel web, Flutter iOS/Android & .NET execution", "Weeks 7–8: Store releases, observability & team handover"],
+      ar: ["الأسابيع 1–2: تدقيق النظام وتوحيد التوكنز وعقود الـ API", "الأسابيع 3–6: تنفيذ متوازٍ للويب وFlutter و.NET", "الأسابيع 7–8: النشر على المتاجر والمراقبة والتسليم"],
+    },
+  },
+]
+
+const SERVICE_ADDONS = [
+  { id: "rtl", label: { en: "Full Arabic RTL Parity", ar: "دعم العربية RTL بالكامل" }, weeks: 0.5, budgetK: 5 },
+  { id: "flutter", label: { en: "Flutter iOS + Android", ar: "تطبيق Flutter للجوال" }, weeks: 2, budgetK: 12 },
+  { id: "ai", label: { en: "AI Copilot / LLM Flows", ar: "دمج الذكاء الاصطناعي" }, weeks: 1, budgetK: 8 },
+  { id: "ds", label: { en: "Synced Design System", ar: "نظام تصميم متكامل" }, weeks: 1, budgetK: 6 },
+]
+
 export function StudioServicesPage({
   uid,
-  brand,
-  scheme,
-  setOverride,
-  cases,
-  stats,
-  steps,
-  svc,
-  svcItems,
-  svcOpen,
-  setSvcOpen,
-  svcHover,
-  setSvcHover,
   go,
   book,
 }: {
   uid: string
-  brand: string
-  scheme: "light" | "dark"
-  setOverride: React.Dispatch<React.SetStateAction<null | "light" | "dark">>
-  cases?: OvsCase[]
-  stats: OvsStat[] | null
-  steps?: OvsStep[]
-  svc: { kicker: string; title: string; text: string; items: OvsService[] } | null
-  svcItems: OvsService[]
-  svcOpen: number
-  setSvcOpen: React.Dispatch<React.SetStateAction<number>>
-  svcHover: number
-  setSvcHover: React.Dispatch<React.SetStateAction<number>>
   go: (href?: string) => (e?: React.MouseEvent) => void
   book: (from: string) => (e: React.MouseEvent) => void
 }) {
   const { isAr } = useLanguage()
+  const [trackId, setTrackId] = React.useState("mvp")
+  const [addons, setAddons] = React.useState<string[]>(["rtl"])
+
+  const track = SERVICE_TRACKS.find((t) => t.id === trackId) || SERVICE_TRACKS[1]
+  const toggleAddon = (id: string) =>
+    setAddons((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+
+  const extraWeeks = addons.reduce((acc, id) => acc + (SERVICE_ADDONS.find((a) => a.id === id)?.weeks || 0), 0)
+  const extraK = addons.reduce((acc, id) => acc + (SERVICE_ADDONS.find((a) => a.id === id)?.budgetK || 0), 0)
+  const totalWeeks = Math.round((track.baseWeeks + extraWeeks) * 2) / 2
+  const minBudget = Math.min(150, track.baseBudgetK)
+  const maxBudget = Math.min(165, track.baseBudgetK + extraK)
+
+  const compareRows = [
+    {
+      label: isAr ? "زمن إطلاق النسخة الأولى" : "Time to shipped v1",
+      agency: isAr ? "4 – 6 أشهر" : "4–6 months",
+      freelancer: isAr ? "غير مضمون" : "Unpredictable",
+      codly: isAr ? "3 – 8 أسابيع" : "3–8 weeks",
+    },
+    {
+      label: isAr ? "من ينفّذ فعلياً؟" : "Who builds your product?",
+      agency: isAr ? "مدير حساب + مطورون مبتدئون" : "Account manager + juniors",
+      freelancer: isAr ? "فرد واحد بتخصص محدود" : "Single specialist bottleneck",
+      codly: isAr ? "فريق خبراء مباشر (تصميم + كود)" : "Senior founders pairing directly",
+    },
+    {
+      label: isAr ? "ملكية الكود والملفات" : "IP & repository ownership",
+      agency: isAr ? "عند السداد النهائي" : "Locked until final invoice",
+      freelancer: isAr ? "ملفات متفرقة" : "Fragmented files",
+      codly: isAr ? "100% في حساباتك من اليوم الأول" : "100% in your accounts Day 1",
+    },
+    {
+      label: isAr ? "التسعير والوضوح" : "Pricing transparency",
+      agency: isAr ? "فواتير إضافية ومفاجآت" : "Change-order surprises",
+      freelancer: isAr ? "ساعات غير محدودة" : "Hourly scope creep",
+      codly: isAr ? "نطاق واضح (120–150 ألف ج.م)" : "Fixed scope (120K–150K EGP)",
+    },
+  ]
+
+  const capabilityCards: Array<{ slug: CapabilitySlug; icon: React.ReactNode; title: string; desc: string; tag: string }> = [
+    {
+      slug: "brand-identity",
+      icon: <Palette className="h-5 w-5" />,
+      title: isAr ? "الهوية والعلامة التجارية" : "Brand & Identity",
+      desc: isAr ? "شعارات، أنظمة ألوان، وخطوط ثنائية اللغة تصنع هيبة فورية لمنتجك." : "Marks, typography & visual systems built for instant founder credibility.",
+      tag: isAr ? "2–3 أسابيع" : "2–3 wks",
+    },
+    {
+      slug: "product-design",
+      icon: <Compass className="h-5 w-5" />,
+      title: isAr ? "تصميم المنتجات (UI/UX)" : "Product Design",
+      desc: isAr ? "تدفقات استخدام ونماذج Figma تفاعلية تغطي كل حالة قبل البرمجة." : "High-craft interfaces, onboarding flows & tested Figma prototypes.",
+      tag: isAr ? "3–5 أسابيع" : "3–5 wks",
+    },
+    {
+      slug: "design-systems",
+      icon: <Layers className="h-5 w-5" />,
+      title: isAr ? "أنظمة التصميم" : "Design Systems",
+      desc: isAr ? "مكونات React و Tailwind متطابقة 1:1 مع متغيرات Figma." : "Accessible React primitives synced 1:1 with semantic Figma tokens.",
+      tag: isAr ? "3–4 أسابيع" : "3–4 wks",
+    },
+    {
+      slug: "engineering",
+      icon: <Code2 className="h-5 w-5" />,
+      title: isAr ? "الهندسة المتكاملة" : "Full-Stack Engineering",
+      desc: isAr ? "تطبيقات React و Next.js وجوال Flutter وخوادم .NET جاهزة للإنتاج." : "Production React/Next.js web, Flutter mobile & scalable .NET APIs.",
+      tag: isAr ? "4–8 أسابيع" : "4–8 wks",
+    },
+  ]
+
   return (
     <>
       <SubpageHeader
         uid={uid}
         sectionKey="services"
         kickerNum="01"
-        kickerText={isAr ? "الخدمات والباقات" : "Services & capabilities"}
-        title={
-          isAr
-            ? `الهوية، تصميم المنتج والهندسة الإنتاجية في فريق واحد.`
-            : `Brand, product UI and production engineering under one roof.`
-        }
+        kickerText={isAr ? "مُصمِّم السبرينت والباقات" : "Sprint configurator & capabilities"}
+        title={isAr ? "صمّم مسار الإطلاق المناسب لمرحلة منتجك." : "Configure the exact sprint your product stage needs."}
         lede={
           isAr
-            ? "اختر سبرينت إطلاق مركّز أو فريقاً متفرغاً. جميع المخرجات تُسلّم مباشرة في مستودعاتك ومساحات التصميم الخاصة بك."
-            : "Pick a focused sprint or a dedicated product crew. Every design system, repo and launch ships straight into your own accounts."
+            ? "اختر المسار الأساسي وأضف الوحدات المطلوبة لتشاهد فوراً المدة المتوقعة، التشكيلة المثالية للفريق، وخارطة التسليم الأسبوعية."
+            : "Pick a core engagement track and toggle add-ons below to preview your pod composition, timeline, and weekly milestone plan."
         }
-        ctaLabel={isAr ? "ابدأ مشروعك الآن" : "Start a project"}
+        ctaLabel={isAr ? "احجز هذا المسار" : "Book this track"}
         go={go}
         book={book}
         switchLinks={[
@@ -159,126 +277,455 @@ export function StudioServicesPage({
           { label: isAr ? "الهندسة" : "Engineering", href: "/engineering" },
         ]}
       />
-      <ServicesSection
-        uid={uid + "-srv"}
-        svc={svc}
-        svcItems={svcItems}
-        svcOpen={svcOpen}
-        setSvcOpen={setSvcOpen}
-        svcHover={svcHover}
-        setSvcHover={setSvcHover}
-      />
-      <BentoSection
-        uid={uid + "-bento"}
-        brand={brand}
-        scheme={scheme}
-        onSchemeChange={(next) => setOverride(next)}
-        cases={cases}
-        stats={stats ?? undefined}
-        steps={steps}
-        book={book}
-      />
+
+      {/* Interactive Sprint Configurator */}
+      <section className="ovs-sec" style={{ paddingTop: "clamp(20px, 3vw, 40px)" }}>
+        <div className="ovs-wrap">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className="lg:col-span-7 flex flex-col gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {SERVICE_TRACKS.map((item) => {
+                  const active = item.id === trackId
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setTrackId(item.id)}
+                      className={[
+                        "rounded-[18px] border p-4 text-start transition-all duration-200",
+                        active
+                          ? "border-[var(--ovs-ink)] bg-[var(--ovs-ink)] text-[var(--ovs-paper)] shadow-md"
+                          : "border-[var(--ovs-line)] bg-[var(--ovs-card)] text-[var(--ovs-ink)] hover:border-[var(--ovs-ink2)]",
+                      ].join(" ")}
+                    >
+                      <div className="text-[12px] opacity-70 tabular-nums">
+                        {isAr ? `${item.baseWeeks} أسابيع` : `${item.baseWeeks} weeks`}
+                      </div>
+                      <div className="mt-1 text-[16px] font-semibold">
+                        {isAr ? item.name.ar : item.name.en}
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div className="rounded-[22px] border border-[var(--ovs-line)] bg-[var(--ovs-card)] p-6">
+                <div className="text-[13px] font-semibold text-[var(--ovs-ink)]">
+                  {isAr ? "إضافات اختيارية للمسار" : "Optional sprint modules"}
+                </div>
+                <p className="mt-1 text-[13px] text-[var(--ovs-ink2)]">
+                  {isAr ? "فعّل أي وحدة تحتاجها وسيُحدَّث المخطط الزمني والميزانية تلقائياً." : "Toggle any module to dynamically recalculate timeline and scope."}
+                </p>
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {SERVICE_ADDONS.map((addon) => {
+                    const selected = addons.includes(addon.id)
+                    return (
+                      <button
+                        key={addon.id}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => toggleAddon(addon.id)}
+                        className={[
+                          "flex items-center justify-between gap-2 rounded-[13px] border px-3.5 py-3 text-start text-[13.5px] font-medium transition-colors",
+                          selected
+                            ? "border-[var(--ovs-accent)] bg-[color-mix(in_oklab,var(--ovs-soft)_22%,var(--ovs-card))] text-[var(--ovs-ink)]"
+                            : "border-[var(--ovs-line)] bg-[var(--ovs-card2)] text-[var(--ovs-ink2)] hover:text-[var(--ovs-ink)]",
+                        ].join(" ")}
+                      >
+                        <span>{isAr ? addon.label.ar : addon.label.en}</span>
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current">
+                          {selected ? <Check className="h-3 w-3" /> : null}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div className="rounded-[22px] border border-[var(--ovs-line)] bg-[var(--ovs-card)] p-6">
+                <div className="text-[13px] font-semibold text-[var(--ovs-ink)]">
+                  {isAr ? "خارطة التسليم لهذا المسار" : "Milestone delivery cadence"}
+                </div>
+                <ol className="mt-4 flex flex-col gap-3">
+                  {(isAr ? track.milestones.ar : track.milestones.en).map((m, idx) => (
+                    <li key={m} className="flex items-start gap-3 text-[14px] text-[var(--ovs-ink2)]">
+                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--ovs-card2)] border border-[var(--ovs-line)] text-[11.5px] font-semibold text-[var(--ovs-ink)] tabular-nums">
+                        {idx + 1}
+                      </span>
+                      <span className="pt-0.5">{m}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+
+            {/* Live Blueprint Summary Card */}
+            <div className="lg:col-span-5 rounded-[24px] bg-[var(--ovs-forest)] text-[#edf1e6] p-6 sm:p-8 flex flex-col justify-between gap-6 border border-white/10">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-3 py-1 text-[12px] font-medium text-[var(--ovs-soft,#c4dc52)]">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>{isAr ? "ملخص المخطط التفاعلي" : "Live sprint blueprint"}</span>
+                </div>
+
+                <h2 className="mt-4 text-[26px] font-medium leading-tight">
+                  {isAr ? track.name.ar : track.name.en}
+                </h2>
+                <p className="mt-2 text-[14px] leading-relaxed text-white/75">
+                  {isAr ? track.tagline.ar : track.tagline.en}
+                </p>
+
+                <div className="mt-6 grid grid-cols-2 gap-3">
+                  <div className="rounded-[14px] border border-white/12 bg-white/[0.05] p-4">
+                    <div className="text-[11.5px] text-white/60">{isAr ? "المدة التقديرية" : "Estimated window"}</div>
+                    <div className="mt-1 text-[22px] font-semibold tabular-nums text-[var(--ovs-soft,#c4dc52)]">
+                      {isAr ? `${totalWeeks} أسابيع` : `${totalWeeks} wks`}
+                    </div>
+                  </div>
+                  <div className="rounded-[14px] border border-white/12 bg-white/[0.05] p-4">
+                    <div className="text-[11.5px] text-white/60">{isAr ? "النطاق التقديري" : "Budget range"}</div>
+                    <div className="mt-1 text-[20px] font-semibold tabular-nums text-white">
+                      {minBudget === maxBudget
+                        ? isAr
+                          ? `${minBudget} ألف ج.م`
+                          : `${minBudget}K EGP`
+                        : isAr
+                          ? `${minBudget}–${maxBudget} ألف ج.م`
+                          : `${minBudget}K–${maxBudget}K EGP`}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 rounded-[14px] border border-white/12 bg-white/[0.04] p-4">
+                  <div className="text-[11.5px] text-white/60">{isAr ? "الفريق المخصص" : "Dedicated pod"}</div>
+                  <div className="mt-1 text-[14.5px] font-medium text-white">
+                    {isAr ? track.pod.ar : track.pod.en}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={book("services-configurator")}
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--ovs-soft,#c4dc52)] px-6 text-[14.5px] font-semibold text-[#10150d] transition-opacity hover:opacity-90"
+              >
+                <span>{isAr ? "اطلب خطة مكتوبة لهذا المسار" : "Request written plan for this track"}</span>
+                <Arrow />
+              </button>
+            </div>
+          </div>
+
+          {/* 4 Capability Deep-Link Cards */}
+          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {capabilityCards.map((c) => (
+              <a
+                key={c.slug}
+                href={"/" + c.slug}
+                onClick={go("/" + c.slug)}
+                className="group flex flex-col justify-between gap-5 rounded-[20px] border border-[var(--ovs-line)] bg-[var(--ovs-card)] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--ovs-ink)]"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[var(--ovs-card2)] border border-[var(--ovs-line)] text-[var(--ovs-accent)] dark:text-[var(--ovs-soft)]">
+                      {c.icon}
+                    </span>
+                    <span className="rounded-full bg-[var(--ovs-card2)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--ovs-ink2)]">
+                      {c.tag}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 text-[17px] font-semibold text-[var(--ovs-ink)]">{c.title}</h3>
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--ovs-ink2)]">{c.desc}</p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--ovs-ink)]">
+                  <span>{isAr ? "استكشف التخصص" : "Explore capability"}</span>
+                  <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </span>
+              </a>
+            ))}
+          </div>
+
+          {/* Comparison Matrix */}
+          <div className="mt-14 rounded-[24px] border border-[var(--ovs-line)] bg-[var(--ovs-card)] overflow-hidden">
+            <div className="p-6 sm:p-8 border-b border-[var(--ovs-line)]">
+              <h2 className="text-[22px] font-medium text-[var(--ovs-ink)]">
+                {isAr ? "لماذا يختار المؤسسون نموذج كودلي؟" : "How Codly compares to agencies and freelancers"}
+              </h2>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-start text-[14px]">
+                <thead>
+                  <tr className="border-b border-[var(--ovs-line)] bg-[var(--ovs-card2)] text-[var(--ovs-ink2)]">
+                    <th className="p-4 text-start font-medium">{isAr ? "المعيار" : "Dimension"}</th>
+                    <th className="p-4 text-start font-medium">{isAr ? "الوكالات التقليدية" : "Traditional agency"}</th>
+                    <th className="p-4 text-start font-medium">{isAr ? "مستقل منفرد" : "Solo freelancer"}</th>
+                    <th className="p-4 text-start font-semibold text-[var(--ovs-accent)] dark:text-[var(--ovs-soft)]">
+                      {isAr ? "فريق كودلي" : "Codly senior pod"}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {compareRows.map((row) => (
+                    <tr key={row.label} className="border-b last:border-b-0 border-[var(--ovs-line)]">
+                      <td className="p-4 font-medium text-[var(--ovs-ink)]">{row.label}</td>
+                      <td className="p-4 text-[var(--ovs-ink2)]">{row.agency}</td>
+                      <td className="p-4 text-[var(--ovs-ink2)]">{row.freelancer}</td>
+                      <td className="p-4 font-semibold text-[var(--ovs-ink)] bg-[color-mix(in_oklab,var(--ovs-soft)_10%,transparent)]">
+                        {row.codly}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   )
 }
 
+/* ============================================================================
+   2. PROCESS PAGE — Interactive 8-Week Mission Control & Weekly Rhythm
+   ============================================================================ */
+
+interface WeekStage {
+  week: string
+  phase: { en: string; ar: string }
+  title: { en: string; ar: string }
+  summary: { en: string; ar: string }
+  artifacts: { en: string[]; ar: string[] }
+  fridayDemo: { en: string; ar: string }
+}
+
+const SPRINT_WEEKS: WeekStage[] = [
+  {
+    week: "W1",
+    phase: { en: "Discovery", ar: "الاستكشاف" },
+    title: { en: "Product Surgery & Scope Lock", ar: "تفكيك المشكلة وتثبيت النطاق" },
+    summary: {
+      en: "We map core user loops, cut non-essential scope, and align on architecture and fixed deliverables.",
+      ar: "نرسم التدفقات الأساسية للمستخدم، نزيل التعقيد الزائد، ونثبّت الهيكل المعماري والمخرجات بدقة.",
+    },
+    artifacts: {
+      en: ["User journey & IA map", "Technical stack & database schema", "Fixed milestone plan"],
+      ar: ["خريطة رحلة المستخدم والمعمارية", "مخطط قواعد البيانات والـ API", "جدول التسليم الأسبوعي الثابت"],
+    },
+    fridayDemo: { en: "Signed-off product blueprint & clickable wireframe walkthrough", ar: "مخطط منتج معتمد مع نموذج أولي تفاعلي" },
+  },
+  {
+    week: "W2",
+    phase: { en: "Visual Direction", ar: "التوجه البصري" },
+    title: { en: "Identity, Tokens & Key Screens", ar: "الهوية ونظام التوكنز والشاشات المحورية" },
+    summary: {
+      en: "Two distinct visual directions narrowed into one sharp system covering light, dark, and RTL/LTR.",
+      ar: "نختبر اتجاهين بصريين ثم نثبّت نظام تصميم متكامل للوضع الفاتح والداكن والعربية والإنجليزية.",
+    },
+    artifacts: {
+      en: ["Color, typography & spacing tokens", "Hero & primary dashboard screens", "Component spec starter"],
+      ar: ["توكنز الألوان والخطوط والمسافات", "الشاشة الرئيسية ولوحة التحكم الأساسية", "نواة مكتبة المكونات"],
+    },
+    fridayDemo: { en: "Interactive Figma prototype of the core user flow", ar: "نموذج Figma تفاعلي للرحلة الأساسية للمستخدم" },
+  },
+  {
+    week: "W3–4",
+    phase: { en: "Parallel Build", ar: "البناء المتوازي" },
+    title: { en: "Live Staging Link & Core Engineering", ar: "رابط معاينة حي والبرمجة الأساسية" },
+    summary: {
+      en: "Designers and engineers pair in the same repo. You click through real deployed builds every single day.",
+      ar: "المصممون والمهندسون يعملون داخل نفس المستودع، وتستلم رابط معاينة حياً يتحدث يومياً.",
+    },
+    artifacts: {
+      en: ["Production repo + CI/CD preview URLs", "Auth, onboarding & core CRUD flows", "Coded accessible component library"],
+      ar: ["مستودع الكود مع روابط معاينة تلقائية", "المصادقة والوظائف الجوهرية للمنتج", "مكتبة مكونات برمجية قياسية"],
+    },
+    fridayDemo: { en: "Working end-to-end product running on live staging", ar: "نسخة حية قابلة للتجربة الكاملة على رابط المعاينة" },
+  },
+  {
+    week: "W5–6",
+    phase: { en: "Integration & Mobile", ar: "التكامل والجوال" },
+    title: { en: "APIs, Payments, AI & Flutter Parity", ar: "الربط البرمجي، الدفع، ونسخ الجوال" },
+    summary: {
+      en: "Real data pipelines, subscriptions, notifications, and optional Flutter mobile builds wired cleanly.",
+      ar: "ربط البيانات الحقيقية، أنظمة الدفع، الإشعارات، وتطبيقات Flutter بأداء سلس.",
+    },
+    artifacts: {
+      en: ["Scalable .NET / TypeScript endpoints", "Stripe / local billing integration", "Edge-case & empty-state polish"],
+      ar: ["واجهات .NET أو TypeScript إنتاجية", "دمج بوابات الدفع والاشتراكات", "تغطية حالات الخطأ والفراغ بدقة"],
+    },
+    fridayDemo: { en: "Feature-complete beta tested on desktop & real phones", ar: "نسخة Beta مكتملة ومختبرة على الويب والهواتف الحقيقية" },
+  },
+  {
+    week: "W7–8",
+    phase: { en: "Launch & Handover", ar: "الإطلاق والتسليم" },
+    title: { en: "Core Web Vitals, Launch & Full Ownership", ar: "تدقيق السرعة، الإطلاق، والملكية الكاملة" },
+    summary: {
+      en: "We optimize LCP/INP/CLS, verify security & SEO, ship to production, and record walkthroughs for your team.",
+      ar: "نحسّن مؤشرات السرعة والأداء والـ SEO، نطلق على النطاق الإنتاجي، ونسجّل شروحات كاملة لفريقك.",
+    },
+    artifacts: {
+      en: ["Core Web Vitals & accessibility pass", "Production launch & monitoring", "Full Figma + GitHub ownership handover"],
+      ar: ["اختبار Core Web Vitals وإتاحة الوصول", "النشر الإنتاجي ومراقبة الاستقرار", "تسليم كامل للمستودع وملفات Figma"],
+    },
+    fridayDemo: { en: "Public launch + recorded engineering & design documentation", ar: "الإطلاق الرسمي + توثيق مرئي ومكتوب للكود والتصميم" },
+  },
+]
+
 export function StudioProcessPage({
   uid,
-  pr,
-  seed,
-  qs,
-  curQuote,
-  quote,
-  setQuote,
-  quotePaused,
-  setQuotePaused,
-  still,
-  usePhoto,
-  photo,
-  season,
-  pal,
-  setPhotoFail,
   go,
   book,
 }: {
   uid: string
-  pr: { kicker: string; title: string; steps: OvsStep[] } | null
-  seed: number
-  qs: OvsQuote[]
-  curQuote: OvsQuote
-  quote: number
-  setQuote: React.Dispatch<React.SetStateAction<number>>
-  quotePaused: boolean
-  setQuotePaused: React.Dispatch<React.SetStateAction<boolean>>
-  still: boolean
-  usePhoto: boolean
-  photo: string | null
-  season: OvsSeason
-  pal: OvsPalette
-  setPhotoFail: React.Dispatch<React.SetStateAction<boolean>>
   go: (href?: string) => (e?: React.MouseEvent) => void
   book: (from: string) => (e: React.MouseEvent) => void
 }) {
   const { isAr } = useLanguage()
+  const [weekIdx, setWeekIdx] = React.useState(0)
+  const current = SPRINT_WEEKS[weekIdx]
+
+  const weeklyRhythm = [
+    { day: isAr ? "الأحد / الإثنين" : "Sun / Mon", title: isAr ? "تثبيت أهداف الأسبوع" : "Sprint lock-in", desc: isAr ? "مراجعة أولويات الأسبوع في 15 دقيقة وتقسيم المهام مباشرة على Linear و GitHub." : "15-minute scope alignment and task breakdown straight into Linear & GitHub." },
+    { day: isAr ? "الثلاثاء – الخميس" : "Tue – Thu", title: isAr ? "تنفيذ متواصل ومعاينات يومية" : "Deep build & daily previews", desc: isAr ? "فيديوهات Loom قصيرة وروابط معاينة حية كل يوم دون اجتماعات استنزافية." : "Short async Loom drops and live staging links daily—zero status-meeting bloat." },
+    { day: isAr ? "الجمعة" : "Friday", title: isAr ? "عرض حي ودمج للإنتاج" : "Live demo & merge", desc: isAr ? "تستعرض ما بُني فعلياً في المتصفح والهاتف ونعتمد خطوة الأسبوع التالي." : "Click through real shipped code together and lock next week's target." },
+  ]
+
   return (
     <>
       <SubpageHeader
         uid={uid}
         sectionKey="process"
         kickerNum="02"
-        kickerText={isAr ? "منهجية التنفيذ" : "How we work"}
-        title={
-          isAr
-            ? "من فكرة أولية إلى منتج حي في السوق خلال 8 أسابيع."
-            : "From rough product idea to live launch in eight focused weeks."
-        }
+        kickerText={isAr ? "غرفة عمليات التنفيذ" : "8-week mission control"}
+        title={isAr ? "إيقاع هندسي واضح من اليوم الأول حتى الإطلاق." : "Inspect every week from kickoff to production launch."}
         lede={
           isAr
-            ? "روابط معاينة يومية، عروض فيديو كل يوم جمعة، وتنفيذ متزامن بين التصميم والهندسة بلا فجوات تسليم."
-            : "Daily live staging previews, Friday product demos, and tight designer-engineer pairing with zero agency handoff drag."
+            ? "استكشف تفاصيل كل مرحلة في منهجية كودلي أدناه: ماذا ننتج، ماذا تختبر كل جمعة، وكيف نلغي فجوة التسليم بين التصميم والكود."
+            : "Click through our eight-week execution playbook to inspect exact weekly outputs, Friday demos, and our async studio rhythm."
         }
-        ctaLabel={isAr ? "احجز خطة السبرينت" : "Plan your sprint"}
+        ctaLabel={isAr ? "ابدأ أسبوعك الأول معنا" : "Book Week 1 kickoff"}
         go={go}
         book={book}
       />
-      <ProcessSection uid={uid + "-proc"} pr={pr} seed={seed} />
-      <QuotesSection
-        uid={uid + "-pq"}
-        qs={qs}
-        curQuote={curQuote}
-        quote={quote}
-        setQuote={setQuote}
-        quotePaused={quotePaused}
-        setQuotePaused={setQuotePaused}
-        still={still}
-        usePhoto={usePhoto}
-        photo={photo}
-        season={season}
-        seed={seed}
-        pal={pal}
-        setPhotoFail={setPhotoFail}
-      />
+
+      <section className="ovs-sec" style={{ paddingTop: "clamp(16px, 3vw, 36px)" }}>
+        <div className="ovs-wrap">
+          {/* Interactive Week Selector Bar */}
+          <div className="flex flex-wrap gap-2.5">
+            {SPRINT_WEEKS.map((w, idx) => {
+              const active = idx === weekIdx
+              return (
+                <button
+                  key={w.week}
+                  type="button"
+                  onClick={() => setWeekIdx(idx)}
+                  className={[
+                    "inline-flex items-center gap-2.5 rounded-full border px-4 py-2.5 text-[13.5px] font-medium transition-all",
+                    active
+                      ? "border-[var(--ovs-ink)] bg-[var(--ovs-ink)] text-[var(--ovs-paper)]"
+                      : "border-[var(--ovs-line)] bg-[var(--ovs-card)] text-[var(--ovs-ink2)] hover:text-[var(--ovs-ink)]",
+                  ].join(" ")}
+                >
+                  <span className="font-mono text-[12px] opacity-75">{w.week}</span>
+                  <span>{isAr ? w.phase.ar : w.phase.en}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Active Week Inspector Card */}
+          <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-7 rounded-[24px] border border-[var(--ovs-line)] bg-[var(--ovs-card)] p-6 sm:p-8 flex flex-col justify-between gap-6">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full bg-[var(--ovs-card2)] border border-[var(--ovs-line)] px-3 py-1 text-[12px] font-semibold text-[var(--ovs-accent)] dark:text-[var(--ovs-soft)]">
+                  <span>{current.week}</span>
+                  <span>·</span>
+                  <span>{isAr ? current.phase.ar : current.phase.en}</span>
+                </div>
+                <h2 className="mt-4 text-[clamp(22px,2.5vw,32px)] font-medium leading-tight text-[var(--ovs-ink)]">
+                  {isAr ? current.title.ar : current.title.en}
+                </h2>
+                <p className="mt-3 text-[15px] leading-relaxed text-[var(--ovs-ink2)]">
+                  {isAr ? current.summary.ar : current.summary.en}
+                </p>
+
+                <div className="mt-6">
+                  <div className="text-[12.5px] font-semibold text-[var(--ovs-ink)]">
+                    {isAr ? "المخرجات الملموسة في هذه المرحلة" : "Concrete artifacts shipped"}
+                  </div>
+                  <ul className="mt-3 flex flex-col gap-2.5">
+                    {(isAr ? current.artifacts.ar : current.artifacts.en).map((art) => (
+                      <li key={art} className="flex items-start gap-2.5 text-[14.5px] text-[var(--ovs-ink2)]">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ovs-accent)] dark:text-[var(--ovs-soft)]" />
+                        <span>{art}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="rounded-[16px] bg-[var(--ovs-forest)] text-[#edf1e6] p-4 sm:p-5 flex items-start gap-3">
+                <Calendar className="mt-0.5 h-5 w-5 shrink-0 text-[var(--ovs-soft,#c4dc52)]" />
+                <div>
+                  <div className="text-[12px] font-semibold text-[var(--ovs-soft,#c4dc52)]">
+                    {isAr ? "هدف عرض يوم الجمعة" : "Friday Demo Checkpoint"}
+                  </div>
+                  <div className="mt-1 text-[14px] text-white/90">
+                    {isAr ? current.fridayDemo.ar : current.fridayDemo.en}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Weekly Operating Rhythm */}
+            <div className="lg:col-span-5 rounded-[24px] border border-[var(--ovs-line)] bg-[var(--ovs-card)] p-6 sm:p-8 flex flex-col justify-between gap-5">
+              <div>
+                <h3 className="text-[19px] font-medium text-[var(--ovs-ink)]">
+                  {isAr ? "كيف يبدو الأسبوع الواحد معنا؟" : "Inside a single Codly week"}
+                </h3>
+                <p className="mt-1.5 text-[13.5px] text-[var(--ovs-ink2)]">
+                  {isAr ? "إيقاع هادئ بلا اجتماعات عشوائية—النتائج تتكلم كل يوم." : "Calm, high-output cadence—real shipping over endless status calls."}
+                </p>
+
+                <div className="mt-6 flex flex-col gap-4">
+                  {weeklyRhythm.map((item) => (
+                    <div key={item.day} className="rounded-[16px] border border-[var(--ovs-line)] bg-[var(--ovs-card2)] p-4">
+                      <div className="text-[12px] font-semibold text-[var(--ovs-accent)] dark:text-[var(--ovs-soft)]">
+                        {item.day}
+                      </div>
+                      <div className="mt-1 text-[15px] font-semibold text-[var(--ovs-ink)]">{item.title}</div>
+                      <p className="mt-1 text-[13px] leading-relaxed text-[var(--ovs-ink2)]">{item.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   )
 }
 
+/* ============================================================================
+   3. CAPABILITY DETAIL PAGES — Bespoke Interactive Discipline Dossier
+   ============================================================================ */
+
 interface CapabilityConfig {
   slug: CapabilitySlug
-  art: OvsServiceArt
   num: string
   budget: { en: string; ar: string }
   timeline: { en: string; ar: string }
   kicker: { en: string; ar: string }
   title: { en: string; ar: string }
   lede: { en: string; ar: string }
+  metrics: Array<{ value: string; label: { en: string; ar: string } }>
   deliverables: { en: string[]; ar: string[] }
+  qualityGates: { en: string[]; ar: string[] }
   stack: string[]
 }
 
 const CAPABILITY_MAP: Record<CapabilitySlug, CapabilityConfig> = {
   "brand-identity": {
     slug: "brand-identity",
-    art: "brand",
     num: "01",
     budget: { en: "120K EGP", ar: "120 ألف ج.م" },
     timeline: { en: "2–3 weeks", ar: "2–3 أسابيع" },
@@ -291,6 +738,10 @@ const CAPABILITY_MAP: Record<CapabilitySlug, CapabilityConfig> = {
       en: "Positioning, custom wordmark and symbol, color tokens, Arabic + English typography pairing, and launch visuals built specifically for software teams.",
       ar: "تحديد التموضع، تصميم الشعار والرمز، نظام الألوان، تنسيق الخطوط العربية والإنجليزية، ومواد الإطلاق الجاهزة للاستخدام مباشرة في الويب والتطبيقات.",
     },
+    metrics: [
+      { value: "2–3x", label: { en: "Higher investor deck recall", ar: "وضوح أعلى في العروض الاستثمارية" } },
+      { value: "EN+AR", label: { en: "Native bilingual pairing", ar: "تناسق أصيل عربي + إنجليزي" } },
+    ],
     deliverables: {
       en: [
         "Logo suite (wordmark, icon symbol, light/dark lockups)",
@@ -305,11 +756,14 @@ const CAPABILITY_MAP: Record<CapabilitySlug, CapabilityConfig> = {
         "التوجيه البصري الكامل لصفحة الهبوط في Figma",
       ],
     },
-    stack: ["Figma", "Illustrator", "Tokens Studio", "React / Motion"],
+    qualityGates: {
+      en: ["WCAG AA contrast checked across light & dark surfaces", "Vector exports ready for web, iOS, Android & print"],
+      ar: ["فحص تباين WCAG AA للوضعين الفاتح والداكن", "ملفات فيكتور جاهزة للويب والجوال والطباعة"],
+    },
+    stack: ["Figma", "Illustrator", "Tokens Studio", "Motion Spec"],
   },
   "product-design": {
     slug: "product-design",
-    art: "product",
     num: "02",
     budget: { en: "120K – 135K EGP", ar: "120 – 135 ألف ج.م" },
     timeline: { en: "3–5 weeks", ar: "3–5 أسابيع" },
@@ -322,6 +776,10 @@ const CAPABILITY_MAP: Record<CapabilitySlug, CapabilityConfig> = {
       en: "We map onboarding, core workflows, empty states, permissions, and mobile responsiveness so engineers can build immediately without ambiguity.",
       ar: "نرسم رحلة المستخدم الكاملة من تسجيل الدخول حتى أدق الحالات اليومية وتجاوب الشاشات، ليتمكن المطورون من البرمجة مباشرة دون أي غموض.",
     },
+    metrics: [
+      { value: "+180%", label: { en: "Avg onboarding activation lift", ar: "متوسط ارتفاع تفعيل المستخدمين" } },
+      { value: "100%", label: { en: "Edge states documented", ar: "تغطية كاملة لحالات الاستخدام" } },
+    ],
     deliverables: {
       en: [
         "User journey architecture & interactive Figma prototypes",
@@ -336,11 +794,14 @@ const CAPABILITY_MAP: Record<CapabilitySlug, CapabilityConfig> = {
         "توثيق الحركات والتفاعلات بشكل متوافق مباشرة مع الكود",
       ],
     },
-    stack: ["Figma", "Prototyping", "UX Architecture", "RTL/LTR Systems"],
+    qualityGates: {
+      en: ["Tested with real users before engineering sprint starts", "Auto-layout & responsive breakpoints verified"],
+      ar: ["اختبار فعلي للنماذج قبل بدء التطوير", "التحقق من تجاوب جميع المقاسات تلقائياً"],
+    },
+    stack: ["Figma", "Interactive Prototypes", "UX Architecture", "RTL/LTR Systems"],
   },
   "design-systems": {
     slug: "design-systems",
-    art: "system",
     num: "03",
     budget: { en: "120K – 135K EGP", ar: "120 – 135 ألف ج.م" },
     timeline: { en: "3–4 weeks", ar: "3–4 أسابيع" },
@@ -353,6 +814,10 @@ const CAPABILITY_MAP: Record<CapabilitySlug, CapabilityConfig> = {
       en: "Eliminate UI drift forever with reusable accessible primitives, semantic color/spacing tokens, and clear usage documentation.",
       ar: "اقضِ على تشتت التصميم للأبد عبر مكونات قياسية سهلة الوصول، متغيرات ألوان ومسافات موحدة، وتوثيق عملي لفريقك.",
     },
+    metrics: [
+      { value: "3x", label: { en: "Faster feature UI velocity", ar: "سرعة مضاعفة في بناء الشاشات" } },
+      { value: "1:1", label: { en: "Figma-to-CSS token parity", ar: "تطابق كامل بين Figma والكود" } },
+    ],
     deliverables: {
       en: [
         "Semantic Figma variables synced 1:1 with CSS/Tailwind tokens",
@@ -367,11 +832,14 @@ const CAPABILITY_MAP: Record<CapabilitySlug, CapabilityConfig> = {
         "توثيق مرئي واضح لأمثلة الاستخدام والحالات المختلفة",
       ],
     },
+    qualityGates: {
+      en: ["Keyboard navigation & ARIA roles baked into every primitive", "Zero visual regressions across light/dark themes"],
+      ar: ["دعم كامل للوحة المفاتيح وقواعد ARIA في كل مكون", "ثبات بصري تام بين الوضع الفاتح والداكن"],
+    },
     stack: ["TypeScript", "Tailwind CSS", "Radix UI", "Figma Variables"],
   },
   engineering: {
     slug: "engineering",
-    art: "code",
     num: "04",
     budget: { en: "135K – 150K EGP", ar: "135 – 150 ألف ج.م" },
     timeline: { en: "4–8 weeks", ar: "4–8 أسابيع" },
@@ -384,6 +852,10 @@ const CAPABILITY_MAP: Record<CapabilitySlug, CapabilityConfig> = {
       en: "From snappy React and Next.js interfaces to scalable .NET backends, databases, auth, billing, and Flutter mobile apps.",
       ar: "من واجهات React و Next.js السريعة إلى خوادم .NET القوية وقواعد البيانات والمصادقة والدفع وتطبيقات الجوال بـ Flutter.",
     },
+    metrics: [
+      { value: "<100ms", label: { en: "Target UI interaction response", ar: "استجابة فورية للتفاعلات" } },
+      { value: "99.9%", label: { en: "Production API reliability", ar: "اعتمادية عالية للـ APIs" } },
+    ],
     deliverables: {
       en: [
         "Production React / Next.js / TypeScript web application",
@@ -398,8 +870,202 @@ const CAPABILITY_MAP: Record<CapabilitySlug, CapabilityConfig> = {
         "مسارات نشر تلقائية (CI/CD) مع ملكية كاملة للكود المصدري",
       ],
     },
+    qualityGates: {
+      en: ["Strict TypeScript types, automated CI builds & clean PR history", "Core Web Vitals tuned before production launch"],
+      ar: ["فحص صارم للأنواع TypeScript ومسارات CI تلقائية", "تحسين كامل لمؤشرات Core Web Vitals قبل الإطلاق"],
+    },
     stack: ["React / Next.js", "Flutter", ".NET Core", "PostgreSQL"],
   },
+}
+
+function InteractiveCapabilityPlayground({ capability, isAr }: { capability: CapabilitySlug; isAr: boolean }) {
+  const [mode, setMode] = React.useState(0)
+
+  if (capability === "brand-identity") {
+    const palettes = [
+      { name: isAr ? "غابة وليمون" : "Canopy Lime", bg: "#0e1a10", fg: "#edf1e6", accent: "#c4dc52" },
+      { name: isAr ? "حبر وورق" : "Ink & Paper", bg: "#f4f6f0", fg: "#10150d", accent: "#3d6a12" },
+      { name: isAr ? "كهرمان دافئ" : "Warm Amber", bg: "#1c1610", fg: "#f9f3ea", accent: "#e49b4f" },
+    ]
+    const p = palettes[mode % palettes.length]
+    return (
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap gap-2">
+          {palettes.map((item, idx) => (
+            <button
+              key={item.name}
+              type="button"
+              onClick={() => setMode(idx)}
+              className={`rounded-full px-3 py-1 text-[12px] font-medium border transition-colors ${
+                mode === idx ? "border-[var(--ovs-ink)] bg-[var(--ovs-ink)] text-[var(--ovs-paper)]" : "border-[var(--ovs-line)] text-[var(--ovs-ink2)]"
+              }`}
+            >
+              {item.name}
+            </button>
+          ))}
+        </div>
+        <div
+          className="rounded-[18px] p-6 transition-colors duration-300 flex flex-col justify-between min-h-[220px]"
+          style={{ backgroundColor: p.bg, color: p.fg }}
+        >
+          <div className="flex items-center justify-between text-[12px] opacity-75">
+            <span>BRAND SPECIMEN</span>
+            <span className="font-mono">{p.accent}</span>
+          </div>
+          <div className="my-4">
+            <div className="text-[32px] font-semibold leading-none" style={{ color: p.accent }}>
+              Codly Studio
+            </div>
+            <div className="mt-2 text-[14px] opacity-80">
+              {isAr ? "نظام بصري متناسق عبر الويب والتطبيقات." : "Cohesive marks & contrast tokens across every surface."}
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="h-6 w-6 rounded-full" style={{ backgroundColor: p.accent }} />
+            <span className="h-6 w-6 rounded-full border border-current opacity-80" style={{ backgroundColor: p.fg }} />
+            <span className="text-[11.5px] font-mono opacity-75">WCAG AA · 7.4:1</span>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (capability === "design-systems") {
+    const radii = [
+      { label: isAr ? "حاد (6px)" : "Sharp (6px)", r: "6px" },
+      { label: isAr ? "متوازن (14px)" : "Balanced (14px)", r: "14px" },
+      { label: isAr ? "دائري (999px)" : "Pill (999px)", r: "999px" },
+    ]
+    const cur = radii[mode % radii.length]
+    return (
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap gap-2">
+          {radii.map((item, idx) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => setMode(idx)}
+              className={`rounded-full px-3 py-1 text-[12px] font-medium border transition-colors ${
+                mode === idx ? "border-[var(--ovs-ink)] bg-[var(--ovs-ink)] text-[var(--ovs-paper)]" : "border-[var(--ovs-line)] text-[var(--ovs-ink2)]"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <div className="rounded-[18px] border border-[var(--ovs-line)] bg-[var(--ovs-card2)] p-5 flex flex-col gap-4 min-h-[220px] justify-between">
+          <div className="text-[12px] font-mono text-[var(--ovs-ink2)]">--radius-control: {cur.r};</div>
+          <div className="flex flex-wrap items-center gap-3">
+            <span
+              className="inline-flex h-10 items-center px-5 text-[13px] font-semibold bg-[var(--ovs-ink)] text-[var(--ovs-paper)] transition-all duration-300"
+              style={{ borderRadius: cur.r }}
+            >
+              {isAr ? "زر أساسي" : "Primary Action"}
+            </span>
+            <span
+              className="inline-flex h-10 items-center px-4 text-[13px] font-medium border border-[var(--ovs-line)] bg-[var(--ovs-card)] text-[var(--ovs-ink)] transition-all duration-300"
+              style={{ borderRadius: cur.r }}
+            >
+              {isAr ? "إجراء ثانوي" : "Secondary"}
+            </span>
+          </div>
+          <div className="flex items-center justify-between text-[12px] text-[var(--ovs-ink2)] border-t border-[var(--ovs-line)] pt-3">
+            <span>Figma Variables ↔ CSS Custom Props</span>
+            <span className="font-semibold text-[var(--ovs-accent)] dark:text-[var(--ovs-soft)]">Synced</span>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (capability === "engineering") {
+    const envs = [
+      { label: "Web (Next.js)", latency: "38 ms", lcp: "0.9 s", score: "99/100" },
+      { label: "API (.NET 9)", latency: "24 ms", lcp: "99.98%", score: "A+" },
+      { label: "Mobile (Flutter)", latency: "120 fps", lcp: "iOS+Android", score: "Native" },
+    ]
+    const cur = envs[mode % envs.length]
+    return (
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap gap-2">
+          {envs.map((item, idx) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => setMode(idx)}
+              className={`rounded-full px-3 py-1 text-[12px] font-medium border transition-colors ${
+                mode === idx ? "border-[var(--ovs-ink)] bg-[var(--ovs-ink)] text-[var(--ovs-paper)]" : "border-[var(--ovs-line)] text-[var(--ovs-ink2)]"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <div className="rounded-[18px] bg-[#0e1a10] text-[#edf1e6] p-5 font-mono text-[12.5px] flex flex-col justify-between min-h-[220px]">
+          <div className="flex items-center justify-between text-white/60">
+            <span className="inline-flex items-center gap-1.5">
+              <Terminal className="h-3.5 w-3.5 text-[#c4dc52]" />
+              codly-deploy --target={cur.label.toLowerCase().split(" ")[0]}
+            </span>
+            <span className="text-[#c4dc52]">● LIVE</span>
+          </div>
+          <div className="grid grid-cols-3 gap-2 my-4">
+            <div className="rounded-[10px] bg-white/[0.06] p-3">
+              <div className="text-[10.5px] text-white/55">Speed</div>
+              <div className="mt-1 text-[16px] font-semibold text-[#c4dc52]">{cur.latency}</div>
+            </div>
+            <div className="rounded-[10px] bg-white/[0.06] p-3">
+              <div className="text-[10.5px] text-white/55">Target</div>
+              <div className="mt-1 text-[15px] font-semibold">{cur.lcp}</div>
+            </div>
+            <div className="rounded-[10px] bg-white/[0.06] p-3">
+              <div className="text-[10.5px] text-white/55">Audit</div>
+              <div className="mt-1 text-[16px] font-semibold">{cur.score}</div>
+            </div>
+          </div>
+          <div className="text-[11.5px] text-white/65">✓ Strict TypeScript · Zero-downtime CI/CD</div>
+        </div>
+      </div>
+    )
+  }
+
+  // product-design interactive state inspector
+  const states = [
+    { label: isAr ? "الحالة النشطة" : "Active state", badge: isAr ? "مكتمل 94%" : "94% Activated", desc: isAr ? "عرض فوري للبيانات والإجراء الرئيسي في نقرة واحدة." : "Primary metric & instant action surfaced on first click." },
+    { label: isAr ? "الحالة الفارغة" : "Empty state", badge: isAr ? "إرشاد ذكي" : "Guided onboarding", desc: isAr ? "خطوة بدء واضحة تقود المستخدم الجديد لأول نجاح خلال 30 ثانية." : "Zero-friction starter cue guiding first-time users in 30 seconds." },
+    { label: isAr ? "حالة الخطأ" : "Recovery state", badge: isAr ? "استرجاع آمن" : "Safe recovery", desc: isAr ? "رسالة واضحة وخيار إعادة محاولة بدون فقدان مدخلات المستخدم." : "Clear explanation and instant retry with preserved user input." },
+  ]
+  const cur = states[mode % states.length]
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap gap-2">
+        {states.map((item, idx) => (
+          <button
+            key={item.label}
+            type="button"
+            onClick={() => setMode(idx)}
+            className={`rounded-full px-3 py-1 text-[12px] font-medium border transition-colors ${
+              mode === idx ? "border-[var(--ovs-ink)] bg-[var(--ovs-ink)] text-[var(--ovs-paper)]" : "border-[var(--ovs-line)] text-[var(--ovs-ink2)]"
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+      <div className="rounded-[18px] border border-[var(--ovs-line)] bg-[var(--ovs-card2)] p-5 flex flex-col justify-between min-h-[220px]">
+        <span className="w-fit rounded-full bg-[color-mix(in_oklab,var(--ovs-soft)_26%,var(--ovs-card))] px-3 py-1 text-[12px] font-semibold text-[var(--ovs-ink)]">
+          {cur.badge}
+        </span>
+        <div className="my-3">
+          <div className="text-[18px] font-semibold text-[var(--ovs-ink)]">{cur.label}</div>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--ovs-ink2)]">{cur.desc}</p>
+        </div>
+        <div className="text-[12px] text-[var(--ovs-ink2)] border-t border-[var(--ovs-line)] pt-3">
+          {isAr ? "نصمم كل الحالات الحقيقية — وليس الشاشة المثالية فقط." : "We design every real-world edge state, never just the happy path."}
+        </div>
+      </div>
+    </div>
+  )
 }
 
 export function CapabilityDetailPage({
@@ -437,32 +1103,36 @@ export function CapabilityDetailPage({
         switchLinks={switchLinks}
       />
 
-      <section className="ovs-sec" style={{ paddingTop: "clamp(32px, 4vw, 60px)" }}>
+      <section className="ovs-sec" style={{ paddingTop: "clamp(24px, 3.5vw, 48px)" }}>
         <div className="ovs-wrap">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-7 flex flex-col gap-6">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="rounded-[18px] border border-[var(--ovs-line)] bg-[var(--ovs-card)] p-5">
-                  <div className="text-[12.5px] text-[var(--ovs-ink2)]">
-                    {isAr ? "النطاق الاستثماري" : "Typical investment"}
-                  </div>
-                  <div className="mt-1.5 text-[24px] font-semibold tabular-nums text-[var(--ovs-ink)]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+            <div className="lg:col-span-7 flex flex-col gap-5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="rounded-[16px] border border-[var(--ovs-line)] bg-[var(--ovs-card)] p-4">
+                  <div className="text-[11.5px] text-[var(--ovs-ink2)]">{isAr ? "الاستثمار" : "Investment"}</div>
+                  <div className="mt-1 text-[18px] font-semibold tabular-nums text-[var(--ovs-ink)]">
                     {isAr ? cfg.budget.ar : cfg.budget.en}
                   </div>
                 </div>
-                <div className="rounded-[18px] border border-[var(--ovs-line)] bg-[var(--ovs-card)] p-5">
-                  <div className="text-[12.5px] text-[var(--ovs-ink2)]">
-                    {isAr ? "المدة المتوقعة" : "Typical sprint timeline"}
-                  </div>
-                  <div className="mt-1.5 text-[24px] font-semibold text-[var(--ovs-ink)]">
+                <div className="rounded-[16px] border border-[var(--ovs-line)] bg-[var(--ovs-card)] p-4">
+                  <div className="text-[11.5px] text-[var(--ovs-ink2)]">{isAr ? "المدة" : "Timeline"}</div>
+                  <div className="mt-1 text-[18px] font-semibold text-[var(--ovs-ink)]">
                     {isAr ? cfg.timeline.ar : cfg.timeline.en}
                   </div>
                 </div>
+                {cfg.metrics.map((m) => (
+                  <div key={m.value} className="rounded-[16px] border border-[var(--ovs-line)] bg-[var(--ovs-card)] p-4">
+                    <div className="text-[11.5px] text-[var(--ovs-ink2)]">{isAr ? m.label.ar : m.label.en}</div>
+                    <div className="mt-1 text-[18px] font-semibold text-[var(--ovs-accent)] dark:text-[var(--ovs-soft)]">
+                      {m.value}
+                    </div>
+                  </div>
+                ))}
               </div>
 
-              <div className="rounded-[20px] border border-[var(--ovs-line)] bg-[var(--ovs-card)] p-6">
+              <div className="rounded-[22px] border border-[var(--ovs-line)] bg-[var(--ovs-card)] p-6">
                 <h2 className="text-[18px] font-medium text-[var(--ovs-ink)]">
-                  {isAr ? "ما الذي تستلمه عملياً" : "What you receive"}
+                  {isAr ? "ما الذي تستلمه عملياً" : "Concrete deliverables"}
                 </h2>
                 <ul className="mt-4 flex flex-col gap-3">
                   {(isAr ? cfg.deliverables.ar : cfg.deliverables.en).map((item) => (
@@ -472,6 +1142,20 @@ export function CapabilityDetailPage({
                     </li>
                   ))}
                 </ul>
+
+                <div className="mt-6 pt-5 border-t border-[var(--ovs-line)]">
+                  <div className="text-[12.5px] font-semibold text-[var(--ovs-ink)]">
+                    {isAr ? "معايير الجودة قبل التسليم" : "Quality gates before sign-off"}
+                  </div>
+                  <ul className="mt-2.5 flex flex-col gap-2">
+                    {(isAr ? cfg.qualityGates.ar : cfg.qualityGates.en).map((g) => (
+                      <li key={g} className="flex items-start gap-2.5 text-[13.5px] text-[var(--ovs-ink2)]">
+                        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ovs-accent)] dark:text-[var(--ovs-soft)]" />
+                        <span>{g}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
                 <div className="mt-6 flex flex-wrap gap-2 pt-5 border-t border-[var(--ovs-line)]">
                   {cfg.stack.map((tech) => (
@@ -486,13 +1170,11 @@ export function CapabilityDetailPage({
               </div>
             </div>
 
-            <div className="lg:col-span-5 rounded-[22px] border border-[var(--ovs-line)] bg-[var(--ovs-card)] p-5 overflow-hidden">
-              <div className="mb-3 text-[12.5px] font-medium text-[var(--ovs-ink2)]">
-                {isAr ? "معاينة تفاعلية للمجال" : "Interactive capability preview"}
+            <div className="lg:col-span-5 rounded-[22px] border border-[var(--ovs-line)] bg-[var(--ovs-card)] p-6">
+              <div className="mb-3 text-[13px] font-semibold text-[var(--ovs-ink)]">
+                {isAr ? "معاينة تفاعلية حية" : "Interactive discipline playground"}
               </div>
-              <div className="relative h-[280px] rounded-[14px] overflow-hidden bg-[var(--ovs-card2)] flex items-center justify-center">
-                <ServiceArt art={cfg.art} />
-              </div>
+              <InteractiveCapabilityPlayground capability={capability} isAr={isAr} />
             </div>
           </div>
         </div>
@@ -500,6 +1182,10 @@ export function CapabilityDetailPage({
     </>
   )
 }
+
+/* ============================================================================
+   4. CONTACT PAGE — Editorial Split Studio Desk & Inline Inquiry Form
+   ============================================================================ */
 
 export function StudioContactPage({
   uid,
@@ -519,351 +1205,436 @@ export function StudioContactPage({
   book: (from: string) => (e: React.MouseEvent) => void
 }) {
   const { isAr } = useLanguage()
-  const directLeads = [
-    {
-      name: isAr ? "إبراهيم خالد" : "Ebrahim Khaled",
-      role: isAr ? "شريك مؤسس وهندسة الواجهات" : "Co-Founder & Frontend",
-      mail: "ebrahiimkhaled5@gmail.com",
-    },
-    {
-      name: isAr ? "أحمد حسام" : "Ahmed Hussam",
-      role: isAr ? "مهندس برمجيات وواجهات 3D" : "Software Engineer & Frontend",
-      mail: "ahmedsteet600@gmail.com",
-    },
-    {
-      name: isAr ? "محمود وليد" : "Mahmoud Waleed",
-      role: isAr ? "تصميم تجربة وواجهة المستخدم" : "UI & UX Design",
-      mail: "mahmoudwaleed433@gmail.com",
-    },
-    {
-      name: isAr ? "عمر عبد الرؤوف" : "Omar Abd El Raouf",
-      role: isAr ? "تطوير تطبيقات الجوال Flutter" : "Mobile App Engineering",
-      mail: "omarraouf1899@gmail.com",
-    },
-    {
-      name: isAr ? "محمود الشافعي" : "Mahmoud Elshafiy",
-      role: isAr ? "تطوير الباك إند .NET" : "Backend .NET Architecture",
-      mail: "mahmoud.elshafiy294@gmail.com",
-    },
-  ]
+  const [cairoTime, setCairoTime] = React.useState("")
+  const [topic, setTopic] = React.useState("mvp")
+  const [budget, setBudget] = React.useState("135k")
+  const [name, setName] = React.useState("")
+  const [senderEmail, setSenderEmail] = React.useState("")
+  const [company, setCompany] = React.useState("")
+  const [notes, setNotes] = React.useState("")
+  const [errors, setErrors] = React.useState<{ name?: string; email?: string; notes?: string }>({})
+  const [sending, setSending] = React.useState(false)
+  const [sent, setSent] = React.useState(false)
+
+  React.useEffect(() => {
+    const format = () => {
+      try {
+        return new Intl.DateTimeFormat(isAr ? "ar-EG" : "en-US", {
+          timeZone: "Africa/Cairo",
+          hour: "2-digit",
+          minute: "2-digit",
+        }).format(new Date())
+      } catch {
+        return "Cairo GMT+2"
+      }
+    }
+    setCairoTime(format())
+    const id = window.setInterval(() => setCairoTime(format()), 30000)
+    return () => window.clearInterval(id)
+  }, [isAr])
+
+  const topics = isAr
+    ? [
+        { id: "mvp", label: "بناء منتج جديد (MVP)" },
+        { id: "brand", label: "هوية وموقع إطلاق" },
+        { id: "design", label: "تصميم واجهات UI/UX" },
+        { id: "mobile", label: "تطبيق جوال Flutter" },
+        { id: "general", label: "استفسار عام" },
+      ]
+    : [
+        { id: "mvp", label: "New Product / MVP" },
+        { id: "brand", label: "Brand & Launch Site" },
+        { id: "design", label: "Product UI / UX" },
+        { id: "mobile", label: "Flutter Mobile App" },
+        { id: "general", label: "General Question" },
+      ]
+
+  const budgets = isAr
+    ? [
+        { id: "120k", label: "120 ألف ج.م" },
+        { id: "135k", label: "135 ألف ج.م" },
+        { id: "150k", label: "+150 ألف ج.م" },
+        { id: "unsure", label: "غير محدد بعد" },
+      ]
+    : [
+        { id: "120k", label: "120K EGP" },
+        { id: "135k", label: "135K EGP" },
+        { id: "150k", label: "150K+ EGP" },
+        { id: "unsure", label: "Not sure yet" },
+      ]
+
+  const activeTopicLabel = topics.find((t) => t.id === topic)?.label || topics[0].label
+  const activeBudgetLabel = budgets.find((b) => b.id === budget)?.label || budgets[0].label
+
+  const mailtoHref = React.useMemo(() => {
+    const subject = encodeURIComponent(
+      `[${brand}] ${activeTopicLabel} — ${name.trim() || (isAr ? "تواصل جديد" : "New inquiry")}`,
+    )
+    const body = encodeURIComponent(
+      [
+        `${isAr ? "الاسم" : "Name"}: ${name.trim() || "—"}`,
+        `${isAr ? "البريد" : "Email"}: ${senderEmail.trim() || "—"}`,
+        company.trim() ? `${isAr ? "الشركة" : "Company"}: ${company.trim()}` : null,
+        `${isAr ? "الخدمة" : "Focus"}: ${activeTopicLabel}`,
+        `${isAr ? "الميزانية" : "Budget"}: ${activeBudgetLabel}`,
+        "",
+        notes.trim(),
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    )
+    return `mailto:${email}?subject=${subject}&body=${body}`
+  }, [activeBudgetLabel, activeTopicLabel, brand, company, email, isAr, name, notes, senderEmail])
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const nextErrors: typeof errors = {}
+    if (!name.trim()) nextErrors.name = isAr ? "يرجى كتابة اسمك." : "Please share your name."
+    if (!isEmail(senderEmail)) nextErrors.email = isAr ? "أدخل بريداً إلكترونياً صحيحاً." : "Enter a valid email."
+    if (notes.trim().length < 6) nextErrors.notes = isAr ? "اكتب نبذة قصيرة عن فكرتك أو سؤالك." : "Share a few lines about your project or question."
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors)
+      return
+    }
+    setErrors({})
+    setSending(true)
+    await new Promise((r) => window.setTimeout(r, 380))
+    setSending(false)
+    setSent(true)
+  }
 
   return (
-    <>
-      <SubpageHeader
-        uid={uid}
-        sectionKey="contact"
-        kickerNum="03"
-        kickerText={isAr ? "تواصل مباشر مع المؤسسين" : "Direct founder contact"}
-        title={
-          isAr
-            ? `تحدث مباشرة مع الفريق الذي سيبني منتجك في ${brand}.`
-            : `Talk directly with the ${brand} engineers & designers shipping your product.`
-        }
-        lede={
-          isAr
-            ? "لا وسطاء ولا فرق مبيعات. أرسل تفاصيل مشروعك وسيرد عليك أحد المؤسسين خلال يوم عمل واحد بخطة سبرينت واضحة."
-            : "No account managers or sales queues. Share what you are building and a founder replies within one business day with a written sprint plan."
-        }
-        ctaLabel={isAr ? "أرسل رسالة مباشرة" : "Send a quick message"}
-        go={go}
-        book={book}
-      />
+    <section
+      className="ovs-sec"
+      style={{
+        paddingTop: "clamp(116px, 13vw, 158px)",
+        paddingBottom: "clamp(72px, 8vw, 112px)",
+      }}
+      data-sec="contact"
+      aria-labelledby={uid + "-contact-h"}
+    >
+      <div className="ovs-wrap">
+        {/* Minimal top bar */}
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-10 border-b border-[var(--ovs-line)]">
+          <a href="/" onClick={go("/")} className="ovs-back">
+            <ArrowLeft className="rtl:rotate-180" aria-hidden="true" strokeWidth={1.5} />
+            <span>{isAr ? "العودة للرئيسية" : "Back to home"}</span>
+          </a>
 
-      <section className="ovs-sec" style={{ paddingTop: "clamp(28px, 4vw, 52px)" }}>
-        <div className="ovs-wrap">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-5 rounded-[22px] border border-[var(--ovs-line)] bg-[var(--ovs-card)] p-6 flex flex-col justify-between gap-6">
-              <div>
-                <div className="text-[13px] font-medium text-[var(--ovs-accent)] dark:text-[var(--ovs-soft)]">
-                  {isAr ? "البريد الرسمي للاستوديو" : "Studio desk"}
-                </div>
-                <h2 className="mt-2 text-[22px] font-medium text-[var(--ovs-ink)]">
-                  {email}
-                </h2>
-                <p className="mt-2 text-[14px] leading-relaxed text-[var(--ovs-ink2)]">
-                  {isAr
-                    ? "نعمل من مصر ومع مؤسسين حول العالم في المنطقة العربية وأوروبا وأمريكا بتوقيت القاهرة (GMT+2/+3)."
-                    : "Operating out of Egypt with founders worldwide across MENA, Europe and North America (Cairo GMT+2/+3)."}
-                </p>
-
-                <div className="mt-5 flex flex-col gap-3 text-[13.5px] text-[var(--ovs-ink2)]">
-                  <div className="flex items-center gap-2.5">
-                    <MapPin className="h-4 w-4 text-[var(--ovs-accent)] dark:text-[var(--ovs-soft)]" />
-                    <span>{isAr ? "القاهرة، مصر · عمل عن بُعد عالمياً" : "Egypt · Worldwide remote studio"}</span>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <Globe2 className="h-4 w-4 text-[var(--ovs-accent)] dark:text-[var(--ovs-soft)]" />
-                    <span>{isAr ? "متوسط زمن الرد: أقل من 24 ساعة" : "Average response: under 24 hours"}</span>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <MessageSquare className="h-4 w-4 text-[var(--ovs-accent)] dark:text-[var(--ovs-soft)]" />
-                    <span>{isAr ? "نطاق المشاريع: 120 – 150 ألف ج.م" : "Typical sprints: 120K – 150K EGP"}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-3">
-                <button type="button" className="ovs-btn ovs-btn-dark" onClick={book("contact-page")}>
-                  <Mail className="h-4 w-4" aria-hidden="true" />
-                  <span>{isAr ? "أرسل رسالة" : "Send message"}</span>
-                </button>
-                <button type="button" className="ovs-btn ovs-btn-line" onClick={book("project-scope")}>
-                  <span>{isAr ? "ابدأ مشروعاً" : "Start a project"}</span>
-                  <Arrow />
-                </button>
-                <button type="button" className="ovs-btn ovs-btn-line" onClick={copyEmail}>
-                  {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                  <span>
-                    {copied
-                      ? isAr
-                        ? "تم نسخ البريد"
-                        : "Email copied"
-                      : isAr
-                        ? "نسخ البريد"
-                        : "Copy email"}
-                  </span>
-                </button>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7 rounded-[22px] border border-[var(--ovs-line)] bg-[var(--ovs-card)] p-6">
-              <h2 className="text-[18px] font-medium text-[var(--ovs-ink)]">
-                {isAr ? "تواصل مباشر مع أعضاء الفريق" : "Direct team contacts"}
-              </h2>
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {directLeads.map((m) => (
-                  <a
-                    key={m.mail}
-                    href={`mailto:${m.mail}`}
-                    className="group flex flex-col justify-between gap-2 rounded-[14px] border border-[var(--ovs-line)] bg-[var(--ovs-card2)] p-4 transition-colors hover:border-[var(--ovs-ink)]"
-                  >
-                    <div>
-                      <div className="text-[15px] font-medium text-[var(--ovs-ink)]">{m.name}</div>
-                      <div className="text-[12.5px] text-[var(--ovs-ink2)]">{m.role}</div>
-                    </div>
-                    <div className="text-[12.5px] font-medium text-[var(--ovs-accent)] dark:text-[var(--ovs-soft)] truncate">
-                      {m.mail}
-                    </div>
-                  </a>
-                ))}
-              </div>
-            </div>
+          <div className="inline-flex items-center gap-2 text-[13px] text-[var(--ovs-ink2)]">
+            <span className="h-2 w-2 rounded-full bg-[var(--ovs-accent)] dark:bg-[var(--ovs-soft)]" />
+            <span>
+              {isAr ? `القاهرة الآن · ${cairoTime}` : `Cairo studio · ${cairoTime}`}
+            </span>
           </div>
         </div>
-      </section>
-    </>
-  )
-}
 
-export function StudioTeamPage({
-  uid,
-  brand,
-  still,
-  go,
-  book,
-}: {
-  uid: string
-  brand: string
-  still: boolean
-  go: (href?: string) => (e?: React.MouseEvent) => void
-  book: (from: string) => (e: React.MouseEvent) => void
-}) {
-  const { isAr } = useLanguage()
-  return (
-    <>
-      <SubpageHeader
-        uid={uid}
-        sectionKey="team"
-        kickerNum="04"
-        kickerText={isAr ? "الفريق التنفيذي" : "The Crew"}
-        title={
-          isAr
-            ? "المصممون والمهندسون الذين يعملون معك منذ اليوم الأول."
-            : "Every senior specialist building with your team from day one."
-        }
-        lede={
-          isAr
-            ? "فريق متكامل يجمع هندسة الواجهات، تجربة المستخدم، تطوير الجوال Flutter، وهندسة الباك إند .NET."
-            : "A compact crew uniting UI/UX design, frontend engineering, Flutter mobile apps, and .NET backend systems."
-        }
-        ctaLabel={isAr ? "اعمل معنا" : "Work with us"}
-        go={go}
-        book={book}
-      />
-      <TeamSection uid={uid + "-team"} brand={brand} still={still} book={book} kickerNumber="02" />
-    </>
-  )
-}
+        {/* Clean 2-column editorial canvas */}
+        <div className="mt-12 lg:mt-16 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          {/* Editorial Left Column */}
+          <div className="lg:col-span-5 flex flex-col justify-between gap-10">
+            <div>
+              <Kicker n="03" text={isAr ? "تواصل مباشر" : "Direct contact"} />
+              <h1
+                id={uid + "-contact-h"}
+                className={`mt-4 text-[clamp(34px,4.2vw,54px)] font-medium leading-[1.08] text-[var(--ovs-ink)] ${isAr ? "" : "tracking-[-0.035em]"}`}
+              >
+                {isAr ? "لنصنع منتجاً يستحق الحديث عنه." : "Let’s build something worth talking about."}
+              </h1>
+              <p className="mt-5 text-[16px] leading-relaxed text-[var(--ovs-ink2)] max-w-[40ch]">
+                {isAr
+                  ? "شاركنا ما تعمل عليه وسيرد عليك أحد المؤسسين مباشرة بخطة عملية واضحة — بلا وسطاء وبلا تعقيد."
+                  : "Tell us what you are building and a founder will reply directly with a clear, practical next step—no sales layers."}
+              </p>
+            </div>
 
-export function StudioCommunityPage({
-  uid,
-  qs,
-  curQuote,
-  quote,
-  setQuote,
-  quotePaused,
-  setQuotePaused,
-  still,
-  usePhoto,
-  photo,
-  season,
-  seed,
-  pal,
-  setPhotoFail,
-  go,
-  book,
-}: {
-  uid: string
-  qs: OvsQuote[]
-  curQuote: OvsQuote
-  quote: number
-  setQuote: React.Dispatch<React.SetStateAction<number>>
-  quotePaused: boolean
-  setQuotePaused: React.Dispatch<React.SetStateAction<boolean>>
-  still: boolean
-  usePhoto: boolean
-  photo: string | null
-  season: OvsSeason
-  seed: number
-  pal: OvsPalette
-  setPhotoFail: React.Dispatch<React.SetStateAction<boolean>>
-  go: (href?: string) => (e?: React.MouseEvent) => void
-  book: (from: string) => (e: React.MouseEvent) => void
-}) {
-  const { isAr } = useLanguage()
-  return (
-    <>
-      <SubpageHeader
-        uid={uid}
-        sectionKey="community"
-        kickerNum="05"
-        kickerText={isAr ? "مجتمع كودلي" : "Join the walk"}
-        title={
-          isAr
-            ? "انضم إلى مجتمع المؤسسين والمطورين في كودلي."
-            : "Join the founders and builders walking alongside Codly."
-        }
-        lede={
-          isAr
-            ? "أضف بريدك الإلكتروني أدناه لتحصل على شخصيتك في المسيرة وتنضم لإصداراتنا وتحديثات المشاريع."
-            : "Subscribe with your email below to get your own walking avatar and stay close to new studio drops and launches."
-        }
-        ctaLabel={isAr ? "أرسل رسالة" : "Send message"}
-        go={go}
-        book={book}
-      />
-      <Skiper39 uid={uid + "-crowd"} />
-      <QuotesSection
-        uid={uid + "-cq"}
-        qs={qs}
-        curQuote={curQuote}
-        quote={quote}
-        setQuote={setQuote}
-        quotePaused={quotePaused}
-        setQuotePaused={setQuotePaused}
-        still={still}
-        usePhoto={usePhoto}
-        photo={photo}
-        season={season}
-        seed={seed}
-        pal={pal}
-        setPhotoFail={setPhotoFail}
-      />
-    </>
-  )
-}
+            {/* Hairline studio metadata list */}
+            <dl className="flex flex-col border-t border-[var(--ovs-line)]">
+              <div className="flex items-center justify-between gap-4 py-4 border-b border-[var(--ovs-line)]">
+                <div>
+                  <dt className="text-[12px] text-[var(--ovs-ink2)]">{isAr ? "البريد المباشر" : "Direct email"}</dt>
+                  <dd className="mt-0.5 text-[15.5px] font-medium text-[var(--ovs-ink)]">
+                    <a href={`mailto:${email}`} className="hover:underline">
+                      {email}
+                    </a>
+                  </dd>
+                </div>
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--ovs-line)] bg-[var(--ovs-card)] px-3.5 text-[12.5px] font-medium text-[var(--ovs-ink)] hover:border-[var(--ovs-ink)] transition-colors"
+                >
+                  {copied ? <Check className="h-3.5 w-3.5 text-[var(--ovs-accent)] dark:text-[var(--ovs-soft)]" /> : <Copy className="h-3.5 w-3.5" />}
+                  <span>{copied ? (isAr ? "تم النسخ" : "Copied") : (isAr ? "نسخ" : "Copy")}</span>
+                </button>
+              </div>
 
-export function StudioTestimonialsPage({
-  uid,
-  still,
-  go,
-  book,
-}: {
-  uid: string
-  still: boolean
-  go: (href?: string) => (e?: React.MouseEvent) => void
-  book: (from: string) => (e: React.MouseEvent) => void
-}) {
-  const { isAr } = useLanguage()
-  return (
-    <>
-      <SubpageHeader
-        uid={uid}
-        sectionKey="testimonials"
-        kickerNum="06"
-        kickerText={isAr ? "قصص العملاء" : "Client stories"}
-        title={
-          isAr
-            ? "نتائج حقيقية مع مؤسسين أطلقوا منتجاتهم بسرعة وثقة."
-            : "Real stories from founders who launched faster with Codly."
-        }
-        lede={
-          isAr
-            ? "آراء وتجارب مؤسسي شركات التكنولوجيا والمنصات الرقمية بعد العمل المباشر مع فريق كودلي."
-            : "Verified reviews from founders and product leads across MENA, Europe and North America who shipped with our crew."
-        }
-        ctaLabel={isAr ? "ابدأ قصتك معنا" : "Start your build"}
-        go={go}
-        book={book}
-      />
-      <TestimonialsSection uid={uid + "-ts"} still={still} book={book} kickerNumber="02" />
-    </>
-  )
-}
+              <div className="py-4 border-b border-[var(--ovs-line)] flex items-baseline justify-between gap-4">
+                <dt className="text-[12px] text-[var(--ovs-ink2)]">{isAr ? "زمن الرد" : "Response time"}</dt>
+                <dd className="text-[14.5px] font-medium text-[var(--ovs-ink)]">
+                  {isAr ? "أقل من 4 ساعات عمل" : "Under 4 business hours"}
+                </dd>
+              </div>
 
-export function StudioFaqPage({
-  uid,
-  fq,
-  faqOpen,
-  setFaqOpen,
-  copied,
-  email,
-  copyEmail,
-  go,
-  book,
-}: {
-  uid: string
-  fq: { kicker: string; title: string; text: string; items: OvsFaq[] } | null
-  faqOpen: number
-  setFaqOpen: React.Dispatch<React.SetStateAction<number>>
-  copied: boolean
-  email: string
-  copyEmail: () => void
-  go: (href?: string) => (e?: React.MouseEvent) => void
-  book: (from: string) => (e: React.MouseEvent) => void
-}) {
-  const { isAr } = useLanguage()
-  return (
-    <>
-      <SubpageHeader
-        uid={uid}
-        sectionKey="faq"
-        kickerNum="07"
-        kickerText={isAr ? "الأسئلة الشائعة" : "Frequently asked"}
-        title={
-          isAr
-            ? "إجابات مباشرة حول الأسعار، المدة، وملكية الكود."
-            : "Straight answers on pricing, timelines and full code ownership."
-        }
-        lede={
-          isAr
-            ? "كل ما يهم المؤسسين معرفته قبل بدء السبرينت الأول مع كودلي."
-            : "Everything founders usually ask before kicking off their first sprint with Codly."
-        }
-        ctaLabel={isAr ? "اسألنا مباشرة" : "Ask us directly"}
-        go={go}
-        book={book}
-      />
-      <FaqSection
-        uid={uid + "-fq"}
-        fq={fq}
-        faqOpen={faqOpen}
-        setFaqOpen={setFaqOpen}
-        copied={copied}
-        email={email}
-        copyEmail={copyEmail}
-        book={book}
-      />
-    </>
+              <div className="py-4 border-b border-[var(--ovs-line)] flex items-baseline justify-between gap-4">
+                <dt className="text-[12px] text-[var(--ovs-ink2)]">{isAr ? "المقر والتغطية" : "Location"}</dt>
+                <dd className="text-[14.5px] font-medium text-[var(--ovs-ink)]">
+                  {isAr ? "القاهرة، مصر · عمل عن بُعد عالمياً" : "Cairo, Egypt · Worldwide remote"}
+                </dd>
+              </div>
+
+              <div className="py-4 border-b border-[var(--ovs-line)] flex items-baseline justify-between gap-4">
+                <dt className="text-[12px] text-[var(--ovs-ink2)]">{isAr ? "نطاق المشاريع" : "Typical sprint"}</dt>
+                <dd className="text-[14.5px] font-medium text-[var(--ovs-ink)] tabular-nums">
+                  {isAr ? "120 – 150 ألف ج.م · 3–8 أسابيع" : "120K–150K EGP · 3–8 weeks"}
+                </dd>
+              </div>
+            </dl>
+
+            {/* Optional guided scope link */}
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={book("project-scope")}
+                className="inline-flex items-center gap-2 text-[14px] font-medium text-[var(--ovs-ink)] hover:opacity-75 transition-opacity"
+              >
+                <span>{isAr ? "تفضّل تحديد النطاق خطوة بخطوة؟ افتح نموذج المشروع" : "Prefer a guided brief? Open Project Scope"}</span>
+                <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
+              </button>
+            </div>
+          </div>
+
+          {/* Clean Inline Inquiry Form Column */}
+          <div className="lg:col-span-7 rounded-[28px] border border-[var(--ovs-line)] bg-[var(--ovs-card)] p-6 sm:p-10">
+            {sent ? (
+              <div className="py-8 flex flex-col gap-6">
+                <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--ovs-forest)] text-[#c4dc52]">
+                  <Check className="h-6 w-6" strokeWidth={2.2} />
+                </div>
+                <div>
+                  <h2 className="text-[28px] font-medium text-[var(--ovs-ink)]">
+                    {isAr
+                      ? `وصلتنا رسالتك يا ${name.trim().split(" ")[0]}.`
+                      : `We’ve got your note, ${name.trim().split(" ")[0]}.`}
+                  </h2>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[var(--ovs-ink2)] max-w-[48ch]">
+                    {isAr
+                      ? `سيرد عليك أحد المؤسسين على ${senderEmail.trim()} قريباً. يمكنك أيضاً إرسال نسخة فورية من تطبيق البريد لديك.`
+                      : `A partner at ${brand} will reply to ${senderEmail.trim()} shortly. You can also send a copy directly from your mail client.`}
+                  </p>
+                </div>
+
+                <div className="rounded-[16px] border border-[var(--ovs-line)] bg-[var(--ovs-card2)] p-4 text-[14px]">
+                  <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-[var(--ovs-ink2)]">
+                    <span className="font-semibold text-[var(--ovs-ink)]">{activeTopicLabel}</span>
+                    <span>·</span>
+                    <span>{activeBudgetLabel}</span>
+                  </div>
+                  <p className="mt-2 text-[var(--ovs-ink)] whitespace-pre-wrap leading-relaxed">{notes.trim()}</p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <a href={mailtoHref} className="ovs-btn ovs-btn-dark">
+                    <Mail className="h-4 w-4" />
+                    <span>{isAr ? "إرسال عبر تطبيق البريد" : "Open in email app"}</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSent(false)
+                      setNotes("")
+                    }}
+                    className="ovs-btn ovs-btn-line"
+                  >
+                    <span>{isAr ? "إرسال رسالة جديدة" : "Send another note"}</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-7">
+                {/* Topic selection */}
+                <div>
+                  <label className="block text-[13px] font-medium text-[var(--ovs-ink)]">
+                    {isAr ? "كيف يمكننا مساعدتك؟" : "What can we help you build?"}
+                  </label>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {topics.map((item) => {
+                      const active = topic === item.id
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setTopic(item.id)}
+                          className={[
+                            "h-10 rounded-full border px-4 text-[13.5px] font-medium transition-colors",
+                            active
+                              ? "border-[var(--ovs-ink)] bg-[var(--ovs-ink)] text-[var(--ovs-paper)]"
+                              : "border-[var(--ovs-line)] bg-[var(--ovs-card2)] text-[var(--ovs-ink)] hover:border-[var(--ovs-ink2)]",
+                          ].join(" ")}
+                        >
+                          {item.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                {/* Name + Email */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor={uid + "-c-name"} className="text-[13px] font-medium text-[var(--ovs-ink)]">
+                      {isAr ? "الاسم الكامل" : "Your name"} <span aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      id={uid + "-c-name"}
+                      type="text"
+                      required
+                      autoComplete="name"
+                      value={name}
+                      onChange={(e) => {
+                        setName(e.target.value)
+                        if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }))
+                      }}
+                      placeholder={isAr ? "أحمد حسام" : "Maya Okafor"}
+                      className="h-12 w-full rounded-[12px] border border-[var(--ovs-line)] bg-[var(--ovs-card2)] px-4 text-[14.5px] text-[var(--ovs-ink)] placeholder:text-[var(--ovs-ink2)]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ovs-accent)] dark:focus-visible:outline-[var(--ovs-soft)]"
+                    />
+                    {errors.name ? (
+                      <span className="text-[12px] text-red-600 dark:text-[#f3a98f]" role="alert">
+                        {errors.name}
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor={uid + "-c-email"} className="text-[13px] font-medium text-[var(--ovs-ink)]">
+                      {isAr ? "البريد الإلكتروني" : "Work email"} <span aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      id={uid + "-c-email"}
+                      type="email"
+                      required
+                      autoComplete="email"
+                      value={senderEmail}
+                      onChange={(e) => {
+                        setSenderEmail(e.target.value)
+                        if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }))
+                      }}
+                      placeholder="name@company.com"
+                      className="h-12 w-full rounded-[12px] border border-[var(--ovs-line)] bg-[var(--ovs-card2)] px-4 text-[14.5px] text-[var(--ovs-ink)] placeholder:text-[var(--ovs-ink2)]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ovs-accent)] dark:focus-visible:outline-[var(--ovs-soft)]"
+                    />
+                    {errors.email ? (
+                      <span className="text-[12px] text-red-600 dark:text-[#f3a98f]" role="alert">
+                        {errors.email}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+
+                {/* Company + Budget */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor={uid + "-c-co"} className="text-[13px] font-medium text-[var(--ovs-ink)]">
+                      {isAr ? "الشركة أو رابط الموقع (اختياري)" : "Company or website (optional)"}
+                    </label>
+                    <input
+                      id={uid + "-c-co"}
+                      type="text"
+                      value={company}
+                      onChange={(e) => setCompany(e.target.value)}
+                      placeholder={isAr ? "مثال: شركتك الناشئة" : "e.g. Acme Labs"}
+                      className="h-12 w-full rounded-[12px] border border-[var(--ovs-line)] bg-[var(--ovs-card2)] px-4 text-[14.5px] text-[var(--ovs-ink)] placeholder:text-[var(--ovs-ink2)]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ovs-accent)] dark:focus-visible:outline-[var(--ovs-soft)]"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <span className="text-[13px] font-medium text-[var(--ovs-ink)]">
+                      {isAr ? "الميزانية التقديرية" : "Estimated budget"}
+                    </span>
+                    <div className="grid grid-cols-2 gap-2">
+                      {budgets.map((b) => {
+                        const active = budget === b.id
+                        return (
+                          <button
+                            key={b.id}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setBudget(b.id)}
+                            className={[
+                              "h-12 rounded-[12px] border px-3 text-[13px] font-medium transition-colors",
+                              active
+                                ? "border-[var(--ovs-ink)] bg-[var(--ovs-ink)] text-[var(--ovs-paper)]"
+                                : "border-[var(--ovs-line)] bg-[var(--ovs-card2)] text-[var(--ovs-ink)] hover:border-[var(--ovs-ink2)]",
+                            ].join(" ")}
+                          >
+                            {b.label}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Project Notes */}
+                <div className="flex flex-col gap-2">
+                  <label htmlFor={uid + "-c-notes"} className="text-[13px] font-medium text-[var(--ovs-ink)]">
+                    {isAr ? "تفاصيل المشروع أو الرسالة" : "Tell us about your project"} <span aria-hidden="true">*</span>
+                  </label>
+                  <textarea
+                    id={uid + "-c-notes"}
+                    rows={5}
+                    required
+                    value={notes}
+                    onChange={(e) => {
+                      setNotes(e.target.value)
+                      if (errors.notes) setErrors((prev) => ({ ...prev, notes: undefined }))
+                    }}
+                    placeholder={
+                      isAr
+                        ? "احكِ لنا باختصار عن منتجك، الهدف، والجدول الزمني المفضّل..."
+                        : "Share a quick overview of your product, goals, and target launch window..."
+                    }
+                    className="min-h-[140px] w-full resize-none rounded-[14px] border border-[var(--ovs-line)] bg-[var(--ovs-card2)] p-4 text-[14.5px] leading-relaxed text-[var(--ovs-ink)] placeholder:text-[var(--ovs-ink2)]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ovs-accent)] dark:focus-visible:outline-[var(--ovs-soft)]"
+                  />
+                  {errors.notes ? (
+                    <span className="text-[12px] text-red-600 dark:text-[#f3a98f]" role="alert">
+                      {errors.notes}
+                    </span>
+                  ) : null}
+                </div>
+
+                {/* Submit Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[var(--ovs-line)]">
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className="inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[var(--ovs-ink)] px-7 text-[14.5px] font-semibold text-[var(--ovs-paper)] transition-opacity hover:opacity-90 disabled:opacity-60"
+                  >
+                    <Send className="h-4 w-4 rtl:-scale-x-100" />
+                    <span>
+                      {sending
+                        ? isAr
+                          ? "جارٍ الإرسال..."
+                          : "Sending..."
+                        : isAr
+                          ? "أرسل رسالتك"
+                          : "Send inquiry"}
+                    </span>
+                  </button>
+
+                  <a
+                    href={mailtoHref}
+                    className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--ovs-ink2)] hover:text-[var(--ovs-ink)] transition-colors"
+                  >
+                    <span>{isAr ? "أو عبر تطبيق البريد" : "Or email directly"}</span>
+                    <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
+                  </a>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
   )
 }

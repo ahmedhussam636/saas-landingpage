@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useAnimate } from "motion/react";
+import { useAnimate } from "framer-motion";
 import { IllustrationsBackground } from "@/components/shadcn-studio/illustrations/illustrations-background";
 import { cn } from "@/lib/utils";
 

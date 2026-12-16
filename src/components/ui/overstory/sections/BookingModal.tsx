@@ -479,7 +479,7 @@ export function BookingModal({
                     onCloseRef.current()
                     onSwitchToMessage()
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--ovs-ink2)] transition-colors hover:bg-[var(--ovs-card2)] hover:text-[var(--ovs-ink)]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ovs-soft,#c4dc52)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#10150d] transition-all duration-200 hover:brightness-105 hover:shadow-[0_10px_24px_-10px_rgba(196,220,82,0.5)]"
                 >
                   <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">

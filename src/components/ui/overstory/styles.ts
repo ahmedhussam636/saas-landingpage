@@ -1,5 +1,5 @@
 export const OVS_CSS = `
-.ovs-root{--ovs-ink:#10150d;--ovs-ink2:#4b5546;--ovs-paper:#f4f6f0;--ovs-card:#ffffff;--ovs-card2:#f9faf7;--ovs-mist:#e6eff5;--ovs-line:rgba(16,21,13,.12);--ovs-bark:#3b3424;--ovs-leaf2:#6f9a2a;--ovs-forest:#0e1a10;--ovs-hero-ink:#0f130c;--ovs-sans:"Inter Display","Inter","IBM Plex Sans Arabic","SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;--ovs-serif:"Bodoni Moda","Didot","Amiri","Bodoni 72","Playfair Display","Libre Caslon Display","Times New Roman","Liberation Serif",serif;position:relative;z-index:20;min-height:var(--ovs-h);background:var(--ovs-paper);color:var(--ovs-ink);font-family:var(--ovs-sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip;isolation:isolate;text-align:start}
+.ovs-root{--ovs-ink:#10150d;--ovs-ink2:#4b5546;--ovs-paper:#f4f6f0;--ovs-card:#ffffff;--ovs-card2:#f9faf7;--ovs-mist:#e6eff5;--ovs-line:rgba(16,21,13,.12);--ovs-bark:#3b3424;--ovs-leaf2:#6f9a2a;--ovs-forest:#0e1a10;--ovs-hero-ink:#0f130c;--ovs-sans:"Inter Display","Inter","SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;--ovs-serif:"Bodoni Moda","Didot","Bodoni 72","Playfair Display","Libre Caslon Display","Times New Roman","Liberation Serif",serif;position:relative;z-index:20;min-height:var(--ovs-h);background:var(--ovs-paper);color:var(--ovs-ink);font-family:var(--ovs-sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip;isolation:isolate;text-align:start}
 .ovs-root[data-scheme="dark"]{--ovs-ink:#edf1e6;--ovs-ink2:#a5b09d;--ovs-paper:#0b110e;--ovs-card:#121a16;--ovs-card2:#18231d;--ovs-mist:#131d2c;--ovs-line:rgba(237,241,230,.14);--ovs-bark:#8a7a5c;--ovs-leaf2:#5f8a3a;--ovs-forest:#060c08;--ovs-hero-ink:#f3f4ec}
 .ovs-root[data-season="autumn"]{--ovs-leaf2:#c9702a;--ovs-bark:#4a3020}
 .ovs-root[data-season="blossom"]{--ovs-leaf2:#d98aa9;--ovs-bark:#4a3036}
@@ -122,9 +122,10 @@ export const OVS_CSS = `
 .ovs-root[data-scheme="dark"] .ovs-h1{text-shadow:0 2px 30px rgba(0,0,0,.35)}
 .ovs-line{display:block;overflow:hidden;padding:.04em .08em .1em;margin:-.04em 0 -.1em}
 .ovs-line>span{display:inline-block;transform-origin:0 100%}
-.ovs-morph{display:inline-block;position:relative;vertical-align:bottom;font-family:var(--ovs-serif);font-weight:400;letter-spacing:.005em;transition:none;white-space:nowrap;perspective:400px}
-.ovs-morph-word{display:inline-block;white-space:nowrap;transform:scaleX(.8);transform-origin:0 50%}
-.ovs-morph-word[data-arabic]{transform:none;transform-origin:100% 50%}
+.ovs-morph{display:inline-grid;align-items:baseline;justify-items:center;position:relative;vertical-align:bottom;font-family:var(--ovs-serif);font-weight:400;letter-spacing:.005em;transition:none;white-space:nowrap;perspective:400px}
+.ovs-morph-word{grid-area:1/1;display:inline-block;white-space:nowrap;transform:scaleX(.84);transform-origin:50% 50%}
+.ovs-morph-word[data-arabic]{transform:none;transform-origin:50% 50%}
+.ovs-morph-sizer{grid-area:1/1;visibility:hidden;pointer-events:none;user-select:none;white-space:nowrap;height:0;overflow:hidden}
 .ovs-ch{display:inline-block;transform-origin:50% 50% -.4em;backface-visibility:hidden}
 .ovs-trusted{margin-top:clamp(24px,3vw,40px);font-size:clamp(12.5px,.95vw,14px);font-weight:500;letter-spacing:-.005em;opacity:.9}
 .ovs-logos{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:16px}
@@ -484,7 +485,8 @@ export const OVS_CSS = `
 @media (prefers-reduced-motion:reduce){.ovs-sway,.ovs-sway-p,.ovs-status i,.ovs-clock i,.ovs-dapple i,.ovs-plan-ring,.ovs-cue-line::after,.ovs-sheet a{animation:none}.ovs-dots i{animation:none;transform:scaleX(1)}.ovs-fold,.ovs-svc-art,.ovs-svc-row::after,.ovs-svc-t,.ovs-seg-pill,.ovs-nav,.ovs-mock,.ovs-card-sun{transition:none}}
 
 /* RTL & Arabic typographic fidelity */
-.ovs-root[dir="rtl"]{text-align:right;font-family:var(--ovs-sans)}
+.ovs-root:not([dir="rtl"]) .ovs-lang-btn{font-family:"IBM Plex Sans Arabic",var(--ovs-sans)}
+.ovs-root[dir="rtl"]{--ovs-sans:"IBM Plex Sans Arabic","Inter Display","Inter","SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;--ovs-serif:"Amiri","Bodoni Moda","Didot","Bodoni 72","Playfair Display","Libre Caslon Display","Times New Roman","Liberation Serif",serif;text-align:right;font-family:var(--ovs-sans)}
 .ovs-root[dir="rtl"] :where(h1,h2,h3,h4,.ovs-h1,.ovs-h2,.ovs-man,.ovs-stat dd,.ovs-svc-t,.ovs-card-title,.ovs-card-metric b,.ovs-card-next-t,.ovs-step h3,.ovs-quote blockquote p,.ovs-fin-h,.ovs-mile h3,.ovs-clause h2,.ovs-legal-contact h2,.ovs-cue,.ovs-kicker,.ovs-above,.ovs-morph,.ovs-sheet a,.ovs-btn,.ovs-trusted,.ovs-brand,.ovs-acc-item h3 button,.ovs-plan-price,.ovs-news label,.ovs-about-facts dt){letter-spacing:0 !important}
 .ovs-root[dir="rtl"] .ovs-h1{line-height:1.18}
 .ovs-root[dir="rtl"] .ovs-h2{line-height:1.18}

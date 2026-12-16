@@ -2,7 +2,6 @@ import * as React from "react"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { clamp, formatNumber, stepAt } from "./canopy"
-import { useIso } from "./marks"
 
 interface UseOverstoryScrollArgs {
   root: React.RefObject<HTMLDivElement | null>
@@ -36,7 +35,7 @@ export function useOverstoryScroll({
   setQuote,
 }: UseOverstoryScrollArgs) {
   /* ------------------------------------------------ the scroll storyboard */
-  useIso(() => {
+  React.useEffect(() => {
     const r = root.current
     if (!r) return
     const ctx = gsap.context(() => {
@@ -67,12 +66,12 @@ export function useOverstoryScroll({
           const cueEl = q("[data-hero] .ovs-cue")
 
           const intro = gsap.timeline({ defaults: { ease: "expo.out" } })
-          if (navIn.length) intro.fromTo(navIn, { y: -28, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.2, clearProps: "transform" }, 0.2)
-          if (statusEl.length) intro.fromTo(statusEl, { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1 }, 0.25)
-          if (heroLines.length) intro.fromTo(heroLines, { yPercent: 115, rotate: 2.5 }, { yPercent: 0, rotate: 0, duration: 1.5, stagger: 0.12 }, 0.3)
-          if (trustedEl.length) intro.fromTo(trustedEl, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1 }, 0.9)
-          if (logoEls.length) intro.fromTo(logoEls, { y: 22, autoAlpha: 0, filter: "blur(8px)" }, { y: 0, autoAlpha: 1, filter: "blur(0px)", duration: 1.1, stagger: 0.07, clearProps: "filter" }, 1.0)
-          if (cueEl.length) intro.fromTo(cueEl, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1 }, 1.6)
+          if (navIn.length) intro.fromTo(navIn, { y: -16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.65, clearProps: "transform" }, 0)
+          if (statusEl.length) intro.fromTo(statusEl, { y: 10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6 }, 0.05)
+          if (heroLines.length) intro.fromTo(heroLines, { yPercent: 20 }, { yPercent: 0, duration: 0.7, stagger: 0.07, clearProps: "transform" }, 0)
+          if (trustedEl.length) intro.fromTo(trustedEl, { y: 10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.65 }, 0.25)
+          if (logoEls.length) intro.fromTo(logoEls, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.65, stagger: 0.05 }, 0.3)
+          if (cueEl.length) intro.fromTo(cueEl, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7 }, 0.55)
           if (heroLayers.length) gsap.set(heroLayers, { autoAlpha: 0 })
           const skyEl = q("[data-hero] [data-sky]")
           if (!photoMode && skyEl.length) gsap.set(skyEl, { scale: 1.08 })
@@ -361,36 +360,55 @@ export function useOverstoryScroll({
       })
     }, r)
     const raf = requestAnimationFrame(() => ScrollTrigger.refresh())
-    let refreshRaf = 0
+    let refreshTimer = 0
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => {
-      cancelAnimationFrame(refreshRaf)
-      refreshRaf = requestAnimationFrame(() => ScrollTrigger.refresh())
+      window.clearTimeout(refreshTimer)
+      refreshTimer = window.setTimeout(() => {
+        ScrollTrigger.refresh()
+      }, 160)
     }) : null
     ro?.observe(r)
     return () => {
       cancelAnimationFrame(raf)
-      cancelAnimationFrame(refreshRaf)
+      window.clearTimeout(refreshTimer)
       ro?.disconnect()
       ctx.revert()
     }
-    // the storyboard is built once (and again only if the photo gives way to
-    // the generated canopy); content props only change text inside it
+    // the storyboard is built once per page (and again only if the photo gives way to
+    // the generated canopy); language toggles are handled asynchronously below so INP stays fast
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [usePhoto, page, lang])
+  }, [usePhoto, page])
 
-  const onHeroReady = React.useCallback(() => {
-    heroReady.current = true
-    heroIn.current?.()
-  }, [])
+  // Lightweight deferred sync on language change (never blocks click INP)
+  const prevLangRef = React.useRef(lang)
+  React.useEffect(() => {
+    if (prevLangRef.current === lang) return
+    prevLangRef.current = lang
+    const r = root.current
+    if (!r) return
+    const rafId = requestAnimationFrame(() => {
+      // Ensure swapped localized words/stats render cleanly without rebuilding GSAP
+      r.querySelectorAll<HTMLElement>("[data-count]").forEach((e) => {
+        const to = Number(e.dataset.count)
+        const dec = Number(e.dataset.dec || 0)
+        e.textContent = (e.dataset.pre || "") + formatNumber(to, dec) + (e.dataset.suf || "")
+      })
+      r.querySelectorAll<HTMLElement>("[data-split] [data-w], [data-manifesto] [data-mw]").forEach((el) => {
+        gsap.set(el, { opacity: 1, yPercent: 0, rotate: 0 })
+      })
+      ScrollTrigger.refresh()
+    })
+    return () => cancelAnimationFrame(rafId)
+  }, [lang, root])
 
   // quotes: words rise on every change
-  useIso(() => {
+  React.useEffect(() => {
     if (still || !root.current) return
     const ws = root.current.querySelectorAll("[data-quote] [data-qw]")
     if (!ws.length) return
-    const t = gsap.fromTo(ws, { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1, stagger: 0.02, ease: "expo.out" })
+    const t = gsap.fromTo(ws, { yPercent: 80, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, stagger: 0.015, ease: "expo.out" })
     return () => {
       t.kill()
     }
-  }, [quote, still, lang])
+  }, [quote, still])
 }

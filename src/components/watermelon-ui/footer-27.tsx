@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, type Variants } from "motion/react";
+import { motion, type Variants } from "framer-motion";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowRight01Icon,
@@ -37,15 +37,6 @@ const footerColumns = [
       { label: "Product Design", href: "/product-design" },
       { label: "Design Systems", href: "/design-systems" },
       { label: "Full-Stack Eng", href: "/engineering" },
-    ],
-  },
-  {
-    title: "COMMUNITY",
-    links: [
-      { label: "The Crew", href: "/team" },
-      { label: "Join the Walk", href: "/community" },
-      { label: "Client Stories", href: "/testimonials" },
-      { label: "FAQ", href: "/faq" },
     ],
   },
   {
@@ -266,7 +257,7 @@ export default function Footer27({
           <motion.nav
             variants={staggerContainer}
             aria-label={isAr ? "روابط التذييل" : "Footer navigation"}
-            className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 lg:col-span-6 lg:ms-8"
+            className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:col-span-6 lg:ms-8"
           >
             {columns.map((col) => (
               <motion.div

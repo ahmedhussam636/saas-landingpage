@@ -13,7 +13,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { MotionConfig, motion, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { MotionConfig, motion, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/ui/overstory/i18n";

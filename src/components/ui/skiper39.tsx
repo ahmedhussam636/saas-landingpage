@@ -37,18 +37,20 @@ const INITIAL_SUBSCRIBERS: CommunitySubscriber[] = [
   { id: "sub-3", email: "mahmoudwaleed433@gmail.com", label: "Mahmoud Waleed", initials: "MW", toneIdx: 2, avatar: "/team/mahmoud-waleed-home.webp" },
   { id: "sub-4", email: "omarraouf1899@gmail.com", label: "Omar Abd El Raouf", initials: "OA", toneIdx: 3, avatar: "/team/omar-abd-el-raouf.webp" },
   { id: "sub-5", email: "mahmoud.elshafiy294@gmail.com", label: "Mahmoud Elshafiy", initials: "ME", toneIdx: 4, avatar: "/team/mahmoud-elshafiy.webp" },
-  { id: "sub-6", email: "sara@sanad.app", label: "sara@sanad.app", initials: "SA", toneIdx: 1 },
-  { id: "sub-7", email: "kareem@madarek.eg", label: "kareem@madarek.eg", initials: "KM", toneIdx: 0 },
-  { id: "sub-8", email: "maya@scribeai.io", label: "maya@scribeai.io", initials: "MS", toneIdx: 5 },
-  { id: "sub-9", email: "youssef@nawaa.eg", label: "youssef@nawaa.eg", initials: "YN", toneIdx: 2 },
-  { id: "sub-10", email: "daniel@salesive.com", label: "daniel@salesive.com", initials: "DS", toneIdx: 4 },
-  { id: "sub-11", email: "nadia@promptgrid.ai", label: "nadia@promptgrid.ai", initials: "NP", toneIdx: 6 },
+  { id: "sub-6", email: "sara@sanad.app", label: "Sara", initials: "SA", toneIdx: 1 },
+  { id: "sub-7", email: "kareem@madarek.eg", label: "Kareem", initials: "KM", toneIdx: 0 },
+  { id: "sub-8", email: "maya@scribeai.io", label: "Maya", initials: "MS", toneIdx: 5 },
+  { id: "sub-9", email: "youssef@nawaa.eg", label: "Youssef", initials: "YN", toneIdx: 2 },
+  { id: "sub-10", email: "daniel@salesive.com", label: "Daniel", initials: "DS", toneIdx: 4 },
+  { id: "sub-11", email: "nadia@promptgrid.ai", label: "Nadia", initials: "NP", toneIdx: 6 },
 ];
 
 function createSubscriberFromEmail(rawEmail: string): CommunitySubscriber {
   const normalized = rawEmail.trim().toLowerCase();
   const localPart = normalized.split("@")[0] || normalized;
   const parts = localPart.split(/[._-]+/).filter(Boolean);
+  const displayName =
+    parts.map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(" ") || "Community Member";
   const initials =
     parts.length >= 2
       ? (parts[0][0] + parts[1][0]).toUpperCase()
@@ -60,7 +62,7 @@ function createSubscriberFromEmail(rawEmail: string): CommunitySubscriber {
   return {
     id: `sub-${Date.now()}-${hash.toString(36)}`,
     email: normalized,
-    label: normalized,
+    label: displayName,
     initials: initials || "CM",
     toneIdx: hash % AVATAR_TONES.length,
   };
@@ -653,14 +655,39 @@ const CrowdCanvas = ({
       }
     };
 
+    let tickerActive = false;
+    let isVisible = true;
+    const syncTicker = () => {
+      if (!alive || !allPeeps.length) return;
+      if (isVisible && !tickerActive) {
+        gsap.ticker.add(render);
+        tickerActive = true;
+      } else if (!isVisible && tickerActive) {
+        gsap.ticker.remove(render);
+        tickerActive = false;
+      }
+    };
+
     const onLoad = () => {
       if (!alive) return;
       createPeeps();
       resize();
-      gsap.ticker.add(render);
+      syncTicker();
     };
 
     const targetEl: HTMLElement = stageRef?.current || canvas;
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              isVisible = Boolean(entries[0]?.isIntersecting);
+              syncTicker();
+            },
+            { rootMargin: "200px 0px" },
+          )
+        : null;
+    io?.observe(targetEl);
+
     img.onload = onLoad;
     img.src = config.src;
 
@@ -672,12 +699,14 @@ const CrowdCanvas = ({
     return () => {
       alive = false;
       syncCountRef.current = null;
+      io?.disconnect();
       img.onload = null;
       window.removeEventListener("resize", resize);
       targetEl.removeEventListener("pointermove", onPointerMove);
       targetEl.removeEventListener("pointerleave", onPointerLeave);
       targetEl.removeEventListener("click", onStageClick);
       gsap.ticker.remove(render);
+      tickerActive = false;
       crowd.forEach((peep) => {
         peep.walk?.kill();
         peep.walk = null;
@@ -834,8 +863,7 @@ const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
                   <img
                     key={sub.id}
                     src={sub.avatar}
-                    alt={sub.label}
-                    title={sub.label}
+                    alt={sub.label.includes("@") ? (isAr ? "عضو في المجتمع" : "Community member") : sub.label}
                     loading="lazy"
                     decoding="async"
                     className="size-9 rounded-full border-2 object-cover object-top shadow-xs transition-transform duration-150 hover:z-10 hover:scale-110"
@@ -844,7 +872,7 @@ const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
                 ) : (
                   <span
                     key={sub.id}
-                    title={sub.label}
+                    aria-label={isAr ? "عضو في المجتمع" : "Community member"}
                     className="grid size-9 place-items-center rounded-full border-2 text-[11px] font-bold tracking-tight shadow-xs transition-transform duration-150 hover:z-10 hover:scale-110"
                     style={{
                       borderColor: "var(--ovs-paper)",

@@ -3,8 +3,6 @@
 @custom-variant dark (&:where(.dark, .dark *, [data-scheme="dark"], [data-scheme="dark"] *));
 
 @theme {
-  --font-sans: "Inter Display", "Inter", "IBM Plex Sans Arabic", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --font-serif: "Bodoni Moda", "Didot", "Amiri", "Playfair Display", "Times New Roman", serif;
   --color-primary: #10150d;
   --color-primary-foreground: #f4f6f0;
   --color-secondary: rgba(16, 21, 13, 0.06);
@@ -81,11 +79,11 @@
 }
 
 html {
-  direction: rtl;
+  direction: ltr;
 }
 
-body {
-  font-family: var(--font-sans);
+html[lang="ar"] {
+  direction: rtl;
 }
 
 body[dir="ltr"] {
@@ -93,9 +91,16 @@ body[dir="ltr"] {
   text-align: left;
 }
 
+html[lang="ar"],
+body[dir="rtl"] {
+  --font-sans: "IBM Plex Sans Arabic", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Amiri", "Playfair Display", "Times New Roman", serif;
+}
+
 body[dir="rtl"] {
   direction: rtl;
   text-align: right;
+  font-family: var(--font-sans);
 }
 
 [dir="rtl"] .ovs-root,
