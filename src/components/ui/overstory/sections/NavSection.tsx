@@ -21,6 +21,7 @@ interface NavSectionProps {
   sheet: React.RefObject<HTMLDivElement | null>
   go: (href?: string) => (e?: React.MouseEvent) => void
   book: (from: string) => (e: React.MouseEvent) => void
+  onPrefetch?: (href?: string) => void
 }
 
 export function NavSection({
@@ -38,15 +39,23 @@ export function NavSection({
   sheet,
   go,
   book,
+  onPrefetch,
 }: NavSectionProps) {
   const { lang, isAr, toggleLang } = useLanguage()
+  const warm = (href?: string) => () => onPrefetch?.(href)
 
   return (
     <>
       {/* ---------------------------------------------------------- nav */}
       <header className="ovs-nav">
         <div className="ovs-nav-in">
-          <a className="ovs-brand" href="/" onClick={go("/")}>
+          <a
+            className="ovs-brand"
+            href="/"
+            onClick={go("/")}
+            onMouseEnter={warm("/")}
+            onFocus={warm("/")}
+          >
             <img className="ovs-brandmark" src="/codly-logo-symbol.webp" alt="" aria-hidden="true" decoding="async" />
             <img className="ovs-brand-word ovs-brand-word-dark" src="/codly-wordmark.webp" alt={brand} decoding="async" />
             <img className="ovs-brand-word ovs-brand-word-light" src="/codly-wordmark-light.webp" alt="" aria-hidden="true" decoding="async" />
@@ -59,6 +68,9 @@ export function NavSection({
                   key={l.href || l.label}
                   href={l.href || "#"}
                   onClick={go(l.href)}
+                  onMouseEnter={warm(l.href)}
+                  onFocus={warm(l.href)}
+                  onTouchStart={warm(l.href)}
                   data-on={isOn ? "" : undefined}
                   aria-current={isOn ? "location" : undefined}
                 >
@@ -69,7 +81,7 @@ export function NavSection({
                       transition={
                         still
                           ? { duration: 0 }
-                          : { type: "spring", stiffness: 420, damping: 34, mass: 0.7 }
+                          : { type: "spring", stiffness: 460, damping: 34, mass: 0.65 }
                       }
                       aria-hidden="true"
                     />
@@ -142,12 +154,20 @@ export function NavSection({
         className="ovs-sheet"
         role="dialog"
         aria-modal="true"
+        aria-hidden={!menu || undefined}
         aria-label={isAr ? "القائمة" : "Menu"}
         data-open={menu ? "" : undefined}
         hidden={!menu}
       >
         {links.map((l, i) => (
-          <a key={l.href || l.label} href={l.href || "#"} onClick={go(l.href)} style={{ "--i": i } as React.CSSProperties}>
+          <a
+            key={l.href || l.label}
+            href={l.href || "#"}
+            onClick={go(l.href)}
+            onMouseEnter={warm(l.href)}
+            onTouchStart={warm(l.href)}
+            style={{ "--i": i } as React.CSSProperties}
+          >
             <span>0{i + 1}</span>
             {l.label}
           </a>

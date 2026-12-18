@@ -93,6 +93,7 @@ interface CrowdCanvasProps {
   count?: number;
   onSpawnWalker?: () => void;
   stageRef?: React.RefObject<HTMLDivElement | null>;
+  interactionRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 const CrowdCanvas = ({
@@ -102,6 +103,7 @@ const CrowdCanvas = ({
   count = DEFAULT_CROWD_COUNT,
   onSpawnWalker,
   stageRef,
+  interactionRef,
 }: CrowdCanvasProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const countRef = useRef(count);
@@ -676,6 +678,7 @@ const CrowdCanvas = ({
     };
 
     const targetEl: HTMLElement = stageRef?.current || canvas;
+    const hitEl: HTMLElement = interactionRef?.current || targetEl;
     const io =
       typeof IntersectionObserver !== "undefined"
         ? new IntersectionObserver(
@@ -692,9 +695,9 @@ const CrowdCanvas = ({
     img.src = config.src;
 
     window.addEventListener("resize", resize);
-    targetEl.addEventListener("pointermove", onPointerMove);
-    targetEl.addEventListener("pointerleave", onPointerLeave);
-    targetEl.addEventListener("click", onStageClick);
+    hitEl.addEventListener("pointermove", onPointerMove);
+    hitEl.addEventListener("pointerleave", onPointerLeave);
+    hitEl.addEventListener("click", onStageClick);
 
     return () => {
       alive = false;
@@ -702,9 +705,9 @@ const CrowdCanvas = ({
       io?.disconnect();
       img.onload = null;
       window.removeEventListener("resize", resize);
-      targetEl.removeEventListener("pointermove", onPointerMove);
-      targetEl.removeEventListener("pointerleave", onPointerLeave);
-      targetEl.removeEventListener("click", onStageClick);
+      hitEl.removeEventListener("pointermove", onPointerMove);
+      hitEl.removeEventListener("pointerleave", onPointerLeave);
+      hitEl.removeEventListener("click", onStageClick);
       gsap.ticker.remove(render);
       tickerActive = false;
       crowd.forEach((peep) => {
@@ -715,7 +718,7 @@ const CrowdCanvas = ({
       availablePeeps.length = 0;
       allPeeps.length = 0;
     };
-  }, [src, rows, cols, stageRef]);
+  }, [src, rows, cols, stageRef, interactionRef]);
 
   const { isAr } = useLanguage();
   return (
@@ -739,6 +742,7 @@ const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
   const crowdCount = Math.min(subscribers.length, MAX_CROWD_COUNT);
 
   const stageRef = useRef<HTMLDivElement>(null);
+  const interactionRef = useRef<HTMLDivElement>(null);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -793,10 +797,10 @@ const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
     >
       <div
         ref={stageRef}
-        className="relative flex h-[590px] w-full cursor-pointer flex-col items-center overflow-hidden sm:h-[640px] lg:h-[690px]"
+        className="relative flex min-h-[590px] w-full flex-col items-center overflow-hidden sm:min-h-[640px] lg:min-h-[690px]"
       >
         {/* Text overlay above the canvas */}
-        <div className="pointer-events-none relative z-10 flex w-full max-w-3xl flex-col items-center px-5 pt-2 text-center sm:px-8 sm:pt-4">
+        <div className="relative z-20 flex w-full max-w-3xl flex-col items-center px-5 pt-2 text-center sm:px-8 sm:pt-4">
           <div
             style={{
               display: "inline-flex",
@@ -965,6 +969,13 @@ const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
           </form>
         </div>
 
+        {/* Clickable crowd interaction area strictly below the email input */}
+        <div
+          ref={interactionRef}
+          className="relative z-10 min-h-[230px] w-full flex-1 cursor-pointer sm:min-h-[260px]"
+          aria-hidden="true"
+        />
+
         {/* Full-screen-width canvas */}
         <div className="pointer-events-none absolute inset-0 w-full">
           <CrowdCanvas
@@ -973,6 +984,7 @@ const Skiper39 = ({ uid = "crowd" }: Skiper39Props) => {
             cols={7}
             count={crowdCount}
             stageRef={stageRef}
+            interactionRef={interactionRef}
           />
         </div>
       </div>

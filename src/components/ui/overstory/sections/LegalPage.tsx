@@ -34,10 +34,10 @@ function getTermsClauses(brand: string, email: string): LegalClause[] {
       summary: "Every engagement starts with a written scope, price and start date",
       paragraphs: [
         `These Terms & Conditions govern your access to the ${brand} website and any design, product strategy, or software engineering engagement agreed between you ("Client") and ${brand} Studio ("${brand}", "we", "us").`,
-        "Every engagement begins with a written Statement of Work or subscription confirmation specifying deliverables, weekly cadence, pricing, and start dates.",
+        "Published pricing ranges (typically ~50K–150K+ EGP) are approximate and subject to change based on technical complexity. Every engagement begins with a written Statement of Work specifying finalized deliverables, weekly cadence, pricing, and start dates.",
       ],
       bullets: [
-        "Launch Sprints run on a fixed three-week scope and fixed fee.",
+        "Launch Sprints run on a focused three-week scope with pricing finalized in your written Statement of Work.",
         "Product Partner subscriptions operate month-to-month with active requests worked one at a time unless otherwise agreed.",
         "Embedded Team pods follow the dedicated headcount and response commitments stated in your order form.",
       ],
@@ -63,7 +63,7 @@ function getTermsClauses(brand: string, email: string): LegalClause[] {
       ],
       bullets: [
         "Pause or cancel any monthly Partner subscription before renewal without a penalty fee.",
-        "Fixed Launch Sprints are billed 50% at kickoff and 50% upon final Figma/code handover.",
+        "Milestone Launch Sprints are billed 50% at kickoff and 50% upon final Figma/code handover based on the agreed SOW.",
       ],
     },
     {
@@ -161,10 +161,10 @@ function getArTermsClauses(brand: string, email: string): LegalClause[] {
       summary: "كل مشروع يبدأ بنطاق عمل مكتوب وسعر وموعد بدء واضح",
       paragraphs: [
         `تحكم هذه الشروط والأحكام استخدامك لموقع ${brand} وأي تعاقد في التصميم أو استراتيجية المنتج أو هندسة البرمجيات بينك («العميل») واستوديو ${brand}.`,
-        "يبدأ كل تعاقد ببيان عمل مكتوب أو تأكيد اشتراك يحدد المخرجات والإيقاع الأسبوعي والتسعير وموعد الانطلاق.",
+        "الأسعار الاسترشادية المعلنة (عادةً ~50–150+ ألف ج.م) هي أسعار تقريبية وقابلة للتغيير وفقاً لحجم المتطلبات، ويتم اعتماد التكلفة النهائية والمخرجات والجدول الزمني في بيان عمل مكتوب قبل بدء التنفيذ.",
       ],
       bullets: [
-        "سباقات الإطلاق تعمل بنطاق ثابت لثلاثة أسابيع وسعر ثابت.",
+        "سباقات الإطلاق تعمل بنطاق مركز لثلاثة أسابيع مع اعتماد السعر النهائي في بيان العمل المكتوب.",
         "خطط Product Partner تعمل شهرياً مع معالجة الطلبات النشطة واحداً تلو الآخر ما لم يُتفق على غير ذلك.",
         "فرق Embedded Team تلتزم بعدد الكوادر وأوقات الاستجابة المحددة في أمر العمل.",
       ],
@@ -190,7 +190,7 @@ function getArTermsClauses(brand: string, email: string): LegalClause[] {
       ],
       bullets: [
         "إيقاف أو إلغاء أي اشتراك شهري قبل موعد التجديد دون أي غرامة.",
-        "تُفوتر باقات الإطلاق الثابتة بنسبة 50% عند البدء و50% عند التسليم النهائي للكود والتصميم.",
+        "تُفوتر باقات الإطلاق بنسبة 50% عند البدء و50% عند التسليم النهائي للكود والتصميم وفق بيان العمل المعتمد.",
       ],
     },
     {
@@ -290,7 +290,7 @@ function getFairUseClauses(brand: string, email: string): LegalClause[] {
         "You can queue as many upcoming ideas or backlog tickets as you like; as soon as an active deliverable ships or moves to review, we pull the next highest-priority ticket straight into motion.",
       ],
       bullets: [
-        "Focused Launch Package: 1 active stream, rapid 2–3 week fixed-scope execution.",
+        "Focused Launch Package: 1 active stream, rapid 2–3 week milestone-based execution.",
         "Design + Engineering Duo: 2 parallel tracks across Figma UI and production code.",
         "Dedicated Full-Stack Team: full web, mobile, and API cadence with shared Slack.",
       ],

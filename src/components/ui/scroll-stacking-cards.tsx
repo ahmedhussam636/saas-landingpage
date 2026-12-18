@@ -35,7 +35,7 @@ export type Project = {
   stack?: string[];
 };
 
-/** Four featured live projects with local screenshots and direct links. */
+/** Five featured live projects with local screenshots and direct links. */
 export const DEFAULT_PROJECTS: Project[] = [
   {
     name: "PrepWise",
@@ -72,6 +72,16 @@ export const DEFAULT_PROJECTS: Project[] = [
     display: "ahmedhussam636.github.io/patoHome",
     image: "/assets/aistudio/Screenshot__116__a045fe27.png",
     accent: "#EC1D25",
+  },
+  {
+    name: "El Kabas House",
+    nameAr: "الكباس هاوس",
+    summary: "A full Arabic RTL e-commerce storefront for home appliances and kitchenware with fast search, categories, and nationwide delivery.",
+    summaryAr: "متجر إلكتروني متكامل للأجهزة المنزلية وأدوات المطبخ مع بحث ذكي، أقسام منظمة، وشحن سريع لجميع المحافظات.",
+    url: "https://elkabashouse.com/",
+    display: "elkabashouse.com",
+    image: "/assets/aistudio/Screenshot__117__fec2de10.png",
+    accent: "#D99600",
   },
 ];
 

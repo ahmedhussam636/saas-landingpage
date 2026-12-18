@@ -16,6 +16,7 @@ export interface Footer27Props {
   brand?: string;
   email?: string;
   onNavigate?: (href: string, e: React.MouseEvent<HTMLAnchorElement>) => void;
+  onPrefetch?: (href: string) => void;
   onBook?: (from: string) => (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
@@ -121,6 +122,7 @@ export default function Footer27({
   brand = "Codly",
   email = "hello@codly.studio",
   onNavigate,
+  onPrefetch,
   onBook,
 }: Footer27Props) {
   const { isAr, dir } = useLanguage();
@@ -138,6 +140,7 @@ export default function Footer27({
       onNavigate(href, e);
     }
   };
+  const warm = (href: string) => () => onPrefetch?.(href);
 
   return (
     <footer
@@ -278,6 +281,9 @@ export default function Footer27({
                       <a
                         href={link.href}
                         onClick={handleLinkClick(link.href)}
+                        onMouseEnter={warm(link.href)}
+                        onFocus={warm(link.href)}
+                        onTouchStart={warm(link.href)}
                         className="inline-block text-[13px] leading-snug text-pretty text-neutral-300 transition-colors duration-150 hover:text-white focus-visible:text-white focus-visible:outline-none"
                       >
                         {link.label}
@@ -308,6 +314,8 @@ export default function Footer27({
                   key={label}
                   href={href}
                   onClick={handleLinkClick(href)}
+                  onMouseEnter={warm(href)}
+                  onFocus={warm(href)}
                   aria-label={label}
                   whileTap={{ scale: 0.96 }}
                   className="flex size-10 items-center justify-center rounded-full bg-white/5 text-neutral-400 shadow-[0_0_0_1px_rgba(255,255,255,0.08)] transition-[background-color,color,box-shadow] duration-150 hover:bg-white/10 hover:text-white hover:shadow-[0_0_0_1px_rgba(255,255,255,0.15)] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none"
@@ -338,6 +346,9 @@ export default function Footer27({
                 key={item.label}
                 href={item.href}
                 onClick={handleLinkClick(item.href)}
+                onMouseEnter={warm(item.href)}
+                onFocus={warm(item.href)}
+                onTouchStart={warm(item.href)}
                 className="transition-colors duration-150 hover:text-neutral-200 focus-visible:text-neutral-200 focus-visible:outline-none"
               >
                 {item.label}
@@ -348,58 +359,32 @@ export default function Footer27({
       </div>
 
       {/* Massive Wordmark */}
-      <div dir="ltr" className="relative z-10 w-full overflow-hidden pt-2" aria-hidden="true">
+      <div dir="ltr" className="relative z-10 w-full overflow-hidden pt-2 pb-4 sm:pb-6" aria-hidden="true">
         <motion.div
           variants={wordmarkSlam}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.15 }}
-          className="mx-auto flex w-full max-w-[1400px] items-end gap-3 px-6 select-none sm:gap-5 sm:px-8 md:px-12 lg:px-16"
+          className="mx-auto flex w-full max-w-[1400px] items-center justify-center gap-3 px-6 select-none sm:gap-5 sm:px-8 md:px-12 lg:px-16"
         >
-          <div className="flex-shrink-0 self-end pb-1 sm:pb-2">
+          <div className="flex-shrink-0">
             <img
               src="/codly-logo-symbol.webp"
               alt=""
               loading="lazy"
               decoding="async"
-              className="h-[74px] w-auto object-contain opacity-65 sm:h-[110px] md:h-[140px] lg:h-[180px] xl:h-[205px]"
+              className="h-[58px] w-auto object-contain opacity-75 sm:h-[92px] md:h-[124px] lg:h-[158px] xl:h-[186px]"
             />
           </div>
 
-          <div className="flex-1 overflow-hidden">
-            <svg
-              className="h-auto w-full"
-              viewBox="0 0 640 175"
-              preserveAspectRatio="xMidYMid meet"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <defs>
-                <linearGradient
-                  id="wm-gradient"
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                  gradientUnits="objectBoundingBox"
-                >
-                  <stop offset="0%" stopColor="#d4d4d4" stopOpacity="0.65" />
-                  <stop offset="100%" stopColor="#3a3a3a" stopOpacity="0.45" />
-                </linearGradient>
-              </defs>
-              <text
-                x="50%"
-                y="86%"
-                dominantBaseline="auto"
-                textAnchor="middle"
-                fontSize="168"
-                fontWeight="700"
-                fontFamily="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
-                letterSpacing="-0.035em"
-                fill="url(#wm-gradient)"
-              >
-                {brand}
-              </text>
-            </svg>
+          <div className="flex items-center justify-center overflow-hidden">
+            <img
+              src="/codly-wordmark-light.webp"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="-my-[12%] h-[112px] w-auto max-w-full object-contain opacity-95 sm:h-[176px] md:h-[238px] lg:h-[300px] xl:h-[350px]"
+            />
           </div>
         </motion.div>
       </div>

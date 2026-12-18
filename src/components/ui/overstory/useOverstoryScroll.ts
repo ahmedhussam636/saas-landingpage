@@ -34,6 +34,8 @@ export function useOverstoryScroll({
   quotePaused,
   setQuote,
 }: UseOverstoryScrollArgs) {
+  const navEnteredRef = React.useRef(false)
+
   /* ------------------------------------------------ the scroll storyboard */
   React.useEffect(() => {
     const r = root.current
@@ -66,7 +68,12 @@ export function useOverstoryScroll({
           const cueEl = q("[data-hero] .ovs-cue")
 
           const intro = gsap.timeline({ defaults: { ease: "expo.out" } })
-          if (navIn.length) intro.fromTo(navIn, { y: -16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.65, clearProps: "transform" }, 0)
+          if (navIn.length && !navEnteredRef.current) {
+            navEnteredRef.current = true
+            intro.fromTo(navIn, { y: -16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.65, clearProps: "transform,opacity" }, 0)
+          } else if (navIn.length) {
+            gsap.set(navIn, { autoAlpha: 1, clearProps: "transform" })
+          }
           if (statusEl.length) intro.fromTo(statusEl, { y: 10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6 }, 0.05)
           if (heroLines.length) intro.fromTo(heroLines, { yPercent: 20 }, { yPercent: 0, duration: 0.7, stagger: 0.07, clearProps: "transform" }, 0)
           if (trustedEl.length) intro.fromTo(trustedEl, { y: 10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.65 }, 0.25)
@@ -168,18 +175,36 @@ export function useOverstoryScroll({
           falling.forEach((l, i) => fall(l, 1.6 + i * 2.4))
           q("[data-fall] > *").forEach((inner: Element, i: number) => gsap.to(inner, { rotateX: 70, rotateY: 30, x: i % 2 ? 16 : -16, duration: 1.4 + (i % 3) * 0.5, yoyo: true, repeat: -1, ease: "sine.inOut" }))
         } else if (navIn.length) {
-          gsap.fromTo(navIn, { y: -18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.85, ease: "expo.out", clearProps: "transform" })
+          if (!navEnteredRef.current) {
+            navEnteredRef.current = true
+            gsap.fromTo(navIn, { y: -14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, ease: "expo.out", clearProps: "transform,opacity" })
+          } else {
+            gsap.set(navIn, { autoAlpha: 1, clearProps: "transform" })
+          }
         }
 
-        /* 3. headings and blocks reveal as they arrive */
+        /* 3. headings and blocks reveal as they arrive (snappy & responsive on subpages) */
+        const isHomePage = page === "home"
         q("[data-split]").forEach((h: Element) => {
           const ws = h.querySelectorAll("[data-w]")
-          if (ws.length) gsap.fromTo(ws, { yPercent: 115, rotate: 3 }, { yPercent: 0, rotate: 0, duration: 1.3, stagger: 0.045, ease: "expo.out", scrollTrigger: { trigger: h, start: "top 88%", once: true } })
+          if (!ws.length) return
+          if (isHomePage) {
+            gsap.fromTo(ws, { yPercent: 115, rotate: 3 }, { yPercent: 0, rotate: 0, duration: 1.15, stagger: 0.04, ease: "expo.out", clearProps: "transform", scrollTrigger: { trigger: h, start: "top 90%", once: true } })
+          } else {
+            gsap.fromTo(ws, { yPercent: 60 }, { yPercent: 0, duration: 0.58, stagger: 0.022, ease: "expo.out", clearProps: "transform", scrollTrigger: { trigger: h, start: "top 94%", once: true } })
+          }
         })
         const rv = q("[data-rv]") as HTMLElement[]
         if (rv.length) {
-          gsap.set(rv, { autoAlpha: 0, y: 34 })
-          ScrollTrigger.batch(rv, { start: "top 90%", once: true, onEnter: (b) => gsap.to(b, { autoAlpha: 1, y: 0, duration: 1.1, stagger: 0.08, ease: "expo.out", overwrite: true }) })
+          const offsetY = isHomePage ? 30 : 14
+          const dur = isHomePage ? 0.95 : 0.52
+          const stag = isHomePage ? 0.065 : 0.032
+          gsap.set(rv, { autoAlpha: 0, y: offsetY })
+          ScrollTrigger.batch(rv, {
+            start: isHomePage ? "top 90%" : "top 95%",
+            once: true,
+            onEnter: (b) => gsap.to(b, { autoAlpha: 1, y: 0, duration: dur, stagger: stag, ease: "expo.out", clearProps: "transform", overwrite: true }),
+          })
         }
 
         /* 4. manifesto reads itself in */

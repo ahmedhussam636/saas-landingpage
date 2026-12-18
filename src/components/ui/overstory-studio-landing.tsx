@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Route, Routes, useLocation, useNavigate } from "react-router-dom"
-import { MotionConfig } from "framer-motion"
+import { AnimatePresence, MotionConfig, motion } from "framer-motion"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import type {
@@ -67,22 +67,39 @@ import { FaqSection } from "./overstory/sections/FaqSection"
 import { BentoSection } from "./overstory/sections/BentoSection"
 import { FinaleSection } from "./overstory/sections/FinaleSection"
 import AlertCookieNotice from "@/components/ui/cookie-notice"
+import { ArrowRight, MessageSquare } from "lucide-react"
+import type { BookingPrefill } from "./overstory/sections/BookingModal"
 
-const TestimonialsSection = React.lazy(() => import("./overstory/sections/TestimonialsSection").then((m) => ({ default: m.TestimonialsSection })))
-const BookingModal = React.lazy(() => import("./overstory/sections/BookingModal").then((m) => ({ default: m.BookingModal })))
-const QuickMessageModal = React.lazy(() => import("./overstory/sections/QuickMessageModal").then((m) => ({ default: m.QuickMessageModal })))
-const AboutPage = React.lazy(() => import("./overstory/sections/AboutPage").then((m) => ({ default: m.AboutPage })))
-const OurWorkPage = React.lazy(() => import("./overstory/sections/OurWorkPage").then((m) => ({ default: m.OurWorkPage })))
-const LegalPage = React.lazy(() => import("./overstory/sections/LegalPage").then((m) => ({ default: m.LegalPage })))
-const CookiePolicyPage = React.lazy(() => import("./overstory/sections/CookiePolicyPage").then((m) => ({ default: m.CookiePolicyPage })))
-const StudioServicesPage = React.lazy(() => import("./overstory/sections/FooterDedicatedPages").then((m) => ({ default: m.StudioServicesPage })))
-const StudioProcessPage = React.lazy(() => import("./overstory/sections/FooterDedicatedPages").then((m) => ({ default: m.StudioProcessPage })))
-const StudioContactPage = React.lazy(() => import("./overstory/sections/FooterDedicatedPages").then((m) => ({ default: m.StudioContactPage })))
-const CapabilityDetailPage = React.lazy(() => import("./overstory/sections/FooterDedicatedPages").then((m) => ({ default: m.CapabilityDetailPage })))
-const Skiper39 = React.lazy(() => import("@/components/ui/skiper39"))
-const Footer27 = React.lazy(() => import("@/components/watermelon-ui/footer-27"))
-const PrismaHero = React.lazy(() => import("@/components/ui/prisma-hero").then((m) => ({ default: m.PrismaHero })))
-const TeamSection = React.lazy(() => import("./overstory/sections/TeamSection").then((m) => ({ default: m.TeamSection })))
+const loadTestimonialsSection = () => import("./overstory/sections/TestimonialsSection")
+const loadBookingModal = () => import("./overstory/sections/BookingModal")
+const loadQuickMessageModal = () => import("./overstory/sections/QuickMessageModal")
+const loadCaseStudyDrawer = () => import("./overstory/sections/CaseStudyDrawer")
+const loadAboutPage = () => import("./overstory/sections/AboutPage")
+const loadOurWorkPage = () => import("./overstory/sections/OurWorkPage")
+const loadLegalPage = () => import("./overstory/sections/LegalPage")
+const loadCookiePolicyPage = () => import("./overstory/sections/CookiePolicyPage")
+const loadFooterDedicatedPages = () => import("./overstory/sections/FooterDedicatedPages")
+const loadSkiper39 = () => import("@/components/ui/skiper39")
+const loadFooter27 = () => import("@/components/watermelon-ui/footer-27")
+const loadPrismaHero = () => import("@/components/ui/prisma-hero")
+const loadTeamSection = () => import("./overstory/sections/TeamSection")
+
+const TestimonialsSection = React.lazy(() => loadTestimonialsSection().then((m) => ({ default: m.TestimonialsSection })))
+const BookingModal = React.lazy(() => loadBookingModal().then((m) => ({ default: m.BookingModal })))
+const QuickMessageModal = React.lazy(() => loadQuickMessageModal().then((m) => ({ default: m.QuickMessageModal })))
+const CaseStudyDrawer = React.lazy(() => loadCaseStudyDrawer().then((m) => ({ default: m.CaseStudyDrawer })))
+const AboutPage = React.lazy(() => loadAboutPage().then((m) => ({ default: m.AboutPage })))
+const OurWorkPage = React.lazy(() => loadOurWorkPage().then((m) => ({ default: m.OurWorkPage })))
+const LegalPage = React.lazy(() => loadLegalPage().then((m) => ({ default: m.LegalPage })))
+const CookiePolicyPage = React.lazy(() => loadCookiePolicyPage().then((m) => ({ default: m.CookiePolicyPage })))
+const StudioServicesPage = React.lazy(() => loadFooterDedicatedPages().then((m) => ({ default: m.StudioServicesPage })))
+const StudioProcessPage = React.lazy(() => loadFooterDedicatedPages().then((m) => ({ default: m.StudioProcessPage })))
+const StudioContactPage = React.lazy(() => loadFooterDedicatedPages().then((m) => ({ default: m.StudioContactPage })))
+const CapabilityDetailPage = React.lazy(() => loadFooterDedicatedPages().then((m) => ({ default: m.CapabilityDetailPage })))
+const Skiper39 = React.lazy(() => loadSkiper39())
+const Footer27 = React.lazy(() => loadFooter27())
+const PrismaHero = React.lazy(() => loadPrismaHero().then((m) => ({ default: m.PrismaHero })))
+const TeamSection = React.lazy(() => loadTeamSection().then((m) => ({ default: m.TeamSection })))
 
 const OverstoryStyleSheet = React.memo(function OverstoryStyleSheet() {
   return <style>{OVS_CSS}</style>
@@ -200,14 +217,88 @@ export default function OverstoryStudioLanding({
   const [quickMessageFrom, setQuickMessageFrom] = React.useState<string | null>(null)
   const [bookingMounted, setBookingMounted] = React.useState(false)
   const [quickMessageMounted, setQuickMessageMounted] = React.useState(false)
+  const [activeCase, setActiveCase] = React.useState<OvsCase | null>(null)
+  const [bookingPrefill, setBookingPrefill] = React.useState<BookingPrefill | null>(null)
+  const [showMobileBar, setShowMobileBar] = React.useState(false)
 
-  // Warm modal chunks on idle so opening them has zero fetch delay
+  const [routePulseKey, setRoutePulseKey] = React.useState(0)
+
+  const prefetchHref = React.useCallback((href?: string) => {
+    if (!href) return
+    if (href === "/about" || href === "#about-page") {
+      void loadAboutPage()
+    } else if (href === "/work" || href === "/our-work") {
+      void loadOurWorkPage()
+    } else if (
+      href === "/services" ||
+      href === "/process" ||
+      href === "/contact" ||
+      href === "/brand-identity" ||
+      href === "/product-design" ||
+      href === "/design-systems" ||
+      href === "/engineering"
+    ) {
+      void loadFooterDedicatedPages()
+    } else if (
+      href === "/terms" ||
+      href === "#terms" ||
+      href === "/privacy" ||
+      href === "#privacy" ||
+      href === "/fair-use" ||
+      href === "/subprocessors"
+    ) {
+      void loadLegalPage()
+    } else if (href === "/cookie-policy" || href === "/cookies" || href === "#cookies" || href === "#cookie-policy") {
+      void loadCookiePolicyPage()
+    }
+  }, [])
+
+  // Warm page routes & interactive modal chunks silently on idle so navigation feels instant
   React.useEffect(() => {
-    const id = window.setTimeout(() => {
-      void import("./overstory/sections/QuickMessageModal")
-      void import("./overstory/sections/BookingModal")
-    }, 2200)
-    return () => window.clearTimeout(id)
+    let cancelled = false
+    const warmRoutes = () => {
+      if (cancelled) return
+      void loadAboutPage()
+      void loadOurWorkPage()
+      void loadFooterDedicatedPages()
+      void loadLegalPage()
+      void loadCookiePolicyPage()
+      void loadFooter27()
+    }
+    const warmHomeHeavy = () => {
+      if (cancelled) return
+      void loadQuickMessageModal()
+      void loadBookingModal()
+      void loadCaseStudyDrawer()
+      void loadTestimonialsSection()
+      void loadTeamSection()
+    }
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+    const idleId = win.requestIdleCallback
+      ? win.requestIdleCallback(warmRoutes, { timeout: 900 })
+      : window.setTimeout(warmRoutes, 480)
+    const modalTimer = window.setTimeout(warmHomeHeavy, 1800)
+    return () => {
+      cancelled = true
+      if (win.cancelIdleCallback && typeof idleId === "number") win.cancelIdleCallback(idleId)
+      else window.clearTimeout(idleId)
+      window.clearTimeout(modalTimer)
+    }
+  }, [])
+
+  // Show lightweight mobile conversion bar once scrolled past hero
+  React.useEffect(() => {
+    const onScrollBar = () => {
+      const y = window.scrollY
+      const nearEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 420
+      setShowMobileBar(y > 420 && !nearEnd)
+    }
+    window.addEventListener("scroll", onScrollBar, { passive: true })
+    onScrollBar()
+    return () => window.removeEventListener("scroll", onScrollBar)
   }, [])
   type PageKey =
     | "home"
@@ -246,6 +337,8 @@ export default function OverstoryStudioLanding({
     return "home"
   }, [location.pathname])
   const pendingSec = React.useRef<string | null>(null)
+  const pendingScrollTop = React.useRef(false)
+  const prevPageRef = React.useRef<PageKey>(page)
   const heroIn = React.useRef(null as null | (() => void))
   const heroReady = React.useRef(false)
   const gust = React.useRef(null as null | ((x: number) => void))
@@ -253,6 +346,11 @@ export default function OverstoryStudioLanding({
   React.useEffect(() => {
     heroReady.current = false
     setActive(page === "home" ? "" : page === "cookies" ? "cookie-policy" : page)
+    if (prevPageRef.current !== page) {
+      prevPageRef.current = page
+      pendingScrollTop.current = true
+      setRoutePulseKey((k) => k + 1)
+    }
   }, [page])
 
   React.useEffect(() => {
@@ -457,10 +555,11 @@ export default function OverstoryStudioLanding({
     if (target) {
       e?.preventDefault()
       setMenu(false)
+      prefetchHref(href)
       if (page !== target.page) {
         heroReady.current = false
+        pendingScrollTop.current = true
         navigate(target.path)
-        window.scrollTo({ top: 0, behavior: "auto" })
       } else {
         window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" })
       }
@@ -471,8 +570,8 @@ export default function OverstoryStudioLanding({
       setMenu(false)
       if (page !== "home") {
         heroReady.current = false
+        pendingScrollTop.current = true
         navigate("/")
-        window.scrollTo({ top: 0, behavior: "auto" })
       } else {
         window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" })
       }
@@ -486,6 +585,7 @@ export default function OverstoryStudioLanding({
         e?.preventDefault()
         setMenu(false)
         pendingSec.current = secName
+        pendingScrollTop.current = true
         heroReady.current = false
         navigate("/")
       }
@@ -495,7 +595,7 @@ export default function OverstoryStudioLanding({
     setMenu(false)
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" })
-  }, [page, still, navigate])
+  }, [page, still, navigate, prefetchHref])
 
   React.useEffect(() => {
     if (page !== "home" || !pendingSec.current) return
@@ -504,12 +604,30 @@ export default function OverstoryStudioLanding({
     const timer = window.setTimeout(() => {
       const el = root.current?.querySelector('[data-sec="' + secName + '"]')
       el?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" })
-    }, 80)
+    }, still ? 120 : 340)
     return () => window.clearTimeout(timer)
   }, [page, still])
 
-  const closeBooking = React.useCallback(() => setBookingFrom(null), [])
+  const closeBooking = React.useCallback(() => {
+    setBookingFrom(null)
+    setBookingPrefill(null)
+  }, [])
   const closeQuickMessage = React.useCallback(() => setQuickMessageFrom(null), [])
+
+  const openBookingWithPrefill = React.useCallback((from: string, prefill?: BookingPrefill) => {
+    setMenu(false)
+    setQuickMessageFrom(null)
+    setBookingPrefill(prefill ?? null)
+    setBookingMounted(true)
+    setBookingFrom(from)
+  }, [])
+
+  const handleStartSimilarCase = React.useCallback((item: OvsCase) => {
+    setActiveCase(null)
+    openBookingWithPrefill("case-study", {
+      referenceName: item.client,
+    })
+  }, [openBookingWithPrefill])
 
   const book = React.useCallback((from: string) => (e: React.MouseEvent) => {
     e.preventDefault()
@@ -524,6 +642,8 @@ export default function OverstoryStudioLanding({
       "legal-terms",
       "legal-cookies",
       "contact-page",
+      "estimator-question",
+      "mobile-bar-msg",
     ])
     if (quickMessageTriggers.has(from)) {
       setBookingFrom(null)
@@ -531,6 +651,7 @@ export default function OverstoryStudioLanding({
       setQuickMessageFrom(from)
     } else {
       setQuickMessageFrom(null)
+      setBookingPrefill(null)
       setBookingMounted(true)
       setBookingFrom(from)
     }
@@ -716,6 +837,9 @@ export default function OverstoryStudioLanding({
       >
         <OverstoryStyleSheet />
         <ScrollProgressBar />
+        {routePulseKey > 0 && !still ? (
+          <div key={routePulseKey} className="ovs-route-pulse" aria-hidden="true" />
+        ) : null}
         <a className="ovs-skip" href={"#" + uid + "main"}>
           {isAr ? "تخطي إلى المحتوى" : "Skip to content"}
         </a>
@@ -736,11 +860,54 @@ export default function OverstoryStudioLanding({
         sheet={sheet}
         go={go}
         book={book}
+        onPrefetch={prefetchHref}
       />
 
       <main id={uid + "main"}>
-        <React.Suspense fallback={<div className="min-h-screen w-full" />}>
-        <Routes>
+        <AnimatePresence
+          mode="wait"
+          initial={false}
+          onExitComplete={() => {
+            if (pendingScrollTop.current) {
+              pendingScrollTop.current = false
+              window.scrollTo({ top: 0, behavior: "auto" })
+            }
+          }}
+        >
+          <motion.div
+            key={page}
+            variants={{
+              initial: still ? { opacity: 0 } : { opacity: 0, y: 10 },
+              animate: still
+                ? { opacity: 1, transition: { duration: 0.12 } }
+                : {
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: 0.26, ease: [0.22, 1, 0.36, 1] },
+                  },
+              exit: still
+                ? { opacity: 0, transition: { duration: 0.08 } }
+                : {
+                    opacity: 0,
+                    y: -6,
+                    transition: { duration: 0.13, ease: [0.32, 0, 0.67, 0] },
+                  },
+            }}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            onAnimationComplete={(def) => {
+              if (def === "animate") {
+                if (pendingScrollTop.current) {
+                  pendingScrollTop.current = false
+                  window.scrollTo({ top: 0, behavior: "auto" })
+                }
+                ScrollTrigger.refresh()
+              }
+            }}
+          >
+        <React.Suspense fallback={<div className="min-h-[82svh] w-full bg-[var(--ovs-paper)]" />}>
+        <Routes location={location}>
           <Route
             path="/about"
             element={
@@ -1040,7 +1207,14 @@ export default function OverstoryStudioLanding({
                   svcHover={svcHover}
                   setSvcHover={setSvcHover}
                 />
-                <WorkSection uid={uid} wk={wk} caseIdx={caseIdx} go={go} book={book} />
+                <WorkSection
+                  uid={uid}
+                  wk={wk}
+                  caseIdx={caseIdx}
+                  go={go}
+                  book={book}
+                  onSelectCase={(item) => setActiveCase(item)}
+                />
                 <ProcessSection uid={uid} pr={pr} seed={seed} />
                 <QuotesSection
                   uid={uid}
@@ -1114,8 +1288,42 @@ export default function OverstoryStudioLanding({
           />
         </Routes>
         </React.Suspense>
+          </motion.div>
+        </AnimatePresence>
       </main>
       <AlertCookieNotice still={still} onLearnMore={() => setMenu(false)} />
+      {showMobileBar && !menu && bookingFrom === null && quickMessageFrom === null && activeCase === null ? (
+        <div
+          dir={dir}
+          className="fixed inset-x-3 bottom-[max(0.875rem,env(safe-area-inset-bottom))] z-[45] mx-auto flex max-w-[420px] items-center justify-between gap-2 rounded-full border border-white/16 bg-[#10150d]/92 p-1.5 text-[#edf1e6] shadow-[0_18px_42px_-12px_rgba(0,0,0,0.65)] backdrop-blur-xl md:hidden"
+        >
+          <button
+            type="button"
+            onClick={book("mobile-bar")}
+            className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#c4dc52] px-3.5 py-2.5 text-[12px] font-semibold text-[#10150d] transition-transform active:scale-[0.98] sm:gap-2 sm:px-4"
+          >
+            <span>{isAr ? "ابدأ مشروعك" : "Start a project"}</span>
+            <ArrowRight className={`size-3.5 shrink-0 ${isAr ? "rotate-180" : ""}`} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={book("mobile-bar-msg")}
+            aria-label={isAr ? "رسالة سريعة" : "Quick message"}
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-white/18 bg-white/8 px-3.5 py-2.5 text-[12px] font-medium text-[#edf1e6] transition-colors active:bg-white/16"
+          >
+            <MessageSquare className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>{isAr ? "اسألنا" : "Ask"}</span>
+          </button>
+        </div>
+      ) : null}
+      <React.Suspense fallback={null}>
+        <CaseStudyDrawer
+          caseItem={activeCase}
+          still={still}
+          onClose={() => setActiveCase(null)}
+          onStartSimilar={handleStartSimilarCase}
+        />
+      </React.Suspense>
       {bookingMounted ? (
         <React.Suspense fallback={null}>
           <BookingModal
@@ -1125,6 +1333,7 @@ export default function OverstoryStudioLanding({
             email={email}
             currency={currency}
             still={still}
+            prefill={bookingPrefill}
             onClose={closeBooking}
             onSwitchToMessage={() => {
               setBookingFrom(null)
@@ -1159,6 +1368,7 @@ export default function OverstoryStudioLanding({
               brand={brand}
               email={email}
               onNavigate={(href, e) => go(href)(e)}
+              onPrefetch={prefetchHref}
               onBook={book}
             />
           </React.Suspense>

@@ -69,30 +69,30 @@ export function AlertCookieNotice({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={still ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
           transition={{ duration: still ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed end-4 bottom-4 z-[100] w-[calc(100vw-2rem)] max-w-[400px] sm:end-6 sm:bottom-6"
+          className="fixed inset-x-3 bottom-[max(0.875rem,env(safe-area-inset-bottom))] z-[100] mx-auto w-auto max-w-[420px] sm:inset-x-auto sm:end-6 sm:bottom-6 sm:mx-0 sm:w-[calc(100vw-3rem)] sm:max-w-[400px]"
         >
           <Alert
-            className="w-full"
+            className="max-h-[calc(100dvh-2rem)] w-full overflow-y-auto p-3.5 backdrop-blur-md sm:p-5"
             layout="complex"
             isNotification
             size="lg"
             style={{
-              backgroundColor: "var(--ovs-card)",
+              backgroundColor: "color-mix(in oklab, var(--ovs-card) 94%, transparent)",
               borderColor: "var(--ovs-line)",
               color: "var(--ovs-ink)",
               borderRadius: "20px",
-              boxShadow: "0 20px 50px -16px rgba(10, 20, 8, 0.22)",
+              boxShadow: "0 20px 50px -16px rgba(10, 20, 8, 0.24)",
             }}
             icon={
               <span
-                className="flex size-8 items-center justify-center rounded-xl"
+                className="flex size-7 items-center justify-center rounded-xl sm:size-8"
                 style={{
                   backgroundColor:
                     "color-mix(in oklab, var(--ovs-soft, #c4dc52) 24%, var(--ovs-card))",
                   color: "var(--ovs-accent, #3d6a12)",
                 }}
               >
-                <Cookie className="size-4" strokeWidth={1.8} />
+                <Cookie className="size-3.5 sm:size-4" strokeWidth={1.8} />
               </span>
             }
             action={
@@ -119,13 +119,13 @@ export function AlertCookieNotice({
           >
             <AlertContent>
               <AlertTitle
-                className="text-[15px] font-medium"
+                className="text-[14px] font-medium sm:text-[15px]"
                 style={{ color: "var(--ovs-ink)", letterSpacing: isAr ? "0" : "-0.015em" }}
               >
                 {isAr ? "نحن نحترم خصوصيتك" : "We Value Your Privacy"}
               </AlertTitle>
               <AlertDescription
-                className="text-[13.5px] leading-relaxed"
+                className="text-[12.5px] leading-relaxed sm:text-[13.5px]"
                 style={{ color: "var(--ovs-ink2)" }}
               >
                 {isAr
@@ -147,13 +147,14 @@ export function AlertCookieNotice({
                   {isAr ? "اعرف المزيد" : "Learn more"}
                 </Link>
               </AlertDescription>
-              <div className="flex flex-wrap items-center gap-2 pt-3">
+              <div className="flex flex-wrap items-center gap-2 pt-2.5 sm:pt-3">
                 <Button
                   type="button"
                   size="sm"
+                  className="flex-1 justify-center sm:flex-none"
                   onClick={() => handleConsent("accepted")}
                   style={{
-                    height: "34px",
+                    height: "36px",
                     padding: "0 16px",
                     borderRadius: "999px",
                     backgroundColor: "var(--ovs-ink)",
@@ -169,9 +170,10 @@ export function AlertCookieNotice({
                   type="button"
                   size="sm"
                   variant="outline"
+                  className="flex-1 justify-center sm:flex-none"
                   onClick={() => handleConsent("declined")}
                   style={{
-                    height: "34px",
+                    height: "36px",
                     padding: "0 16px",
                     borderRadius: "999px",
                     backgroundColor: "transparent",

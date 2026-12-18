@@ -24,6 +24,22 @@ export type OvsCase = {
   year: string
   stack?: string[]
   mock?: OvsMock
+  /** Real project screenshot URL for live portfolio cards & case study drawer. */
+  image?: string
+  /** Live production URL. */
+  url?: string
+  /** Short clean host display label. */
+  displayUrl?: string
+  /** Brand accent color for badges and highlights. */
+  accent?: string
+  /** Delivery duration badge (e.g. "5 weeks"). */
+  timeline?: string
+  /** Concise project challenge summary. */
+  challenge?: string
+  /** How Codly engineered and designed the solution. */
+  solution?: string
+  /** Concrete deliverables shipped. */
+  deliverables?: string[]
   /** Two colours for the card's backdrop. */
   tint?: [string, string]
   href?: string

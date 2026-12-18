@@ -153,10 +153,10 @@ export function OurWorkPage({
       <div
         id="work-stack"
         data-sec="work-cases"
-        className="w-full bg-[#E7E8EA] text-[#141414]"
+        className="mt-10 w-full rounded-t-[28px] bg-[#E7E8EA] text-[#141414] sm:mt-14 sm:rounded-t-[36px] md:mt-20 md:rounded-t-[44px]"
       >
-        <div className="ovs-wrap pt-20 pb-8 md:pt-28 md:pb-10">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div className="ovs-wrap pt-20 pb-8 sm:pt-24 md:pt-32 md:pb-12">
+          <div className="flex flex-col justify-between gap-6 border-t border-[#141414]/12 pt-8 sm:pt-10 md:flex-row md:items-end">
             <div>
               <p
                 className={`text-xs font-semibold ${isAr ? "" : "tracking-[0.16em] uppercase"}`}

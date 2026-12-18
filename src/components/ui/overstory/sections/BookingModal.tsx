@@ -7,6 +7,13 @@ import { DEMO_PROJECTS } from "@/components/ui/scroll-stacking-projects"
 import { isEmail } from "../canopy"
 import { useLanguage } from "../i18n"
 
+export interface BookingPrefill {
+  services?: string[]
+  budgetId?: string
+  timelineId?: string
+  referenceName?: string
+}
+
 export interface BookingModalProps {
   open: boolean
   triggerFrom: string | null
@@ -14,6 +21,7 @@ export interface BookingModalProps {
   email: string
   currency?: string
   still: boolean
+  prefill?: BookingPrefill | null
   onClose: () => void
   onSwitchToMessage?: () => void
 }
@@ -107,47 +115,47 @@ function makeBudgetOptions(currency: string, isAr: boolean): BudgetOption[] {
   if (isAr) {
     return [
       {
-        id: "120k",
-        label: `120 ألف ${curLabel}`,
-        note: "هوية وتصميم V1 (2–3 أسابيع)",
+        id: "50k-80k",
+        label: `50 – 80 ألف ${curLabel}`,
+        note: "هوية وتصميم مبدئي (2–3 أسابيع)",
       },
       {
-        id: "120k-135k",
-        label: `120 – 135 ألف ${curLabel}`,
+        id: "80k-120k",
+        label: `80 – 120 ألف ${curLabel}`,
         note: "تصميم وواجهة أمامية (3–5 أسابيع)",
       },
       {
-        id: "135k-150k",
-        label: `135 – 150 ألف ${curLabel}`,
+        id: "120k-150k",
+        label: `120 – 150 ألف ${curLabel}`,
         note: "منتج MVP متكامل (4–7 أسابيع)",
       },
       {
-        id: "150k",
-        label: `150 ألف ${curLabel}`,
-        note: "فريق متكامل للإطلاق (6–8 أسابيع)",
+        id: "150k-plus",
+        label: `+150 ألف ${curLabel} فأكثر`,
+        note: "منصة أو تطبيق جوال (6–8+ أسابيع)",
       },
     ]
   }
   return [
     {
-      id: "120k",
-      label: `120K ${curLabel}`,
+      id: "50k-80k",
+      label: `50K – 80K ${curLabel}`,
       note: "Identity & V1 screens · 2–3 wks",
     },
     {
-      id: "120k-135k",
-      label: `120K – 135K ${curLabel}`,
+      id: "80k-120k",
+      label: `80K – 120K ${curLabel}`,
       note: "UI & frontend build · 3–5 wks",
     },
     {
-      id: "135k-150k",
-      label: `135K – 150K ${curLabel}`,
+      id: "120k-150k",
+      label: `120K – 150K ${curLabel}`,
       note: "Full web/app MVP · 4–7 wks",
     },
     {
-      id: "150k",
-      label: `150K ${curLabel}`,
-      note: "Dedicated launch squad · 6–8 wks",
+      id: "150k-plus",
+      label: `150K+ ${curLabel}`,
+      note: "Full platform / mobile · 6–8+ wks",
     },
   ]
 }
@@ -167,7 +175,7 @@ const AR_TIMELINE_OPTIONS: TimelineOption[] = [
 ]
 
 function suggestTrack(services: string[], budgetId: string, isAr: boolean): { title: string; detail: string } {
-  if (budgetId === "150k" || budgetId === "135k-150k" || services.length >= 4) {
+  if (budgetId === "150k-plus" || budgetId === "120k-150k" || services.length >= 4) {
     return isAr
       ? {
           title: "فريق متكامل متفرغ",
@@ -179,17 +187,17 @@ function suggestTrack(services: string[], budgetId: string, isAr: boolean): { ti
         }
   }
   if (
-    budgetId === "120k" ||
+    budgetId === "50k-80k" ||
     (services.length === 1 && (services[0] === "brand" || services[0] === "system"))
   ) {
     return isAr
       ? {
           title: "حزمة إطلاق مركّزة",
-          detail: "نطاق محدد وسريع خلال 2–3 أسابيع بقيادة المؤسسين مباشرة.",
+          detail: "نطاق سريع خلال 2–3 أسابيع بقيادة المؤسسين مباشرة وتكلفة مرنة.",
         }
       : {
           title: "Focused Launch Package",
-          detail: "Fixed 2–3 week sprint led directly by the senior founders.",
+          detail: "Rapid 2–3 week sprint led directly by the senior founders.",
         }
   }
   return isAr
@@ -210,6 +218,7 @@ export function BookingModal({
   email,
   currency = "EGP",
   still,
+  prefill,
   onClose,
   onSwitchToMessage,
 }: BookingModalProps) {
@@ -236,7 +245,7 @@ export function BookingModal({
   )
 
   const [selectedServices, setSelectedServices] = React.useState<string[]>(["product", "frontend"])
-  const [budget, setBudget] = React.useState<string>("120k-135k")
+  const [budget, setBudget] = React.useState<string>("80k-120k")
   const [timeline, setTimeline] = React.useState<string>("asap")
   const [referencedProjects, setReferencedProjects] = React.useState<string[]>([])
   const [name, setName] = React.useState("")
@@ -264,10 +273,22 @@ export function BookingModal({
     if (!open) return
     setSubmitted(false)
     setErrors({})
-    if (triggerFrom === "work" || triggerFrom === "our-work-hero") {
+    if (prefill?.services && prefill.services.length > 0) {
+      setSelectedServices(prefill.services)
+    } else if (triggerFrom === "work" || triggerFrom === "our-work-hero") {
       setSelectedServices(["brand", "product", "frontend"])
     }
-  }, [open, triggerFrom])
+    if (prefill?.budgetId) {
+      setBudget(prefill.budgetId)
+    }
+    if (prefill?.timelineId) {
+      setTimeline(prefill.timelineId)
+    }
+    if (prefill?.referenceName) {
+      const refName = prefill.referenceName
+      setReferencedProjects((prev) => (prev.includes(refName) ? prev : [...prev, refName]))
+    }
+  }, [open, triggerFrom, prefill])
 
   React.useEffect(() => {
     if (!open) return
@@ -640,8 +661,8 @@ export function BookingModal({
                       <span className="tabular-nums font-medium text-[var(--ovs-soft,#c4dc52)]">02</span>
                       <span>
                         {isAr
-                          ? "خطة سبرينت مكتوبة ومراحل التسليم وتسعير واضح"
-                          : "Written sprint plan, milestones & fixed quote"}
+                          ? "خطة سبرينت مكتوبة ومراحل التسليم وتقدير تكلفة مرن"
+                          : "Written sprint plan, milestones & custom estimate"}
                       </span>
                     </li>
                     <li className="flex items-baseline gap-2.5">
@@ -741,7 +762,7 @@ export function BookingModal({
                       {isAr ? "2. الميزانية التقديرية للمشروع" : "2. Estimated project budget"}
                     </legend>
                     <span className="text-[11.5px] text-[var(--ovs-ink2)]">
-                      {isAr ? "نطاق تقريبي" : "Ballpark range"}
+                      {isAr ? "أسعار تقريبية قابلة للتغير" : "Approx. & subject to change"}
                     </span>
                   </div>
 
@@ -1040,6 +1061,12 @@ export function BookingModal({
                       >
                         {chosenBudget.label}
                       </motion.dd>
+                    </div>
+
+                    <div className="text-[10.5px] leading-snug text-white/60">
+                      {isAr
+                        ? "* الأسعار تقريبية وقابلة للتغيير وفقاً لتفاصيل النطاق."
+                        : "* Approximate estimate, subject to change with final scope."}
                     </div>
 
                     <div className="flex items-baseline justify-between gap-3">
